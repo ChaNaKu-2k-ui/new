@@ -24,387 +24,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap">
 <link rel="stylesheet" href="../css/site.css">
 <link rel="stylesheet" href="../css/extras.css">
+<link rel="stylesheet" href="../css/giveaway-picker.css">
 <script src="../js/theme.js"></script>
-<style>
-/* ── Giveaway v2 ──────────────────────────────────────────── */
-.gw-app { display: grid; gap: 24px; }
-@media (min-width: 760px) {
-  .gw-app { grid-template-columns: 1fr 380px; align-items: start; }
-}
-
-/* ── Left: wheel ── */
-.gw-left { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-
-.gw-wheel-frame {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-}
-#gw-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1/1;
-  border-radius: 50%;
-  touch-action: manipulation;
-  cursor: pointer;
-  filter: drop-shadow(0 8px 24px rgba(0,0,0,0.35));
-  transition: filter 0.3s;
-}
-#gw-canvas:hover { filter: drop-shadow(0 10px 32px rgba(0,0,0,0.45)); }
-
-/* Winner overlay (centered on wheel) */
-.gw-winner-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.65);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  z-index: 10;
-  animation: gw-fade-in 0.35s ease;
-}
-.gw-winner-overlay[hidden] { display: none; }
-@keyframes gw-fade-in { from { opacity:0; transform:scale(0.88); } to { opacity:1; transform:scale(1); } }
-
-.gw-winner-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  text-align: center;
-  padding: 20px;
-}
-.gw-winner-photo {
-  width: 90px; height: 90px;
-  border-radius: 50%;
-  border: 4px solid #FFD700;
-  object-fit: cover;
-  box-shadow: 0 0 24px rgba(255,215,0,0.6);
-  animation: gw-pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
-}
-@keyframes gw-pop { from { transform:scale(0); } to { transform:scale(1); } }
-.gw-winner-initial {
-  width: 90px; height: 90px;
-  border-radius: 50%;
-  border: 4px solid #FFD700;
-  background: linear-gradient(135deg, #f97316, #ec4899);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 36px; font-weight: 800;
-  color: #fff;
-  box-shadow: 0 0 24px rgba(255,215,0,0.6);
-  animation: gw-pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
-  font-family: 'Barlow Condensed', sans-serif;
-}
-.gw-winner-label {
-  font-size: 13px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #FFD700;
-  font-weight: 600;
-}
-.gw-winner-name-big {
-  font-size: clamp(22px, 5vw, 32px);
-  font-weight: 800;
-  font-family: 'Barlow Condensed', sans-serif;
-  letter-spacing: 0.5px;
-  line-height: 1.1;
-  max-width: 220px;
-  word-break: break-word;
-}
-.gw-winner-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
-.gw-winner-actions .btn { font-size: 13px; padding: 8px 14px; }
-
-/* Confetti canvas overlay */
-#gw-confetti {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: 50%;
-  z-index: 9;
-}
-
-/* Fullscreen + bottom controls below wheel */
-.gw-wheel-bottom {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-  width: 100%;
-  max-width: 480px;
-}
-.gw-fs {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 14px;
-}
-.gw-fs svg { width: 18px; height: 18px; }
-
-/* Spin counter */
-.gw-round-badge {
-  display: flex; align-items: center; gap: 6px;
-  font-size: 13px; color: var(--muted); font-weight: 500;
-}
-.gw-round-badge b { color: var(--text); }
-
-/* ── Right: controls ── */
-.gw-right { display: flex; flex-direction: column; gap: 18px; }
-
-/* Entry list */
-.gw-entry-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 300px;
-  overflow-y: auto;
-  padding-right: 2px;
-}
-.gw-entry {
-  display: flex; align-items: center; gap: 8px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: var(--surface-raised, var(--surface));
-  border: 1px solid var(--line);
-  transition: opacity 0.3s, transform 0.3s;
-  animation: gw-slide-in 0.2s ease;
-}
-@keyframes gw-slide-in { from { opacity:0; transform:translateX(-8px); } to { opacity:1; transform:none; } }
-.gw-entry.eliminated { opacity: 0.35; }
-
-.gw-entry-photo-wrap {
-  position: relative;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-.gw-entry-avatar {
-  width: 36px; height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  border: 2px solid var(--line);
-}
-.gw-entry-initial {
-  width: 36px; height: 36px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 15px; font-weight: 800;
-  color: #fff;
-  font-family: 'Barlow Condensed', sans-serif;
-  border: 2px solid transparent;
-  flex-shrink: 0;
-}
-.gw-entry-photo-input { display: none; }
-.gw-entry-photo-hint {
-  position: absolute; inset: 0;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.5);
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0;
-  font-size: 14px;
-  transition: opacity 0.15s;
-  pointer-events: none;
-}
-.gw-entry-photo-wrap:hover .gw-entry-photo-hint { opacity: 1; }
-
-.gw-entry-name {
-  flex: 1;
-  font-size: 15px;
-  font-weight: 500;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.gw-entry-name-input {
-  flex: 1;
-  background: none;
-  border: none;
-  outline: none;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text);
-  min-width: 0;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-.gw-entry-name-input:focus { background: var(--surface); }
-
-.gw-entry-remove {
-  flex-shrink: 0;
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 16px;
-  cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 6px;
-  line-height: 1;
-  transition: color 0.15s, background 0.15s;
-}
-.gw-entry-remove:hover { color: #ef4444; background: rgba(239,68,68,0.1); }
-
-/* Add entry row */
-.gw-add-row { display: flex; gap: 8px; }
-.gw-add-row input {
-  flex: 1; min-width: 0;
-  font-size: 15px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.15s;
-}
-.gw-add-row input:focus { border-color: var(--accent); }
-.gw-add-row input::placeholder { color: var(--muted); }
-
-/* Bulk add textarea */
-.gw-bulk-row { display: flex; flex-direction: column; gap: 6px; }
-.gw-bulk-row textarea {
-  font-size: 14px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
-  resize: vertical;
-  min-height: 72px;
-  outline: none;
-  transition: border-color 0.15s;
-}
-.gw-bulk-row textarea:focus { border-color: var(--accent); }
-.gw-bulk-row textarea::placeholder { color: var(--muted); }
-
-/* Mood row */
-.gw-moods { display: flex; flex-wrap: wrap; gap: 6px; }
-.gw-mood-btn {
-  padding: 7px 13px;
-  border-radius: 20px;
-  border: 2px solid transparent;
-  font-size: 13px; font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s;
-  background: var(--surface-raised, var(--surface));
-  color: var(--text);
-  line-height: 1;
-}
-.gw-mood-btn:hover { border-color: var(--accent); }
-.gw-mood-btn[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-}
-
-/* Main action buttons */
-.gw-spin-btn {
-  font-size: 17px;
-  font-weight: 800;
-  padding: 16px 32px;
-  letter-spacing: 0.04em;
-  min-width: 140px;
-}
-.gw-action-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.gw-action-row .btn { flex: none; }
-
-/* Settings strip */
-.gw-settings-strip {
-  display: flex; flex-wrap: wrap; gap: 12px;
-  font-size: 14px;
-}
-.gw-settings-strip label { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
-
-/* Speed chips */
-.gw-speed-row { display: flex; gap: 6px; align-items: center; font-size: 13px; }
-.gw-speed-row span { color: var(--muted); font-size: 13px; }
-
-/* Winners log */
-.gw-log { display: flex; flex-direction: column; gap: 8px; }
-.gw-log-head {
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: 14px; font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.gw-log-entry {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: color-mix(in srgb, #FFD700 12%, var(--surface));
-  border: 1px solid color-mix(in srgb, #FFD700 30%, transparent);
-  animation: gw-slide-in 0.25s ease;
-}
-.gw-log-rank {
-  font-size: 18px; font-weight: 800;
-  font-family: 'Barlow Condensed', sans-serif;
-  color: #FFD700;
-  min-width: 28px;
-  text-align: center;
-}
-.gw-log-avatar {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #FFD700;
-  flex-shrink: 0;
-}
-.gw-log-initial {
-  width: 32px; height: 32px;
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px; font-weight: 800;
-  color: #fff;
-  font-family: 'Barlow Condensed', sans-serif;
-  border: 2px solid #FFD700;
-  flex-shrink: 0;
-}
-.gw-log-name {
-  font-size: 15px; font-weight: 600;
-  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-}
-
-/* Count badge */
-.gw-count-badge {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 22px; height: 22px;
-  border-radius: 11px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 12px; font-weight: 700;
-  padding: 0 6px;
-  margin-left: 6px;
-}
-
-/* Fullscreen */
-.gw-app:fullscreen, .gw-app.is-fill {
-  margin: 0; border: 0; border-radius: 0; box-shadow: none;
-  overflow: auto; padding: 24px;
-  background: var(--bg);
-}
-.gw-app.is-fill {
-  position: fixed; inset: 0; z-index: 2000;
-  height: 100vh; height: 100dvh;
-  box-sizing: border-box;
-}
-
-/* Empty state */
-.gw-empty {
-  text-align: center; color: var(--muted);
-  font-size: 14px; padding: 20px;
-}
-
-/* Section label */
-.gw-section-label {
-  font-size: 12px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.8px;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
-</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -417,7 +38,7 @@
   <p class="lede">Add participants, pick a theme, spin the wheel — winner gets revealed and removed for the next round.</p>
 </div>
 
-<div class="gw-app" id="gw-app">
+<div class="gw-app" id="gw-app" data-theme="festive" data-mode="classic">
 
   <!-- ── LEFT: Wheel ── -->
   <div class="gw-left">
@@ -426,13 +47,24 @@
       <canvas id="gw-confetti" aria-hidden="true"></canvas>
       <div class="gw-winner-overlay" id="gw-winner-overlay" hidden>
         <div class="gw-winner-card">
-          <div class="gw-winner-label">&#127881; Winner!</div>
+          <div class="gw-winner-label" id="gw-winner-label">&#127881; Winner!</div>
           <div id="gw-winner-photo-wrap"></div>
           <div class="gw-winner-name-big" id="gw-winner-name"></div>
-          <div class="gw-winner-actions">
+          <div class="gw-winner-actions" id="gw-winner-actions">
             <button class="btn primary" type="button" id="gw-winner-next">Remove &amp; spin again</button>
             <button class="btn" type="button" id="gw-winner-keep">Keep &amp; spin again</button>
           </div>
+        </div>
+      </div>
+      <!-- Grand winner overlay (Last Standing final) -->
+      <div class="gw-grand-overlay" id="gw-grand-overlay" hidden>
+        <div class="gw-grand-card">
+          <div class="gw-grand-crown">&#128081;</div>
+          <div class="gw-grand-label">Grand Winner!</div>
+          <div id="gw-grand-photo-wrap"></div>
+          <div class="gw-grand-name" id="gw-grand-name"></div>
+          <div class="gw-grand-sub" id="gw-grand-sub"></div>
+          <button class="btn primary gw-grand-action" type="button" id="gw-grand-close">&#127881; New game</button>
         </div>
       </div>
     </div>
@@ -478,16 +110,37 @@
       </div>
     </div>
 
+    <!-- Mode -->
+    <div>
+      <div class="gw-section-label">Mode</div>
+      <div class="gw-moods" id="gw-modes">
+        <button class="gw-mode-btn" type="button" data-mode="classic" aria-pressed="true">&#127919; Classic</button>
+        <button class="gw-mode-btn" type="button" data-mode="laststanding" aria-pressed="false">&#128081; Last Standing</button>
+        <button class="gw-mode-btn" type="button" data-mode="topn" aria-pressed="false">&#127942; Top N</button>
+      </div>
+      <div class="gw-topn-row" id="gw-topn-row" hidden>
+        <label>Pick top <input type="number" id="gw-topn-count" value="3" min="1" max="50"> winners</label>
+        <span class="gw-topn-progress" id="gw-topn-progress" hidden></span>
+      </div>
+    </div>
+
     <!-- Theme/Mood -->
     <div>
       <div class="gw-section-label">Theme</div>
       <div class="gw-moods" id="gw-moods">
         <button class="gw-mood-btn" type="button" data-mood="festive" aria-pressed="true">&#127881; Festive</button>
-        <button class="gw-mood-btn" type="button" data-mood="cool" aria-pressed="false">&#10052;&#65039; Cool</button>
+        <button class="gw-mood-btn" type="button" data-mood="cool" aria-pressed="false">&#10052; Cool</button>
         <button class="gw-mood-btn" type="button" data-mood="pastel" aria-pressed="false">&#127800; Pastel</button>
         <button class="gw-mood-btn" type="button" data-mood="fire" aria-pressed="false">&#128293; Fire</button>
         <button class="gw-mood-btn" type="button" data-mood="dark" aria-pressed="false">&#127761; Dark</button>
         <button class="gw-mood-btn" type="button" data-mood="neon" aria-pressed="false">&#9889; Neon</button>
+      </div>
+      <div class="gw-section-label" style="margin-top:10px">Game Themes</div>
+      <div class="gw-moods" id="gw-game-moods">
+        <button class="gw-mood-btn" type="button" data-mood="pubg" aria-pressed="false">&#128299; PUBG</button>
+        <button class="gw-mood-btn" type="button" data-mood="coc" aria-pressed="false">&#9876;&#65039; CoC</button>
+        <button class="gw-mood-btn" type="button" data-mood="minecraft" aria-pressed="false">&#129683; Minecraft</button>
+        <button class="gw-mood-btn" type="button" data-mood="amogus" aria-pressed="false">&#128125; Among Us</button>
       </div>
     </div>
 
