@@ -29,20 +29,20 @@
 
 /* ── Winner overlay (centered on wheel) ── */
 .gw-winner-overlay {
-  position: absolute;
+  position: fixed;
   inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  border-radius: 50%;
-  background: rgba(0,0,0,0.70);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 10;
-  animation: gw-fade-in 0.35s ease;
+  padding-top: clamp(16px, 6vw, 48px);
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 10000;
+  animation: gw-fade-in 0.3s ease;
 }
 .gw-winner-overlay[hidden] { display: none; }
-@keyframes gw-fade-in { from { opacity:0; transform:scale(0.88); } to { opacity:1; transform:scale(1); } }
+@keyframes gw-fade-in { from { opacity:0; transform:translateY(-18px); } to { opacity:1; transform:translateY(0); } }
 
 .gw-winner-card {
   display: flex;
@@ -51,7 +51,13 @@
   gap: 10px;
   color: #fff;
   text-align: center;
-  padding: 20px;
+  padding: 22px 28px 18px;
+  background: rgba(10,8,20,0.88);
+  border: 2px solid rgba(255,215,0,0.55);
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6), 0 0 32px rgba(255,215,0,0.18);
+  max-width: min(90vw, 340px);
+  width: 100%;
 }
 .gw-winner-photo {
   width: 90px; height: 90px;
@@ -94,35 +100,34 @@
 
 /* Grand winner overlay */
 .gw-grand-overlay {
-  position: absolute;
-  inset: -4px;
+  position: fixed;
+  inset: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(20,10,0,0.92) 0%, rgba(0,0,0,0.85) 100%);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 20;
-  animation: gw-fade-in 0.5s ease;
-  overflow: hidden;
+  padding-top: clamp(16px, 6vw, 48px);
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 10000;
+  animation: gw-fade-in 0.4s ease;
 }
 .gw-grand-overlay[hidden] { display: none; }
-.gw-grand-overlay::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 3px solid #FFD700;
-  animation: gw-crown-pulse 1.5s ease-in-out infinite;
-}
 @keyframes gw-crown-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255,215,0,0.4); }
-  50% { box-shadow: 0 0 0 16px rgba(255,215,0,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,215,0,0.5), 0 8px 40px rgba(0,0,0,0.6); }
+  50% { box-shadow: 0 0 0 10px rgba(255,215,0,0), 0 8px 40px rgba(0,0,0,0.6); }
 }
 .gw-grand-card {
   display: flex; flex-direction: column; align-items: center;
-  gap: 8px; color: #fff; text-align: center; padding: 24px;
+  gap: 8px; color: #fff; text-align: center;
+  padding: 24px 32px 20px;
+  background: rgba(10,6,0,0.90);
+  border: 2px solid #FFD700;
+  border-radius: 22px;
+  box-shadow: 0 0 0 0 rgba(255,215,0,0.5), 0 8px 40px rgba(0,0,0,0.6);
+  animation: gw-crown-pulse 1.8s ease-in-out infinite;
+  max-width: min(90vw, 360px);
+  width: 100%;
   position: relative; z-index: 1;
 }
 .gw-grand-crown {
