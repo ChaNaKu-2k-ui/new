@@ -764,9 +764,13 @@
 
   /* ── Winner reveal ──────────────────────────────────────────── */
   function showWinner(p) {
-    playWinSound(false);
-    launchBurst(false);
-    setTimeout(startConfStream, 400); /* streaming starts just after burst */
+    /* Last Standing intermediates: no fanfare — save it for the grand winner */
+    var isElim = (mode === "laststanding");
+    if (!isElim) {
+      playWinSound(false);
+      launchBurst(false);
+      setTimeout(startConfStream, 400); /* streaming starts just after burst */
+    }
 
     var wrap = document.getElementById("gw-winner-photo-wrap");
     wrap.innerHTML = "";
