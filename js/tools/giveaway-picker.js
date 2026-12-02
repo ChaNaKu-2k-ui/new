@@ -499,6 +499,45 @@
     }
   }
 
+  /* Elimination sound — short descending "womp" */
+  function playElimSound() {
+    if (!settings.sound) return;
+    var a = ac(); if (!a) return;
+    var m = settings.mood;
+    if (m === "pubg") {
+      /* military radio cut-off: short noise burst then silence */
+      var buf = a.createBuffer(1, Math.round(a.sampleRate * 0.18), a.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      var src = a.createBufferSource();
+      src.buffer = buf;
+      var hpf = a.createBiquadFilter(); hpf.type = "highpass"; hpf.frequency.value = 1200;
+      var g = a.createGain(); g.gain.setValueAtTime(0.22, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.18);
+      src.connect(hpf); hpf.connect(g); g.connect(a.destination);
+      src.start(); src.stop(a.currentTime + 0.18);
+    } else if (m === "minecraft") {
+      /* low thud / "oof" */
+      tones([180, 120], "square", 0.14, 0.09);
+    } else if (m === "coc") {
+      /* short low horn stab */
+      tones([196, 147], "sawtooth", 0.12, 0.1);
+    } else if (m === "amogus") {
+      /* task-fail beep */
+      tones([440, 330], "square", 0.12, 0.09);
+    } else {
+      /* default: descending minor chord */
+      [[392,0],[349,0.07],[311,0.14]].forEach(function(nv){
+        var osc = a.createOscillator(), g = a.createGain();
+        osc.connect(g); g.connect(a.destination);
+        osc.frequency.value = nv[0];
+        var t = a.currentTime + nv[1];
+        g.gain.setValueAtTime(0.13, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        osc.start(t); osc.stop(t + 0.35);
+      });
+    }
+  }
+
   /* Theme-specific winner sounds */
   function playWinSound(grand) {
     if (!settings.sound) return;
@@ -625,6 +664,11 @@
   var confStream = { active: false, parts: [], rafId: null };
 
   function startConfStream() {
+    /* expand canvas to full viewport */
+    var dprS = Math.min(window.devicePixelRatio || 1, 3);
+    confCvs.classList.add("gw-conf-stream");
+    confCvs.width  = Math.round(window.innerWidth  * dprS);
+    confCvs.height = Math.round(window.innerHeight * dprS);
     confStream.active = true;
     confStream.parts  = [];
     var frame = function () {
@@ -680,6 +724,11 @@
     if (confStream.rafId) { cancelAnimationFrame(confStream.rafId); confStream.rafId = null; }
     confStream.parts = [];
     confCtx.clearRect(0, 0, confCvs.width, confCvs.height);
+    /* restore canvas to wheel-only burst mode */
+    confCvs.classList.remove("gw-conf-stream");
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var px  = Math.round((canvas.clientWidth || 400) * dpr);
+    confCvs.width = px; confCvs.height = px;
   }
 
   /* ── Particle types per theme ────────────────────────────────── */
@@ -764,9 +813,11 @@
 
   /* ── Winner reveal ──────────────────────────────────────────── */
   function showWinner(p) {
-    /* Last Standing intermediates: no fanfare — save it for the grand winner */
+    /* Last Standing intermediates: elimination sound only — full fanfare saved for grand winner */
     var isElim = (mode === "laststanding");
-    if (!isElim) {
+    if (isElim) {
+      playElimSound();
+    } else {
       playWinSound(false);
       launchBurst(false);
       setTimeout(startConfStream, 400); /* streaming starts just after burst */
