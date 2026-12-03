@@ -53,9 +53,22 @@
   var S = 600, C = S / 2, R = C - 10, TAU = Math.PI * 2;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  var wheelFrame = canvas.parentElement;
+
   function sizeCanvas() {
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var px  = Math.round((canvas.clientWidth || 400) * dpr);
+    /* In fullscreen: measure real viewport and size frame to fill it */
+    if (isFill || document.fullscreenElement) {
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var avail = Math.min(vw * 0.94, (vh - 72) * 0.96, 760);
+      wheelFrame.style.width  = avail + "px";
+      wheelFrame.style.height = avail + "px";
+    } else {
+      wheelFrame.style.width  = "";
+      wheelFrame.style.height = "";
+    }
+    var px = Math.round((canvas.clientWidth || 400) * dpr);
     canvas.width  = px; canvas.height  = px;
     confCvs.width = px; confCvs.height = px;
   }
@@ -941,6 +954,7 @@
 
   /* ── Grand winner ───────────────────────────────────────────── */
   function showGrandWinner(p) {
+    addToLog(p, false); /* grand winner → gold #1 entry in log */
     playWinSound(true);
     launchBurst(true);
     setTimeout(startConfStream, 400);
@@ -1278,6 +1292,9 @@
   });
 
   window.addEventListener("resize", function () { sizeCanvas(); draw(); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", function () { sizeCanvas(); draw(); });
+  }
 
   /* ── Boot ───────────────────────────────────────────────────── */
   applySettings();
