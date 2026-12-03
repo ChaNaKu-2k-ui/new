@@ -829,22 +829,6 @@
 
   /* ── Winner reveal ──────────────────────────────────────────── */
   function showWinner(p) {
-    /* Last Standing: when only 1 will remain after this elimination, skip the card entirely */
-    if (mode === "laststanding") {
-      var afterElim = pool().filter(function (x) { return x.id !== p.id; });
-      if (afterElim.length <= 1) {
-        playElimSound();
-        addToLog(p, true);
-        p.eliminated = true;
-        round++;
-        document.getElementById("gw-round").textContent = round;
-        updateCountUI(); renderEntryList(); draw();
-        lsRunning = false; updateStopBtn();
-        setTimeout(function () { showGrandWinner(afterElim[0]); }, 600);
-        return;
-      }
-    }
-
     /* Last Standing intermediates: elimination sound only — full fanfare saved for grand winner */
     var isElim = (mode === "laststanding");
     if (isElim) {
@@ -865,9 +849,17 @@
     var actions = document.getElementById("gw-winner-actions");
 
     if (mode === "laststanding") {
-      label.textContent = "🎉 Eliminated!";
-      actions.innerHTML = '<button class="btn primary" type="button" id="gw-winner-next">Remove &amp; continue</button>';
-      document.getElementById("gw-winner-next").addEventListener("click", function () { closeWinner(true); });
+      label.textContent = "❌ Eliminated!";
+      /* Check if this is the final-2 elimination — 1 person will remain after */
+      var isFinal2 = (pool().filter(function (x) { return x.id !== p.id; }).length <= 1);
+      if (isFinal2) {
+        /* Show card but no buttons — auto-dismiss after 1.5s → grand winner */
+        actions.innerHTML = '<div class="gw-auto-msg">🏆 Winner incoming…</div>';
+        setTimeout(function () { closeWinner(true); }, 1500);
+      } else {
+        actions.innerHTML = '<button class="btn primary" type="button" id="gw-winner-next">Remove &amp; continue</button>';
+        document.getElementById("gw-winner-next").addEventListener("click", function () { closeWinner(true); });
+      }
     } else if (mode === "topn") {
       label.textContent = "🎉 Winner #" + (topNPicked + 1) + "!";
       var remaining = topNCount - topNPicked - 1;

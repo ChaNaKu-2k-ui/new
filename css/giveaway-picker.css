@@ -90,6 +90,7 @@
   word-break: break-word;
 }
 .gw-winner-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.gw-auto-msg { font-size: 14px; font-weight: 600; color: #FFD700; letter-spacing: 0.5px; padding: 6px 0; }
 .gw-winner-actions .btn { font-size: 13px; padding: 8px 14px; }
 
 /* Grand winner overlay */
