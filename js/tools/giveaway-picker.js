@@ -18,7 +18,7 @@
   var lsRunning = false;   /* true while Last Standing auto-loop is active */
 
   var S_KEY = "cnk-giveaway-s4";
-  var settings = { mood: "festive", sound: true, removeWinner: true, speed: "normal", deduplicate: false };
+  var settings = { mood: "festive", sound: true, removeWinner: true, speed: "normal", deduplicate: true };
   try {
     var sv = JSON.parse(localStorage.getItem(S_KEY));
     if (sv) settings = Object.assign(settings, sv);
@@ -832,7 +832,7 @@
     /* Last Standing: when only 1 will remain after this elimination, skip the card entirely */
     if (mode === "laststanding") {
       var afterElim = pool().filter(function (x) { return x.id !== p.id; });
-      if (afterElim.length === 1) {
+      if (afterElim.length <= 1) {
         playElimSound();
         addToLog(p, true);
         p.eliminated = true;
