@@ -1,4 +1,4 @@
-/* Giveaway Picker v4 — reactive pointer fix, game theme visuals, themed sounds, streaming particles */
+/* Giveaway Picker v5 — duplicate remove, LS final-2 fix, log labels, stop button, fullscreen wheel-only */
 (function () {
   "use strict";
 
@@ -15,8 +15,10 @@
   var topNPicked   = 0;
   var logEntries   = [];
 
+  var lsRunning = false;   /* true while Last Standing auto-loop is active */
+
   var S_KEY = "cnk-giveaway-s4";
-  var settings = { mood: "festive", sound: true, removeWinner: true, speed: "normal" };
+  var settings = { mood: "festive", sound: true, removeWinner: true, speed: "normal", deduplicate: false };
   try {
     var sv = JSON.parse(localStorage.getItem(S_KEY));
     if (sv) settings = Object.assign(settings, sv);
@@ -799,10 +801,24 @@
     busy = true;
     stopIdle();
     spinBtn.disabled = true;
+    if (mode === "laststanding") { lsRunning = true; updateStopBtn(); }
 
     var idx    = secRandInt(pts.length);
     var winner = pts[idx];
     spinTo(idx, function () { busy = false; showWinner(winner); });
+  }
+
+  function updateStopBtn() {
+    var btn = document.getElementById("gw-stop");
+    if (btn) btn.hidden = !lsRunning;
+  }
+
+  function stopLastStanding() {
+    lsRunning = false;
+    updateStopBtn();
+    busy = false;
+    spinBtn.disabled = false;
+    startIdle();
   }
 
   function secRandInt(n) {
@@ -813,6 +829,22 @@
 
   /* ── Winner reveal ──────────────────────────────────────────── */
   function showWinner(p) {
+    /* Last Standing: when only 1 will remain after this elimination, skip the card entirely */
+    if (mode === "laststanding") {
+      var afterElim = pool().filter(function (x) { return x.id !== p.id; });
+      if (afterElim.length === 1) {
+        playElimSound();
+        addToLog(p, true);
+        p.eliminated = true;
+        round++;
+        document.getElementById("gw-round").textContent = round;
+        updateCountUI(); renderEntryList(); draw();
+        lsRunning = false; updateStopBtn();
+        setTimeout(function () { showGrandWinner(afterElim[0]); }, 600);
+        return;
+      }
+    }
+
     /* Last Standing intermediates: elimination sound only — full fanfare saved for grand winner */
     var isElim = (mode === "laststanding");
     if (isElim) {
@@ -871,7 +903,6 @@
     overlay.dataset.winnerId = "";
 
     if (!p) { afterWinnerClose(false); return; }
-    addToLog(p);
 
     if (remove) {
       p.eliminated = true;
@@ -880,18 +911,26 @@
     }
 
     if (mode === "laststanding" && remove) {
+      addToLog(p, true); /* eliminated — log with ✕ label */
       var remaining = pool();
       updateCountUI(); renderEntryList(); draw();
       if (remaining.length === 1) {
+        lsRunning = false; updateStopBtn();
         setTimeout(function () { showGrandWinner(remaining[0]); }, 300);
         return;
       } else if (remaining.length === 0) {
+        lsRunning = false; updateStopBtn();
+        spinBtn.disabled = false; startIdle(); return;
+      }
+      if (!lsRunning) { /* stopped mid-loop */
         spinBtn.disabled = false; startIdle(); return;
       }
       spinBtn.disabled = true;
       setTimeout(function () { doSpin(); }, 1200);
       return;
     }
+
+    addToLog(p, false);
 
     if (mode === "topn" && remove) {
       topNPicked++;
@@ -951,14 +990,15 @@
   }
 
   /* ── Winners log ─────────────────────────────────────────────── */
-  function addToLog(p) {
-    logEntries.push(p);
+  function addToLog(p, isElim) {
+    logEntries.push({ p: p, elim: !!isElim });
     document.getElementById("gw-log-wrap").hidden = false;
     var log = document.getElementById("gw-log");
-    var div = document.createElement("div"); div.className = "gw-log-entry";
+    var div = document.createElement("div");
+    div.className = "gw-log-entry" + (isElim ? " gw-log-elim" : "");
 
     var rank = document.createElement("div"); rank.className = "gw-log-rank";
-    rank.textContent = "#" + logEntries.length;
+    rank.textContent = isElim ? "✕" : "#" + logEntries.filter(function(e){ return !e.elim; }).length;
 
     var colors = MOODS[settings.mood];
     var avEl;
@@ -974,16 +1014,27 @@
     var name = document.createElement("div"); name.className = "gw-log-name";
     name.textContent = p.name;
 
+    if (isElim) {
+      var badge = document.createElement("span"); badge.className = "gw-log-elim-badge";
+      badge.textContent = "eliminated";
+      name.appendChild(badge);
+    }
+
     div.appendChild(rank); div.appendChild(avEl); div.appendChild(name);
     log.insertBefore(div, log.firstChild);
   }
 
   /* ── Participant management ──────────────────────────────────── */
   function addParticipants(raw) {
-    raw.split(/[,\n\r]+/).map(function (s) { return s.trim(); }).filter(Boolean)
-      .forEach(function (name) {
-        participants.push({ id: nextId++, name: name, eliminated: false });
-      });
+    var names = raw.split(/[,\n\r]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    names.forEach(function (name) {
+      if (settings.deduplicate) {
+        var lower = name.toLowerCase();
+        var exists = participants.some(function (p) { return p.name.toLowerCase() === lower; });
+        if (exists) return;
+      }
+      participants.push({ id: nextId++, name: name, eliminated: false });
+    });
     renderEntryList(); updateCountUI(); draw();
   }
 
@@ -1005,6 +1056,7 @@
 
   function resetEliminated() {
     participants.forEach(function (p) { p.eliminated = false; });
+    lsRunning = false; updateStopBtn();
     round = 1; topNPicked = 0;
     document.getElementById("gw-round").textContent = "1";
     if (spinBtn.textContent.indexOf("Done") > -1) spinBtn.textContent = "⚡ Spin";
@@ -1176,6 +1228,9 @@
   document.getElementById("gw-remove").addEventListener("change", function () {
     settings.removeWinner = this.checked; saveSettings();
   });
+  document.getElementById("gw-dedup").addEventListener("change", function () {
+    settings.deduplicate = this.checked; saveSettings();
+  });
 
   function saveSettings() {
     try { localStorage.setItem(S_KEY, JSON.stringify(settings)); } catch (e) {}
@@ -1189,6 +1244,7 @@
     });
     document.getElementById("gw-sound").checked  = settings.sound;
     document.getElementById("gw-remove").checked = settings.removeWinner;
+    document.getElementById("gw-dedup").checked  = settings.deduplicate;
     appEl.dataset.theme = settings.mood;
   }
 
@@ -1196,6 +1252,8 @@
   var spinBtn = document.getElementById("gw-spin");
   spinBtn.addEventListener("click", doSpin);
   canvas.addEventListener("click", function () { if (!busy) doSpin(); });
+
+  document.getElementById("gw-stop").addEventListener("click", stopLastStanding);
 
   document.getElementById("gw-add-bulk").addEventListener("click", function () {
     var val = document.getElementById("gw-bulk").value.trim();

@@ -363,7 +363,25 @@
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   border: 2px solid #FFD700; flex-shrink: 0;
 }
-.gw-log-name { font-size: 15px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gw-log-name { font-size: 15px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; display: flex; align-items: center; gap: 6px; }
+/* Eliminated log entry — dimmer, different accent */
+.gw-log-entry.gw-log-elim {
+  background: color-mix(in srgb, #888 8%, var(--surface));
+  border-color: color-mix(in srgb, #888 22%, transparent);
+  opacity: 0.75;
+}
+.gw-log-entry.gw-log-elim .gw-log-rank { color: var(--muted); font-size: 16px; }
+.gw-log-entry.gw-log-elim .gw-log-avatar,
+.gw-log-entry.gw-log-elim .gw-log-initial { border-color: var(--muted); }
+.gw-log-elim-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--muted);
+  background: rgba(255,255,255,0.07);
+  border-radius: 4px; padding: 1px 5px;
+}
+/* Stop button */
+.gw-stop-btn { background: rgba(220,60,60,0.18); border-color: rgba(220,60,60,0.4); color: #ff6b6b; }
+.gw-stop-btn:hover { background: rgba(220,60,60,0.3); }
 
 /* Count badge */
 .gw-count-badge {
@@ -383,14 +401,44 @@
 /* Empty state */
 .gw-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 20px; }
 
-/* ── Fullscreen ── */
-.gw-app:fullscreen, .gw-app.is-fill {
+/* ── Fullscreen — wheel only, no right panel ── */
+.gw-app:fullscreen,
+.gw-app.is-fill {
   margin: 0; border: 0; border-radius: 0; box-shadow: none;
-  overflow: auto; padding: 24px; background: var(--bg);
+  background: var(--bg);
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
 }
 .gw-app.is-fill {
   position: fixed; inset: 0; z-index: 2000;
   height: 100vh; height: 100dvh; box-sizing: border-box;
+}
+/* Hide right panel in fullscreen */
+.gw-app:fullscreen .gw-right,
+.gw-app.is-fill .gw-right { display: none !important; }
+/* Left fills full space */
+.gw-app:fullscreen .gw-left,
+.gw-app.is-fill .gw-left {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+  gap: 16px;
+}
+/* Wheel frame fills available space */
+.gw-app:fullscreen .gw-wheel-frame,
+.gw-app.is-fill .gw-wheel-frame {
+  width: min(90vh, 90vw, 700px);
+  height: min(90vh, 90vw, 700px);
+}
+/* Bottom bar stays compact at bottom */
+.gw-app:fullscreen .gw-wheel-bottom,
+.gw-app.is-fill .gw-wheel-bottom {
+  padding-bottom: 12px;
 }
 
 /* ── Game theme overlays on the app container ── */
