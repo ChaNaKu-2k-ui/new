@@ -106,7 +106,13 @@
     return;
   }
 
+  var _safetyTimer = setTimeout(function () {
+    var l = document.getElementById('gs-loading');
+    if (l && !l.hidden) window.location.href = 'giveaway-login';
+  }, 6000);
+
   window.gwGetSession().then(async function (session) {
+    clearTimeout(_safetyTimer);
     if (!session) {
       try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}
       window.location.href = 'giveaway-login';

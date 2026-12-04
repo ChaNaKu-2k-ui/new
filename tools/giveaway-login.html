@@ -113,11 +113,15 @@
     if (session && session.user) {
       showUser(session.user);
     } else {
-      /* only show sign-out UI if not already handled by onAuth */
+      /* show sign-out UI if not already handled by onAuth */
       setTimeout(function () {
         if (!document.getElementById('gs-loading').hidden) showSignOut();
       }, 1200);
     }
+  }).catch(function () {
+    setTimeout(function () {
+      if (!document.getElementById('gs-loading').hidden) showSignOut();
+    }, 500);
   });
 })();
 </script>

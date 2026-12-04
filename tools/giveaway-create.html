@@ -121,7 +121,14 @@
   var fieldIdCounter = 0;
   var createdGiveaway = null;
 
+  /* Safety: if Supabase hangs, redirect to login after 6s */
+  var _safetyTimer = setTimeout(function () {
+    var l = document.getElementById('gs-loading');
+    if (l && !l.hidden) window.location.href = 'giveaway-login';
+  }, 6000);
+
   window.gwGetSession().then(function (session) {
+    clearTimeout(_safetyTimer);
     document.getElementById('gs-loading').hidden = true;
     if (!session) {
       try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}

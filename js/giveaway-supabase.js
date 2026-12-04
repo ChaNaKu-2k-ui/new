@@ -6,7 +6,14 @@
   var SUPA_KEY = 'sb_publishable_u_ZgJ6e9gkzNDmUY4cb83g_gh8hvUTr';
 
   if (typeof supabase === 'undefined' || typeof supabase.createClient !== 'function') {
-    console.error('[ChaNaKu] Supabase SDK not found');
+    console.error('[ChaNaKu] Supabase SDK not found — defining stubs so pages degrade gracefully');
+    window.gwGetSession = async function () { return null; };
+    window.gwGetUser    = async function () { return null; };
+    window.gwSignIn     = async function () {};
+    window.gwSignOut    = async function () {};
+    window.gwOnAuth     = function () {};
+    if (!window.siteAuth) window.siteAuth = { user: null };
+    if (!window.siteAuthReady) window.siteAuthReady = function (cb) { try { cb(null); } catch(e) {} };
     return;
   }
 
