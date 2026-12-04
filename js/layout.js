@@ -146,7 +146,7 @@
         } else {
           /* auth not ready yet — store redirect and go to login page */
           try { localStorage.setItem("gwRedirect", window.location.href); } catch(err) {}
-          window.location.href = root + "tools/giveaway-login";
+          window.location.href = root + "login";
         }
         return;
       }
