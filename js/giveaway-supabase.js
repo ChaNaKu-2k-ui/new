@@ -1,4 +1,5 @@
-/* ChaNaKu Giveaway System — shared Supabase client */
+/* ChaNaKu Giveaway System — shared Supabase client
+   Reuses site-auth client if already set up, otherwise creates its own. */
 (function () {
   'use strict';
   var SUPA_URL = 'https://xfpdtybhpkwbxkzdabdi.supabase.co';
@@ -9,8 +10,48 @@
     return;
   }
 
-  var client = supabase.createClient(SUPA_URL, SUPA_KEY);
+  /* Reuse existing client (site-auth may have created it already) */
+  var client = window.gwDb || supabase.createClient(SUPA_URL, SUPA_KEY);
   window.gwDb = client;
+
+  /* Also expose as siteAuth so layout.js auth button works on giveaway pages */
+  if (!window.siteAuth) {
+    window.siteAuth = {
+      user: null,
+      client: client,
+      signIn: function (redirectTo) {
+        return client.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: redirectTo || window.location.href }
+        });
+      },
+      signOut: function () { return client.auth.signOut(); },
+      updateName: function (name) {
+        return client.auth.updateUser({ data: { display_name: name, full_name: name } });
+      }
+    };
+    var _ready = false;
+    var _cbs = [];
+    window.siteAuthReady = function (cb) {
+      if (_ready) { try { cb(window.siteAuth.user); } catch(e) {} return; }
+      _cbs.push(cb);
+    };
+    client.auth.getSession().then(function (r) {
+      var user = r.data && r.data.session ? r.data.session.user : null;
+      window.siteAuth.user = user;
+      _ready = true;
+      try { window.dispatchEvent(new CustomEvent('cnk:auth', { detail: { user: user } })); } catch(e) {}
+      _cbs.forEach(function (cb) { try { cb(user); } catch(e) {} });
+      _cbs = [];
+    });
+    client.auth.onAuthStateChange(function (event, session) {
+      var user = session ? session.user : null;
+      window.siteAuth.user = user;
+      if (_ready) {
+        try { window.dispatchEvent(new CustomEvent('cnk:auth', { detail: { user: user } })); } catch(e) {}
+      }
+    });
+  }
 
   window.gwGetUser = async function () {
     try {
