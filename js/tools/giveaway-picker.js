@@ -1303,4 +1303,28 @@
   draw();
   startIdle();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { draw(); });
+
+  /* ── Giveaway DB load banner ─────────────────────────────────── */
+  (function checkPickerLoad() {
+    var load = null;
+    try { load = JSON.parse(localStorage.getItem('gwPickerLoad') || 'null'); } catch(e) {}
+    if (!load || !Array.isArray(load.names) || !load.names.length) return;
+    var banner = document.getElementById('gw-db-banner');
+    if (!banner) return;
+    document.getElementById('gw-db-banner-text').textContent =
+      load.names.length + ' entries from "' + (load.title || 'Giveaway') + '" ready to load';
+    banner.hidden = false;
+    document.getElementById('gw-db-load-now').addEventListener('click', function () {
+      participants = []; nextId = 1; logEntries = [];
+      document.getElementById('gw-log').innerHTML = '';
+      document.getElementById('gw-log-wrap').hidden = true;
+      addParticipants(load.names.join('\n'));
+      try { localStorage.removeItem('gwPickerLoad'); } catch(e) {}
+      banner.hidden = true;
+    });
+    document.getElementById('gw-db-dismiss').addEventListener('click', function () {
+      try { localStorage.removeItem('gwPickerLoad'); } catch(e) {}
+      banner.hidden = true;
+    });
+  })();
 })();

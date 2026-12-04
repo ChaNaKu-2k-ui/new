@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Giveaway — ChaNaKu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="canonical" href="https://chanaku.pages.dev/tools/giveaway-create">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/extras.css">
+<link rel="stylesheet" href="../css/giveaway-system.css">
+<script src="../js/theme.js"></script>
+<script src="../js/giveaway-supabase.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<main id="main" class="wrap">
+<div class="gs-wrap">
+
+  <div id="gs-loading" class="gs-loading">Loading…</div>
+
+  <div id="gs-main" hidden>
+    <div class="page-head cat-creator" style="margin-bottom:22px">
+      <a class="back" href="../index.html#tools">All tools</a>
+      <div class="title-row">
+        <span class="ico big">🎁</span>
+        <h1>Create a Giveaway</h1>
+      </div>
+      <p class="lede">Set up a giveaway, share the entry link with your community, then load entries into the picker.</p>
+    </div>
+
+    <div class="gs-user-bar" id="gs-user-bar"></div>
+
+    <!-- Create form -->
+    <div id="gs-form-wrap">
+      <form id="gs-create-form" novalidate>
+        <div class="gs-card">
+          <div class="gs-card-title">Giveaway details</div>
+          <div class="gs-field">
+            <label class="gs-label" for="gs-title">Giveaway name *</label>
+            <input class="gs-input" type="text" id="gs-title" placeholder="e.g. PUBG UC Giveaway #3" required maxlength="120">
+          </div>
+          <div class="gs-field" style="margin-bottom:0">
+            <label class="gs-label" for="gs-desc">Description (optional)</label>
+            <textarea class="gs-textarea" id="gs-desc" placeholder="Prizes, rules, end date…" rows="3"></textarea>
+          </div>
+        </div>
+
+        <div class="gs-card">
+          <div class="gs-card-title">Entry form fields</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+            Participants always provide a display name. Add any extra info you need:
+          </p>
+          <div class="gs-quick-fields">
+            <span style="font-size:12px;color:var(--muted);align-self:center;margin-right:2px">Quick add:</span>
+            <button class="gs-quick-btn" type="button" data-label="Game ID" data-type="text">+ Game ID</button>
+            <button class="gs-quick-btn" type="button" data-label="PUBG Player ID" data-type="text">+ PUBG ID</button>
+            <button class="gs-quick-btn" type="button" data-label="WhatsApp number" data-type="tel">+ WhatsApp</button>
+            <button class="gs-quick-btn" type="button" data-label="Discord username" data-type="text">+ Discord</button>
+            <button class="gs-quick-btn" type="button" data-label="Custom field" data-type="text">+ Custom</button>
+          </div>
+          <div class="gs-fields-list" id="gs-fields-list"></div>
+          <div style="text-align:center;color:var(--muted);font-size:13px;padding:8px 0" id="gs-no-fields">
+            No extra fields — only display name will be collected
+          </div>
+        </div>
+
+        <div id="gs-create-alert" hidden></div>
+
+        <button class="gs-btn primary" type="submit" id="gs-create-btn" style="width:100%;font-size:15px;padding:13px">
+          Create Giveaway
+        </button>
+      </form>
+    </div>
+
+    <!-- Success -->
+    <div id="gs-success" hidden>
+      <div class="gs-card" style="text-align:center;padding:36px">
+        <div style="font-size:48px;margin-bottom:12px">🎉</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;margin-bottom:6px">Giveaway created!</div>
+        <div style="color:var(--muted);font-size:14px;margin-bottom:24px">Share the entry link with your community</div>
+        <div class="gs-share-box" style="margin-bottom:16px;text-align:left">
+          <div class="gs-share-label">Entry link — share this 👇</div>
+          <div class="gs-share-link-row">
+            <div class="gs-share-link" id="gs-entry-link-box"></div>
+            <button class="gs-btn" type="button" id="gs-copy-entry">📋 Copy</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+          <a id="gs-manage-link" href="#" class="gs-btn primary" style="text-decoration:none">📊 View Entries</a>
+          <button class="gs-btn" type="button" id="gs-make-another">+ New Giveaway</button>
+        </div>
+      </div>
+
+      <!-- My giveaways -->
+      <div id="gs-my-giveaways" style="margin-top:20px"></div>
+    </div>
+
+    <!-- My giveaways (shown below form too) -->
+    <div id="gs-my-giveaways-form" style="margin-top:24px"></div>
+
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<script src="../js/layout.js" data-root="../" defer></script>
+<script>
+(function () {
+  'use strict';
+
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  var currentUser = null;
+  var fields = [];
+  var fieldIdCounter = 0;
+  var createdGiveaway = null;
+
+  window.gwGetSession().then(function (session) {
+    document.getElementById('gs-loading').hidden = true;
+    if (!session) {
+      try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}
+      window.location.href = 'giveaway-login';
+      return;
+    }
+    currentUser = session.user;
+    document.getElementById('gs-main').hidden = false;
+    renderUserBar(currentUser);
+    loadMyGiveaways('gs-my-giveaways-form');
+  });
+
+  /* ── Fields builder ── */
+  document.querySelectorAll('.gs-quick-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { addField(btn.dataset.label, btn.dataset.type || 'text'); });
+  });
+
+  function addField(label, type) {
+    fields.push({ id: 'f' + (++fieldIdCounter), label: label, type: type, required: true });
+    renderFields();
+  }
+
+  function removeField(id) {
+    fields = fields.filter(function (f) { return f.id !== id; });
+    renderFields();
+  }
+
+  function renderFields() {
+    var list = document.getElementById('gs-fields-list');
+    var noFields = document.getElementById('gs-no-fields');
+    if (!fields.length) { list.innerHTML = ''; noFields.hidden = false; return; }
+    noFields.hidden = true;
+    list.innerHTML = fields.map(function (f) {
+      return '<div class="gs-field-row" data-id="' + esc(f.id) + '">' +
+        '<input type="text" value="' + esc(f.label) + '" placeholder="Field label" data-fl>' +
+        '<select data-ft>' +
+          '<option value="text"'   + (f.type==='text'?   ' selected':'') + '>Text</option>' +
+          '<option value="tel"'    + (f.type==='tel'?    ' selected':'') + '>Phone</option>' +
+          '<option value="number"' + (f.type==='number'? ' selected':'') + '>Number</option>' +
+          '<option value="email"'  + (f.type==='email'?  ' selected':'') + '>Email</option>' +
+        '</select>' +
+        '<label><input type="checkbox"' + (f.required ? ' checked' : '') + ' data-fr> Req</label>' +
+        '<button type="button" class="gs-rm-field" data-rm="' + esc(f.id) + '">✕</button>' +
+      '</div>';
+    }).join('');
+
+    list.querySelectorAll('[data-fl]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var f = fields.find(function (x) { return x.id === inp.closest('[data-id]').dataset.id; });
+        if (f) f.label = inp.value;
+      });
+    });
+    list.querySelectorAll('[data-ft]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var f = fields.find(function (x) { return x.id === sel.closest('[data-id]').dataset.id; });
+        if (f) f.type = sel.value;
+      });
+    });
+    list.querySelectorAll('[data-fr]').forEach(function (chk) {
+      chk.addEventListener('change', function () {
+        var f = fields.find(function (x) { return x.id === chk.closest('[data-id]').dataset.id; });
+        if (f) f.required = chk.checked;
+      });
+    });
+    list.querySelectorAll('[data-rm]').forEach(function (btn) {
+      btn.addEventListener('click', function () { removeField(btn.dataset.rm); });
+    });
+  }
+
+  /* ── Form submit ── */
+  document.getElementById('gs-create-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var title = document.getElementById('gs-title').value.trim();
+    if (!title) { showAlert('error', 'Please enter a giveaway name.'); return; }
+
+    var btn = document.getElementById('gs-create-btn');
+    btn.disabled = true; btn.textContent = 'Creating…';
+
+    var cleanFields = fields.map(function (f) {
+      return { label: f.label.trim() || 'Field', type: f.type, required: f.required };
+    });
+
+    var r = await window.gwDb.from('giveaways').insert({
+      creator_id: currentUser.id,
+      title: title,
+      description: document.getElementById('gs-desc').value.trim(),
+      fields: cleanFields
+    }).select().single();
+
+    btn.disabled = false; btn.textContent = 'Create Giveaway';
+
+    if (r.error) { showAlert('error', 'Error: ' + r.error.message); return; }
+
+    createdGiveaway = r.data;
+    var entryUrl = window.location.origin + '/tools/giveaway-entry?id=' + createdGiveaway.id;
+    document.getElementById('gs-entry-link-box').textContent = entryUrl;
+    document.getElementById('gs-manage-link').href = 'giveaway-manage?id=' + createdGiveaway.id;
+
+    document.getElementById('gs-form-wrap').hidden = true;
+    document.getElementById('gs-success').hidden = false;
+    loadMyGiveaways('gs-my-giveaways');
+
+    document.getElementById('gs-copy-entry').addEventListener('click', function () {
+      navigator.clipboard.writeText(entryUrl).catch(function () {});
+      this.textContent = '✓ Copied!';
+      var self = this; setTimeout(function () { self.textContent = '📋 Copy'; }, 2000);
+    });
+  });
+
+  document.getElementById('gs-make-another').addEventListener('click', function () {
+    document.getElementById('gs-title').value = '';
+    document.getElementById('gs-desc').value = '';
+    fields = []; renderFields();
+    document.getElementById('gs-create-alert').hidden = true;
+    document.getElementById('gs-form-wrap').hidden = false;
+    document.getElementById('gs-success').hidden = true;
+  });
+
+  /* ── My giveaways list ── */
+  async function loadMyGiveaways(containerId) {
+    if (!currentUser) return;
+    var r = await window.gwDb.from('giveaways').select('id,title,status,created_at')
+      .eq('creator_id', currentUser.id).order('created_at', { ascending: false }).limit(20);
+    if (r.error || !r.data || !r.data.length) return;
+
+    var el = document.getElementById(containerId);
+    el.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:10px;color:var(--muted)">YOUR GIVEAWAYS</div>' +
+      r.data.map(function (g) {
+        return '<div class="gs-giveaway-row">' +
+          '<div style="flex:1"><div class="gs-giveaway-row-title">' + esc(g.title) + '</div>' +
+          '<div class="gs-giveaway-row-meta">' + (g.status === 'active' ? '🟢 Active' : '⚫ Closed') + '</div></div>' +
+          '<a href="giveaway-manage?id=' + esc(g.id) + '" class="gs-btn" style="font-size:12px;padding:6px 12px;text-decoration:none">Manage →</a>' +
+        '</div>';
+      }).join('');
+  }
+
+  /* ── Helpers ── */
+  function showAlert(type, msg) {
+    var el = document.getElementById('gs-create-alert');
+    el.className = 'gs-alert ' + type; el.textContent = msg; el.hidden = false;
+  }
+
+  function renderUserBar(user) {
+    var el = document.getElementById('gs-user-bar');
+    var m = user.user_metadata || {};
+    var avatar = m.avatar_url || m.picture || '';
+    var name = m.full_name || m.name || user.email || 'User';
+    el.innerHTML = (avatar ? '<img src="' + esc(avatar) + '" alt="" loading="lazy">' : '') +
+      '<div class="gs-user-info"><div class="gs-user-name">' + esc(name) + '</div>' +
+      '<div class="gs-user-email">' + esc(user.email || '') + '</div></div>' +
+      '<button class="btn-signout" id="gs-signout" type="button">Sign out</button>';
+    document.getElementById('gs-signout').addEventListener('click', function () {
+      window.gwSignOut().then(function () { window.location.href = 'giveaway-login'; });
+    });
+  }
+})();
+</script>
+</body>
+</html>

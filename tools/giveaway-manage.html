@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage Giveaway — ChaNaKu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/extras.css">
+<link rel="stylesheet" href="../css/giveaway-system.css">
+<script src="../js/theme.js"></script>
+<script src="../js/giveaway-supabase.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<main id="main" class="wrap">
+<div class="gs-wrap-wide">
+
+  <div id="gs-loading" class="gs-loading">Loading…</div>
+
+  <div id="gs-forbidden" hidden class="gs-auth-wall" style="text-align:center">
+    <div style="font-size:40px;margin-bottom:12px">🔒</div>
+    <div style="font-weight:700;margin-bottom:8px">Access denied</div>
+    <div style="color:var(--muted);font-size:14px">Only the giveaway creator can access this page.</div>
+    <a href="giveaway-create" class="gs-btn" style="text-decoration:none;margin-top:16px">← My Giveaways</a>
+  </div>
+
+  <div id="gs-main" hidden>
+
+    <!-- Top bar -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+      <div>
+        <a href="giveaway-create" style="font-size:13px;color:var(--muted);text-decoration:none">← My Giveaways</a>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;margin-top:4px;line-height:1.1" id="gs-g-title"></div>
+        <span class="gs-badge" id="gs-status-badge"></span>
+      </div>
+      <div class="gs-user-bar" id="gs-user-bar" style="margin-bottom:0;min-width:200px;max-width:300px"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="gs-stats">
+      <div class="gs-stat">
+        <div class="gs-stat-val" id="gs-stat-count">—</div>
+        <div class="gs-stat-label">Entries</div>
+      </div>
+    </div>
+
+    <!-- Share link -->
+    <div class="gs-share-box" style="margin-bottom:18px">
+      <div class="gs-share-label">Entry link — share with participants</div>
+      <div class="gs-share-link-row">
+        <div class="gs-share-link" id="gs-entry-link"></div>
+        <button class="gs-btn" type="button" id="gs-copy-link">📋 Copy</button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+      <button class="gs-btn primary" type="button" id="gs-load-picker" style="font-size:15px;padding:12px 22px">🎡 Load into Picker</button>
+      <button class="gs-btn" type="button" id="gs-refresh">🔄 Refresh</button>
+      <button class="gs-btn" type="button" id="gs-toggle-status"></button>
+    </div>
+
+    <div id="gs-alert" hidden style="margin-bottom:14px"></div>
+
+    <!-- Entries -->
+    <div class="gs-card" style="padding:0;overflow:hidden">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <span style="font-weight:700;font-size:14px">Entries</span>
+        <span style="font-size:12px;color:var(--muted)" id="gs-entry-count-label"></span>
+      </div>
+      <div id="gs-entries-wrap">
+        <div class="gs-loading" id="gs-entries-loading">Loading entries…</div>
+        <div id="gs-entries-content"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</main>
+<footer id="site-footer"></footer>
+<script src="../js/layout.js" data-root="../" defer></script>
+<script>
+(function () {
+  'use strict';
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short' }) + ' ' +
+      d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  }
+
+  var giveawayId = new URLSearchParams(window.location.search).get('id');
+  var giveaway = null;
+  var currentEntries = [];
+
+  if (!giveawayId) {
+    document.getElementById('gs-loading').hidden = true;
+    document.getElementById('gs-forbidden').hidden = false;
+    return;
+  }
+
+  window.gwGetSession().then(async function (session) {
+    if (!session) {
+      try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}
+      window.location.href = 'giveaway-login';
+      return;
+    }
+
+    var user = session.user;
+    var r = await window.gwDb.from('giveaways').select('*').eq('id', giveawayId).maybeSingle();
+    document.getElementById('gs-loading').hidden = true;
+
+    if (!r.data || r.data.creator_id !== user.id) {
+      document.getElementById('gs-forbidden').hidden = false;
+      return;
+    }
+
+    giveaway = r.data;
+    document.getElementById('gs-main').hidden = false;
+    document.getElementById('gs-g-title').textContent = giveaway.title;
+    document.title = 'Manage: ' + giveaway.title + ' — ChaNaKu';
+
+    renderUserBar(user);
+    updateStatusUI();
+
+    var entryUrl = window.location.origin + '/tools/giveaway-entry?id=' + giveaway.id;
+    document.getElementById('gs-entry-link').textContent = entryUrl;
+
+    document.getElementById('gs-copy-link').addEventListener('click', function () {
+      navigator.clipboard.writeText(entryUrl).catch(function () {});
+      this.textContent = '✓ Copied!';
+      var self = this; setTimeout(function () { self.textContent = '📋 Copy'; }, 2000);
+    });
+
+    document.getElementById('gs-load-picker').addEventListener('click', function () {
+      if (!currentEntries.length) { showAlert('info', 'No entries yet.'); return; }
+      var names = currentEntries.map(function (e) { return e.display_name; });
+      try { localStorage.setItem('gwPickerLoad', JSON.stringify({ names: names, title: giveaway.title })); } catch(err) {}
+      window.open('giveaway-picker', '_blank');
+    });
+
+    document.getElementById('gs-refresh').addEventListener('click', loadEntries);
+
+    document.getElementById('gs-toggle-status').addEventListener('click', async function () {
+      var ns = giveaway.status === 'active' ? 'closed' : 'active';
+      var ur = await window.gwDb.from('giveaways').update({ status: ns }).eq('id', giveawayId);
+      if (!ur.error) { giveaway.status = ns; updateStatusUI(); }
+    });
+
+    loadEntries();
+
+    function updateStatusUI() {
+      var badge = document.getElementById('gs-status-badge');
+      badge.textContent = giveaway.status === 'active' ? '● Active' : '● Closed';
+      badge.className = 'gs-badge ' + giveaway.status;
+      document.getElementById('gs-toggle-status').textContent =
+        giveaway.status === 'active' ? '🔒 Close entries' : '🔓 Reopen entries';
+    }
+
+    async function loadEntries() {
+      document.getElementById('gs-entries-loading').hidden = false;
+      document.getElementById('gs-entries-content').innerHTML = '';
+
+      var r2 = await window.gwDb.from('giveaway_entries')
+        .select('*').eq('giveaway_id', giveawayId)
+        .order('created_at', { ascending: true });
+
+      document.getElementById('gs-entries-loading').hidden = true;
+
+      if (r2.error) { showAlert('error', 'Failed: ' + r2.error.message); return; }
+      currentEntries = r2.data || [];
+      document.getElementById('gs-stat-count').textContent = currentEntries.length;
+      document.getElementById('gs-entry-count-label').textContent = currentEntries.length + ' total';
+
+      if (!currentEntries.length) {
+        document.getElementById('gs-entries-content').innerHTML =
+          '<div class="gs-no-entries">No entries yet — share the entry link with your community!</div>';
+        return;
+      }
+
+      var gFields = giveaway.fields || [];
+      var headerCols = ['#', 'Name', 'Email']
+        .concat(gFields.map(function (f) { return f.label; }))
+        .concat(['Joined']);
+
+      var html = '<div class="gs-table-wrap"><table class="gs-entries-table"><thead><tr>' +
+        headerCols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        currentEntries.map(function (e, i) {
+          var fd = e.field_data || {};
+          return '<tr>' +
+            '<td style="color:var(--muted)">' + (i + 1) + '</td>' +
+            '<td><strong>' + esc(e.display_name) + '</strong></td>' +
+            '<td style="color:var(--muted);font-size:12px">' + esc(e.email || '—') + '</td>' +
+            gFields.map(function (f) { return '<td>' + esc(fd[f.label] || '—') + '</td>'; }).join('') +
+            '<td style="color:var(--muted);font-size:12px;white-space:nowrap">' + esc(fmtDate(e.created_at)) + '</td>' +
+          '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+
+      document.getElementById('gs-entries-content').innerHTML = html;
+    }
+
+    function renderUserBar(user) {
+      var el = document.getElementById('gs-user-bar');
+      var m = user.user_metadata || {};
+      var avatar = m.avatar_url || m.picture || '';
+      var name = m.full_name || m.name || user.email || 'User';
+      el.innerHTML = (avatar ? '<img src="' + esc(avatar) + '" alt="" loading="lazy">' : '') +
+        '<div class="gs-user-info"><div class="gs-user-name">' + esc(name) + '</div>' +
+        '<div class="gs-user-email">' + esc(user.email || '') + '</div></div>' +
+        '<button class="btn-signout" id="gs-signout" type="button">Sign out</button>';
+      document.getElementById('gs-signout').addEventListener('click', function () {
+        window.gwSignOut().then(function () { window.location.href = 'giveaway-login'; });
+      });
+    }
+
+    function showAlert(type, msg) {
+      var el = document.getElementById('gs-alert');
+      el.className = 'gs-alert ' + type; el.textContent = msg; el.hidden = false;
+      setTimeout(function () { el.hidden = true; }, 4000);
+    }
+  });
+})();
+</script>
+</body>
+</html>
