@@ -94,7 +94,8 @@
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-          <a id="gs-manage-link" href="#" class="gs-btn primary" style="text-decoration:none">📊 View Entries</a>
+          <a id="gs-live-link" href="#" class="gs-btn primary" style="text-decoration:none">🎡 Open Live Wheel</a>
+          <a id="gs-manage-link" href="#" class="gs-btn" style="text-decoration:none">📊 View Entries</a>
           <button class="gs-btn" type="button" id="gs-make-another">+ New Giveaway</button>
         </div>
       </div>
@@ -227,6 +228,7 @@
     var entryUrl = window.location.origin + '/tools/giveaway-entry?id=' + createdGiveaway.id;
     document.getElementById('gs-entry-link-box').textContent = entryUrl;
     document.getElementById('gs-manage-link').href = 'giveaway-manage?id=' + createdGiveaway.id;
+    document.getElementById('gs-live-link').href = 'giveaway-live?id=' + createdGiveaway.id;
 
     document.getElementById('gs-form-wrap').hidden = true;
     document.getElementById('gs-success').hidden = false;

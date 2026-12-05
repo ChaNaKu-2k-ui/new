@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Giveaway — ChaNaKu</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/extras.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js"></script>
+<script src="../js/theme.js"></script>
+<script src="../js/tools-data.js"></script>
+<script src="../js/giveaway-supabase.js"></script>
+<style>
+/* ── Layout ── */
+.lv-wrap {
+  display: flex;
+  gap: 20px;
+  min-height: calc(100vh - 160px);
+  padding: 16px 0 32px;
+  align-items: flex-start;
+}
+.lv-left  { flex: 0 0 auto; width: min(480px, 100%); }
+.lv-right { flex: 1 1 0; min-width: 0; }
+
+@media (max-width: 800px) {
+  .lv-wrap { flex-direction: column; }
+  .lv-left { width: 100%; }
+}
+
+/* ── Top bar ── */
+.lv-topbar {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+}
+.lv-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 800; line-height: 1.1;
+}
+.lv-badge {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px; letter-spacing: .04em;
+  margin-top: 4px;
+}
+.lv-badge.active  { background: #22c55e22; color: #22c55e; }
+.lv-badge.closed  { background: #71717a22; color: #71717a; }
+
+/* ── Share box ── */
+.lv-share {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.lv-share-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; flex: 0 0 100%; margin-bottom: 2px; }
+.lv-share-url { flex: 1; font-size: 13px; color: var(--fg); word-break: break-all; }
+.lv-copy-btn {
+  flex: 0 0 auto; background: var(--accent,#c9a227); color: #000;
+  border: none; border-radius: 8px; padding: 7px 14px;
+  font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.lv-copy-btn:hover { opacity: .88; }
+
+/* ── Wheel frame ── */
+.lv-wheel-frame {
+  position: relative; width: 100%; padding-bottom: 100%;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; overflow: hidden; margin-bottom: 14px;
+}
+.lv-wheel-frame canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.lv-wheel-empty {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px;
+  color: var(--muted); font-size: 15px; text-align: center; padding: 24px;
+}
+.lv-wheel-empty .lv-empty-ico { font-size: 40px; }
+
+/* ── Winner overlay ── */
+.lv-winner-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,.72);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 10;
+}
+.lv-winner-card {
+  background: var(--card); border-radius: 18px;
+  padding: 32px 28px; text-align: center; max-width: 280px; width: 90%;
+  box-shadow: 0 8px 40px rgba(0,0,0,.4);
+}
+.lv-winner-crown { font-size: 44px; margin-bottom: 10px; }
+.lv-winner-label { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.lv-winner-name  { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 20px; word-break: break-word; }
+.lv-winner-actions { display: flex; flex-direction: column; gap: 8px; }
+.lv-winner-actions .btn { font-size: 13px; padding: 10px 16px; border-radius: 10px; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-family: inherit; }
+.lv-winner-actions .btn.primary { background: var(--accent,#c9a227); color: #000; border-color: transparent; }
+
+/* ── Spin controls ── */
+.lv-controls {
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.lv-spin-btn {
+  flex: 1; background: var(--accent,#c9a227); color: #000;
+  border: none; border-radius: 12px; padding: 14px;
+  font-size: 17px; font-weight: 800; font-family: 'Barlow Condensed', sans-serif;
+  cursor: pointer; letter-spacing: .02em; transition: opacity .15s;
+}
+.lv-spin-btn:hover:not(:disabled) { opacity: .88; }
+.lv-spin-btn:disabled { opacity: .45; cursor: not-allowed; }
+.lv-btn {
+  background: var(--card); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 16px; font-size: 13px;
+  font-family: inherit; font-weight: 600; cursor: pointer;
+}
+.lv-btn:hover { background: var(--border); }
+
+/* ── Entry panel ── */
+.lv-entry-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+}
+.lv-panel-head {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.lv-panel-title { font-weight: 700; font-size: 14px; }
+.lv-count-chip {
+  background: var(--accent,#c9a227); color: #000;
+  font-size: 11px; font-weight: 800; border-radius: 20px;
+  padding: 2px 9px; letter-spacing: .03em;
+}
+.lv-entry-list { max-height: 400px; overflow-y: auto; }
+.lv-entry-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  animation: lv-slide-in .3s ease;
+}
+.lv-entry-row:last-child { border-bottom: none; }
+@keyframes lv-slide-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.lv-entry-num { font-size: 11px; color: var(--muted); min-width: 22px; }
+.lv-entry-name { font-weight: 600; font-size: 14px; flex: 1; }
+.lv-entry-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.lv-no-entries {
+  padding: 32px 16px; text-align: center;
+  color: var(--muted); font-size: 14px; font-style: italic;
+}
+
+/* ── Log ── */
+.lv-log-wrap { margin-top: 14px; }
+.lv-log-head { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; padding: 0 2px; }
+.lv-log-row { font-size: 13px; padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.lv-log-row:last-child { border-bottom: none; }
+.lv-log-pos { font-size: 11px; color: var(--muted); min-width: 22px; }
+
+/* ── Loading ── */
+.lv-loading { text-align: center; padding: 60px 20px; color: var(--muted); font-size: 15px; }
+.lv-spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent,#c9a227); border-radius: 50%; animation: lv-spin .7s linear infinite; margin: 0 auto 14px; }
+@keyframes lv-spin { to { transform: rotate(360deg); } }
+
+/* ── Live dot ── */
+.lv-live-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #22c55e; }
+.lv-live-dot::before { content:''; width:7px; height:7px; border-radius:50%; background:#22c55e; animation: lv-pulse 1.4s ease-in-out infinite; display:block; }
+@keyframes lv-pulse { 0%,100%{opacity:1}50%{opacity:.35} }
+
+/* ── Winners section ── */
+.lv-winners { margin-top: 14px; }
+.lv-winners-head { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.lv-winner-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.lv-winner-row:last-child { border-bottom: none; }
+.lv-winner-row .trophy { font-size: 16px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="site-header"></header>
+<main id="main" class="wrap">
+
+<div id="lv-loading-screen" class="lv-loading">
+  <div class="lv-spinner"></div>
+  Loading giveaway…
+</div>
+
+<div id="lv-not-found" hidden style="text-align:center;padding:60px 20px">
+  <div style="font-size:48px;margin-bottom:14px">❌</div>
+  <div style="font-weight:700;font-size:20px;margin-bottom:8px">Giveaway not found</div>
+  <div style="color:var(--muted);font-size:14px">This link may be invalid or expired.</div>
+</div>
+
+<div id="lv-app" hidden>
+
+  <!-- Top bar -->
+  <div class="lv-topbar">
+    <div>
+      <div class="lv-title" id="lv-title"></div>
+      <div>
+        <span class="lv-badge" id="lv-status-badge"></span>
+        &nbsp;
+        <span class="lv-live-dot" id="lv-live-indicator">LIVE</span>
+      </div>
+    </div>
+    <div id="lv-creator-toggle" hidden>
+      <button class="lv-btn" type="button" id="lv-toggle-status"></button>
+    </div>
+  </div>
+
+  <!-- Share link (creator only) -->
+  <div class="lv-share" id="lv-share-box" hidden>
+    <span class="lv-share-label">📤 Share this link with participants</span>
+    <span class="lv-share-url" id="lv-entry-url"></span>
+    <button class="lv-copy-btn" type="button" id="lv-copy-btn">📋 Copy</button>
+  </div>
+
+  <div class="lv-wrap">
+
+    <!-- LEFT: Wheel -->
+    <div class="lv-left">
+      <div class="lv-wheel-frame" id="lv-wheel-frame">
+        <canvas id="lv-canvas" aria-label="Live giveaway spin wheel"></canvas>
+        <div class="lv-wheel-empty" id="lv-empty-state">
+          <div class="lv-empty-ico">🎡</div>
+          <div>Waiting for participants…</div>
+          <div style="font-size:12px;margin-top:4px">Share the join link with your community</div>
+        </div>
+        <!-- Winner overlay -->
+        <div class="lv-winner-overlay" id="lv-winner-overlay" hidden>
+          <div class="lv-winner-card">
+            <div class="lv-winner-crown">🏆</div>
+            <div class="lv-winner-label">Winner!</div>
+            <div class="lv-winner-name" id="lv-winner-name"></div>
+            <div class="lv-winner-actions" id="lv-winner-actions">
+              <button class="btn primary" type="button" id="lv-remove-spin">Remove &amp; spin again</button>
+              <button class="btn" type="button" id="lv-keep-spin">Keep &amp; spin again</button>
+              <button class="btn" type="button" id="lv-close-winner">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spin controls (creator only) -->
+      <div class="lv-controls" id="lv-spin-controls" hidden>
+        <button class="lv-spin-btn" type="button" id="lv-spin-btn">⚡ Spin</button>
+        <button class="lv-btn" type="button" id="lv-reset-btn">↺ Reset</button>
+      </div>
+
+      <!-- Winners log -->
+      <div class="lv-winners" id="lv-winners-wrap" hidden>
+        <div class="lv-winners-head">🏆 Winners</div>
+        <div id="lv-winners-list"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Entries -->
+    <div class="lv-right">
+      <div class="lv-entry-panel">
+        <div class="lv-panel-head">
+          <span class="lv-panel-title">Participants</span>
+          <span class="lv-count-chip" id="lv-count">0</span>
+        </div>
+        <div class="lv-entry-list" id="lv-entry-list">
+          <div class="lv-no-entries" id="lv-no-entries">No entries yet</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</main>
+<footer id="site-footer"></footer>
+<script src="../js/layout.js" data-root="../" defer></script>
+<script>
+(function () {
+'use strict';
+
+/* ── Helpers ── */
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtTime(ts) {
+  var d = new Date(ts);
+  return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+/* ── State ── */
+var giveawayId = new URLSearchParams(window.location.search).get('id');
+var giveaway   = null;
+var isCreator  = false;
+var entries    = [];      /* all current active entries [{id, display_name, created_at}] */
+var eliminated = {};      /* id → true */
+var winners    = [];      /* [{display_name}] */
+var spinning   = false;
+
+/* ── Colors ── */
+var COLORS = ["#FF6B6B","#FFA94D","#FFD43B","#51CF66","#4DABF7","#CC5DE8","#F783AC","#20C997",
+              "#FF8787","#FFC078","#FFE066","#69DB7C","#74C0FC","#DA77F2","#F783AC","#38D9A9"];
+
+/* ── Canvas ── */
+var canvas, ctx, C, R, TAU = Math.PI * 2;
+var rot = 0, animId = null, targetRot = 0, spinDone = null;
+
+function initCanvas() {
+  canvas = document.getElementById('lv-canvas');
+  ctx = canvas.getContext('2d');
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+}
+
+function sizeCanvas() {
+  var frame = document.getElementById('lv-wheel-frame');
+  var w = frame.clientWidth || 400;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width  = w * dpr;
+  canvas.height = w * dpr;
+  C = canvas.width / 2;
+  R = C - 12 * dpr;
+  drawWheel();
+}
+
+function pool() { return entries.filter(function(e){ return !eliminated[e.id]; }); }
+
+function drawWheel() {
+  if (!canvas || !ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  var pts = pool();
+  if (!pts.length) return;
+
+  document.getElementById('lv-empty-state').hidden = true;
+
+  var n = pts.length;
+  var arc = TAU / n;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* Segments */
+  for (var i = 0; i < n; i++) {
+    var a0 = rot + i * arc - Math.PI / 2;
+    var a1 = a0 + arc;
+
+    ctx.beginPath();
+    ctx.moveTo(C, C);
+    ctx.arc(C, C, R, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = COLORS[i % COLORS.length];
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.25)';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.stroke();
+
+    /* Label */
+    ctx.save();
+    ctx.translate(C, C);
+    ctx.rotate(a0 + arc / 2);
+    var fs = Math.max(9, Math.min(16, 240 / n)) * dpr;
+    ctx.font = 'bold ' + fs + 'px Barlow, sans-serif';
+    ctx.fillStyle = '#1c1c1c';
+    ctx.textAlign = 'right';
+    var label = pts[i].display_name;
+    if (label.length > 18) label = label.slice(0, 16) + '…';
+    ctx.fillText(label, R - 10 * dpr, fs * 0.35);
+    ctx.restore();
+  }
+
+  /* Center circle */
+  ctx.beginPath();
+  ctx.arc(C, C, 22 * dpr, 0, TAU);
+  ctx.fillStyle = '#1a1a1a';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.18)';
+  ctx.lineWidth = 2 * dpr;
+  ctx.stroke();
+
+  /* Pointer */
+  ctx.save();
+  ctx.translate(C, 8 * dpr);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-12 * dpr, -20 * dpr);
+  ctx.lineTo(12 * dpr, -20 * dpr);
+  ctx.closePath();
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'rgba(0,0,0,.5)';
+  ctx.shadowBlur = 6 * dpr;
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ── Spin ── */
+function spinWheel() {
+  if (spinning || pool().length < 2) return;
+  spinning = true;
+  document.getElementById('lv-spin-btn').disabled = true;
+  document.getElementById('lv-winner-overlay').hidden = true;
+
+  /* pick winner before animation */
+  var pts = pool();
+  var winIdx = Math.floor(Math.random() * pts.length);
+  var winner = pts[winIdx];
+
+  var n = pts.length;
+  var arc = TAU / n;
+  /* Angle of winner segment mid-point, then spin so it lands at top (0) */
+  var winAngle = winIdx * arc + arc / 2;
+  /* How many full rotations + extra to land winner at pointer (top) */
+  var extraRot = (TAU * (5 + Math.random() * 3)) - winAngle - rot;
+  /* normalise so we always spin forward */
+  while (extraRot < TAU * 4) extraRot += TAU;
+  targetRot = rot + extraRot;
+
+  var start = null;
+  var duration = 4500 + Math.random() * 1000;
+
+  function step(ts) {
+    if (!start) start = ts;
+    var progress = Math.min((ts - start) / duration, 1);
+    /* ease out cubic */
+    var ease = 1 - Math.pow(1 - progress, 3);
+    rot = (targetRot * ease) % TAU + (rot - rot % TAU);
+    /* simpler: just lerp */
+    rot = lerp(rot - extraRot * ease + extraRot * ease, targetRot, ease);
+    drawWheel();
+    if (progress < 1) {
+      animId = requestAnimationFrame(step);
+    } else {
+      rot = targetRot % TAU;
+      spinning = false;
+      showWinner(winner);
+    }
+  }
+
+  /* Simpler easing approach */
+  var startRot = rot;
+  function step2(ts) {
+    if (!start) start = ts;
+    var t = Math.min((ts - start) / duration, 1);
+    var ease = 1 - Math.pow(1 - t, 4);
+    rot = startRot + extraRot * ease;
+    drawWheel();
+    if (t < 1) {
+      animId = requestAnimationFrame(step2);
+    } else {
+      rot = (startRot + extraRot) % TAU;
+      spinning = false;
+      showWinner(winner);
+    }
+  }
+  animId = requestAnimationFrame(step2);
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function showWinner(entry) {
+  document.getElementById('lv-winner-name').textContent = entry.display_name;
+  document.getElementById('lv-winner-overlay').hidden = false;
+  document.getElementById('lv-spin-btn').disabled = false;
+
+  /* log */
+  winners.push(entry);
+  renderWinners();
+
+  /* buttons */
+  document.getElementById('lv-remove-spin').onclick = function () {
+    eliminated[entry.id] = true;
+    document.getElementById('lv-winner-overlay').hidden = true;
+    renderEntries();
+    drawWheel();
+    if (!pool().length) {
+      document.getElementById('lv-spin-btn').disabled = true;
+    }
+  };
+  document.getElementById('lv-keep-spin').onclick = function () {
+    document.getElementById('lv-winner-overlay').hidden = true;
+  };
+  document.getElementById('lv-close-winner').onclick = function () {
+    document.getElementById('lv-winner-overlay').hidden = true;
+  };
+}
+
+function renderWinners() {
+  if (!winners.length) {
+    document.getElementById('lv-winners-wrap').hidden = true;
+    return;
+  }
+  document.getElementById('lv-winners-wrap').hidden = false;
+  document.getElementById('lv-winners-list').innerHTML = winners.map(function(w, i) {
+    return '<div class="lv-winner-row"><span class="trophy">🏆</span><span>' + esc(w.display_name) + '</span></div>';
+  }).join('');
+}
+
+/* ── Entry list ── */
+function renderEntries() {
+  var list = document.getElementById('lv-entry-list');
+  var noEnt = document.getElementById('lv-no-entries');
+
+  if (!entries.length) {
+    noEnt.hidden = false;
+    list.innerHTML = '<div class="lv-no-entries">No entries yet</div>';
+    document.getElementById('lv-count').textContent = '0';
+    document.getElementById('lv-empty-state').hidden = false;
+    return;
+  }
+
+  noEnt.hidden = true;
+  document.getElementById('lv-count').textContent = entries.length;
+  document.getElementById('lv-empty-state').hidden = entries.length === 0;
+
+  list.innerHTML = entries.map(function(e, i) {
+    var elim = eliminated[e.id] ? ' style="opacity:.4;text-decoration:line-through"' : '';
+    return '<div class="lv-entry-row"' + elim + '>' +
+      '<span class="lv-entry-num">' + (i + 1) + '</span>' +
+      '<span class="lv-entry-name">' + esc(e.display_name) + '</span>' +
+      '<span class="lv-entry-time">' + esc(fmtTime(e.created_at)) + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+function addEntryLive(entry) {
+  /* avoid duplicates */
+  if (entries.find(function(e){ return e.id === entry.id; })) return;
+  entries.unshift(entry); /* newest first in list */
+  renderEntries();
+  drawWheel();
+}
+
+/* ── Status UI ── */
+function updateStatusUI() {
+  var badge = document.getElementById('lv-status-badge');
+  badge.textContent = giveaway.status === 'active' ? '● Active' : '● Closed';
+  badge.className = 'lv-badge ' + giveaway.status;
+  if (isCreator) {
+    document.getElementById('lv-toggle-status').textContent =
+      giveaway.status === 'active' ? '🔒 Close entries' : '🔓 Reopen entries';
+  }
+}
+
+/* ── Realtime ── */
+function subscribeRealtime() {
+  var channel = window.gwDb.channel('live-' + giveawayId)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'giveaway_entries',
+      filter: 'giveaway_id=eq.' + giveawayId
+    }, function(payload) {
+      addEntryLive(payload.new);
+    })
+    .subscribe();
+}
+
+/* ── Boot ── */
+async function boot() {
+  if (!giveawayId) {
+    document.getElementById('lv-loading-screen').hidden = true;
+    document.getElementById('lv-not-found').hidden = false;
+    return;
+  }
+
+  /* load giveaway */
+  var gr = await window.gwDb.from('giveaways').select('*').eq('id', giveawayId).maybeSingle();
+  if (!gr.data) {
+    document.getElementById('lv-loading-screen').hidden = true;
+    document.getElementById('lv-not-found').hidden = false;
+    return;
+  }
+  giveaway = gr.data;
+
+  /* load entries */
+  var er = await window.gwDb.from('giveaway_entries')
+    .select('id,display_name,created_at')
+    .eq('giveaway_id', giveawayId)
+    .order('created_at', { ascending: false });
+  if (er.data) entries = er.data;
+
+  /* check creator */
+  var session = await window.gwGetSession();
+  isCreator = !!(session && session.user && session.user.id === giveaway.creator_id);
+
+  /* render */
+  document.getElementById('lv-loading-screen').hidden = true;
+  document.getElementById('lv-app').hidden = false;
+  document.getElementById('lv-title').textContent = giveaway.title;
+  document.title = giveaway.title + ' — Live | ChaNaKu';
+  updateStatusUI();
+
+  /* creator extras */
+  if (isCreator) {
+    var entryUrl = window.location.origin + '/tools/giveaway-entry?id=' + giveawayId;
+    var shareBox = document.getElementById('lv-share-box');
+    shareBox.hidden = false;
+    document.getElementById('lv-entry-url').textContent = entryUrl;
+    document.getElementById('lv-copy-btn').addEventListener('click', function () {
+      navigator.clipboard.writeText(entryUrl).catch(function(){});
+      this.textContent = '✓ Copied!';
+      var self = this; setTimeout(function(){ self.textContent = '📋 Copy'; }, 2000);
+    });
+
+    document.getElementById('lv-creator-toggle').hidden = false;
+    document.getElementById('lv-spin-controls').hidden = false;
+    document.getElementById('lv-spin-btn').addEventListener('click', spinWheel);
+    document.getElementById('lv-reset-btn').addEventListener('click', function () {
+      eliminated = {}; winners = [];
+      renderEntries(); renderWinners(); drawWheel();
+      document.getElementById('lv-spin-btn').disabled = pool().length < 2;
+      document.getElementById('lv-winner-overlay').hidden = true;
+    });
+
+    document.getElementById('lv-toggle-status').addEventListener('click', async function () {
+      var ns = giveaway.status === 'active' ? 'closed' : 'active';
+      var ur = await window.gwDb.from('giveaways').update({ status: ns }).eq('id', giveawayId);
+      if (!ur.error) { giveaway.status = ns; updateStatusUI(); }
+    });
+  }
+
+  initCanvas();
+  renderEntries();
+  drawWheel();
+  subscribeRealtime();
+
+  /* update spin button state */
+  if (isCreator) {
+    document.getElementById('lv-spin-btn').disabled = pool().length < 2;
+  }
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
