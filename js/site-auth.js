@@ -6,7 +6,7 @@
 
   var SUPA_URL = 'https://xfpdtybhpkwbxkzdabdi.supabase.co';
   var SUPA_KEY = 'sb_publishable_u_ZgJ6e9gkzNDmUY4cb83g_gh8hvUTr';
-  var CDN      = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.min.js';
+  var CDN      = '/js/supabase.min.js';
 
   var _ready   = false;
   var _cbs     = [];
