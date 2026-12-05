@@ -16,156 +16,147 @@
 <script src="js/tools-data.js"></script>
 <script src="js/giveaway-supabase.js"></script>
 <style>
-.signin-outer {
+.si-outer {
   min-height: calc(100vh - 160px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   padding: 32px 16px;
 }
-.signin-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 48px 40px 40px;
-  width: 100%;
-  max-width: 380px;
-  text-align: center;
+.si-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 40px 36px 36px;
+  width: 100%; max-width: 380px;
   box-shadow: 0 8px 40px rgba(0,0,0,.18);
 }
-.signin-logo {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  margin: 0 auto 20px;
-  display: block;
-}
-.signin-title {
+.si-logo { width: 48px; height: 48px; border-radius: 11px; display: block; margin: 0 auto 18px; }
+.si-title {
   font-family: 'Barlow Condensed', sans-serif;
-  font-size: 26px;
-  font-weight: 800;
-  margin-bottom: 6px;
-  letter-spacing: .01em;
+  font-size: 26px; font-weight: 800; text-align: center;
+  margin-bottom: 4px; letter-spacing: .01em;
 }
-.signin-sub {
-  color: var(--muted);
-  font-size: 13px;
-  margin-bottom: 32px;
-  line-height: 1.5;
+.si-sub { color: var(--muted); font-size: 13px; text-align: center; margin-bottom: 28px; line-height: 1.5; }
+
+/* Tabs */
+.si-tabs { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 24px; }
+.si-tab {
+  flex: 1; background: none; border: none; padding: 10px;
+  font-size: 13px; font-weight: 600; font-family: inherit;
+  cursor: pointer; color: var(--muted); transition: background .15s, color .15s;
 }
-.btn-google {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  background: #fff;
-  color: #3c4043;
-  border: 1px solid #dadce0;
-  border-radius: 10px;
-  padding: 13px 20px;
-  font-size: 15px;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background .15s, box-shadow .15s;
+.si-tab.active { background: var(--accent,#c9a227); color: #000; }
+
+/* Form */
+.si-field { margin-bottom: 14px; }
+.si-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; letter-spacing: .04em; text-transform: uppercase; }
+.si-input {
+  width: 100%; box-sizing: border-box;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 11px 14px;
+  font-size: 15px; font-family: inherit; color: var(--fg);
+  outline: none; transition: border-color .15s;
 }
-.btn-google:hover { background: #f8f9fa; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
-.signin-divider {
-  margin: 24px 0 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--muted);
-  font-size: 12px;
+.si-input:focus { border-color: var(--accent,#c9a227); }
+.si-btn {
+  width: 100%; background: var(--accent,#c9a227); color: #000;
+  border: none; border-radius: 10px; padding: 13px;
+  font-size: 15px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: opacity .15s; margin-top: 4px;
 }
-.signin-divider::before,
-.signin-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.signin-note { font-size: 12px; color: var(--muted); line-height: 1.6; }
-.signin-avatar {
-  width: 64px; height: 64px;
-  border-radius: 50%; margin: 0 auto 14px;
-  display: block; object-fit: cover;
-  border: 2px solid var(--border);
+.si-btn:hover:not(:disabled) { opacity: .88; }
+.si-btn:disabled { opacity: .5; cursor: not-allowed; }
+.si-alert {
+  border-radius: 8px; padding: 10px 12px; font-size: 13px;
+  margin-bottom: 14px; display: none;
 }
-.signin-initials {
-  width: 64px; height: 64px;
-  border-radius: 50%;
-  background: var(--accent, #c9a227); color: #000;
-  font-weight: 800; font-size: 24px;
-  display: flex; align-items: center; justify-content: center;
-  margin: 0 auto 14px;
-}
-.signin-user-name { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
-.signin-user-email { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
-.signin-actions { display: flex; flex-direction: column; gap: 10px; }
-.btn-outline {
-  display: block; width: 100%;
+.si-alert.error   { background: #ff444422; color: #ff6b6b; border: 1px solid #ff444444; }
+.si-alert.success { background: #22c55e22; color: #22c55e; border: 1px solid #22c55e44; }
+.si-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 18px; line-height: 1.6; }
+
+/* Spinner */
+.si-spinner { width: 30px; height: 30px; border: 3px solid var(--border); border-top-color: var(--accent,#c9a227); border-radius: 50%; animation: si-spin .7s linear infinite; margin: 16px auto; }
+@keyframes si-spin { to { transform: rotate(360deg); } }
+
+/* Signed-in state */
+.si-avatar { width: 60px; height: 60px; border-radius: 50%; display: block; margin: 0 auto 12px; object-fit: cover; border: 2px solid var(--border); }
+.si-initials { width: 60px; height: 60px; border-radius: 50%; background: var(--accent,#c9a227); color: #000; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+.si-signed-name  { font-weight: 700; font-size: 18px; text-align: center; margin-bottom: 3px; }
+.si-signed-email { color: var(--muted); font-size: 13px; text-align: center; margin-bottom: 22px; }
+.si-actions { display: flex; flex-direction: column; gap: 9px; }
+.si-link-btn {
+  display: block; width: 100%; box-sizing: border-box;
   background: none; border: 1px solid var(--border); color: var(--fg);
-  border-radius: 10px; padding: 11px 20px;
-  font-size: 14px; font-family: inherit; cursor: pointer;
-  text-decoration: none; transition: background .15s; text-align: center;
+  border-radius: 10px; padding: 11px; font-size: 14px;
+  font-family: inherit; cursor: pointer; text-align: center;
+  text-decoration: none; transition: background .15s;
 }
-.btn-outline:hover { background: var(--border); }
-.btn-signout-sm {
-  background: none; border: none; color: var(--muted);
-  font-size: 12px; font-family: inherit; cursor: pointer;
-  margin-top: 8px; text-decoration: underline;
-}
-.signin-spinner {
-  width: 32px; height: 32px;
-  border: 3px solid var(--border);
-  border-top-color: var(--accent, #c9a227);
-  border-radius: 50%;
-  animation: spin .8s linear infinite;
-  margin: 20px auto 12px;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
-.signin-loading-txt { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-@media (max-width: 440px) { .signin-card { padding: 36px 24px 32px; } }
+.si-link-btn:hover { background: var(--border); }
+.si-signout-sm { background: none; border: none; color: var(--muted); font-size: 12px; font-family: inherit; cursor: pointer; display: block; margin: 12px auto 0; text-decoration: underline; }
+
+@media (max-width: 440px) { .si-card { padding: 32px 20px 28px; } }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header id="site-header"></header>
 <main id="main">
-<div class="signin-outer">
+<div class="si-outer">
 
   <!-- Loading -->
-  <div class="signin-card" id="state-loading">
-    <img src="assets/logo.webp" alt="" class="signin-logo" width="52" height="52">
-    <div class="signin-spinner"></div>
-    <div class="signin-loading-txt">Checking sign-in state…</div>
+  <div class="si-card" id="state-loading">
+    <img src="assets/logo.webp" alt="" class="si-logo">
+    <div class="si-spinner"></div>
   </div>
 
-  <!-- Signed out -->
-  <div class="signin-card" id="state-out" hidden>
-    <img src="assets/logo.webp" alt="" class="signin-logo" width="52" height="52">
-    <div class="signin-title">Sign in to ChaNaKu</div>
-    <div class="signin-sub">Use your Google account to access ChaNaKu tools and features</div>
-    <button class="btn-google" id="btn-google" type="button">
-      <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-      </svg>
-      Continue with Google
-    </button>
-    <div class="signin-divider">or</div>
-    <div class="signin-note">Sign in is optional — you can browse ChaNaKu without an account.</div>
+  <!-- Auth form (sign in / sign up) -->
+  <div class="si-card" id="state-form" hidden>
+    <img src="assets/logo.webp" alt="" class="si-logo">
+    <div class="si-title">ChaNaKu</div>
+    <div class="si-sub">Sign in to access your tools and giveaways</div>
+
+    <div class="si-tabs">
+      <button class="si-tab active" type="button" id="tab-signin">Sign in</button>
+      <button class="si-tab" type="button" id="tab-signup">Create account</button>
+    </div>
+
+    <div id="si-alert" class="si-alert"></div>
+
+    <form id="si-form" novalidate>
+      <!-- Name field (sign-up only) -->
+      <div class="si-field" id="field-name" hidden>
+        <label class="si-label" for="si-name">Your name</label>
+        <input class="si-input" type="text" id="si-name" placeholder="e.g. Kasun" maxlength="80" autocomplete="name">
+      </div>
+      <div class="si-field">
+        <label class="si-label" for="si-email">Email</label>
+        <input class="si-input" type="email" id="si-email" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="si-field">
+        <label class="si-label" for="si-password">Password</label>
+        <input class="si-input" type="password" id="si-password" placeholder="••••••••" required minlength="6" autocomplete="current-password">
+      </div>
+      <button class="si-btn" type="submit" id="si-submit">Sign in</button>
+    </form>
+
+    <div class="si-note">Sign in is optional — you can browse ChaNaKu without an account.</div>
+  </div>
+
+  <!-- Email confirmation notice -->
+  <div class="si-card" id="state-confirm" hidden>
+    <img src="assets/logo.webp" alt="" class="si-logo">
+    <div style="text-align:center;font-size:40px;margin-bottom:14px">📧</div>
+    <div class="si-title" style="margin-bottom:8px">Check your email</div>
+    <div class="si-sub" style="margin-bottom:0">We sent a confirmation link to <strong id="confirm-email"></strong>. Click it to activate your account, then sign in.</div>
   </div>
 
   <!-- Signed in -->
-  <div class="signin-card" id="state-in" hidden>
-    <div id="si-avatar"></div>
-    <div class="signin-user-name" id="si-name"></div>
-    <div class="signin-user-email" id="si-email"></div>
-    <div class="signin-actions">
-      <a href="index.html" class="btn-outline">🏠 Go to ChaNaKu</a>
-      <a href="tools/giveaway-create" class="btn-outline">🎁 Create a Giveaway</a>
+  <div class="si-card" id="state-in" hidden>
+    <div id="si-avatar-wrap"></div>
+    <div class="si-signed-name"  id="si-name-display"></div>
+    <div class="si-signed-email" id="si-email-display"></div>
+    <div class="si-actions">
+      <a href="index.html" class="si-link-btn">🏠 Go to ChaNaKu</a>
+      <a href="tools/giveaway-create" class="si-link-btn">🎁 Create a Giveaway</a>
     </div>
-    <button class="btn-signout-sm" id="btn-signout" type="button">Sign out</button>
+    <button class="si-signout-sm" id="si-signout" type="button">Sign out</button>
   </div>
 
 </div>
@@ -174,73 +165,137 @@
 <script src="js/layout.js" data-root="" defer></script>
 <script>
 (function () {
-  'use strict';
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function ini(name) {
-    var p = String(name||'?').trim().split(/\s+/);
-    return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase();
-  }
+'use strict';
 
-  function show(id) {
-    ['state-loading','state-out','state-in'].forEach(function(s){
-      document.getElementById(s).hidden = (s !== id);
-    });
-  }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function ini(n) { var p = String(n||'?').trim().split(/\s+/); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
 
-  function renderSignedIn(user) {
-    var m = user.user_metadata || {};
-    var avatar = m.avatar_url || m.picture || '';
-    var name   = m.display_name || m.full_name || m.name || user.email || 'User';
-    var wrap   = document.getElementById('si-avatar');
-    if (avatar) {
-      wrap.innerHTML = '<img src="'+esc(avatar)+'" alt="" class="signin-avatar" loading="lazy">';
+var mode = 'signin'; /* 'signin' | 'signup' */
+
+function show(id) {
+  ['state-loading','state-form','state-confirm','state-in'].forEach(function(s){
+    document.getElementById(s).hidden = (s !== id);
+  });
+}
+
+function alert(type, msg) {
+  var el = document.getElementById('si-alert');
+  el.className = 'si-alert ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function clearAlert() {
+  var el = document.getElementById('si-alert');
+  el.style.display = 'none';
+}
+
+/* Tabs */
+document.getElementById('tab-signin').addEventListener('click', function () {
+  mode = 'signin';
+  this.classList.add('active');
+  document.getElementById('tab-signup').classList.remove('active');
+  document.getElementById('field-name').hidden = true;
+  document.getElementById('si-submit').textContent = 'Sign in';
+  document.getElementById('si-password').setAttribute('autocomplete','current-password');
+  clearAlert();
+});
+document.getElementById('tab-signup').addEventListener('click', function () {
+  mode = 'signup';
+  this.classList.add('active');
+  document.getElementById('tab-signin').classList.remove('active');
+  document.getElementById('field-name').hidden = false;
+  document.getElementById('si-submit').textContent = 'Create account';
+  document.getElementById('si-password').setAttribute('autocomplete','new-password');
+  clearAlert();
+});
+
+/* Form submit */
+document.getElementById('si-form').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  clearAlert();
+  var email    = document.getElementById('si-email').value.trim();
+  var password = document.getElementById('si-password').value;
+  var name     = document.getElementById('si-name').value.trim();
+
+  if (!email || !password) { alert('error', 'Please fill in all fields.'); return; }
+  if (password.length < 6) { alert('error', 'Password must be at least 6 characters.'); return; }
+
+  var btn = document.getElementById('si-submit');
+  btn.disabled = true;
+  btn.textContent = mode === 'signin' ? 'Signing in…' : 'Creating account…';
+
+  if (mode === 'signin') {
+    var r = await window.gwDb.auth.signInWithPassword({ email: email, password: password });
+    btn.disabled = false;
+    btn.textContent = 'Sign in';
+    if (r.error) {
+      var msg = r.error.message || 'Sign in failed.';
+      if (msg.toLowerCase().includes('invalid')) msg = 'Wrong email or password.';
+      if (msg.toLowerCase().includes('confirm')) msg = 'Please confirm your email first — check your inbox.';
+      alert('error', msg);
     } else {
-      wrap.innerHTML = '<div class="signin-initials">'+esc(ini(name))+'</div>';
+      renderSignedIn(r.data.user);
     }
-    document.getElementById('si-name').textContent  = name;
-    document.getElementById('si-email').textContent = user.email || '';
-    show('state-in');
-
-    var redir = null;
-    try { redir = localStorage.getItem('gwRedirect'); } catch(e) {}
-    if (redir) {
-      try { localStorage.removeItem('gwRedirect'); } catch(e) {}
-      window.location.href = redir;
-    }
-  }
-
-  function renderSignedOut() {
-    show('state-out');
-  }
-
-  /* Google button — always uses gwSignIn which is defined by giveaway-supabase.js */
-  document.getElementById('btn-google').addEventListener('click', function () {
-    window.gwSignIn(window.location.origin + '/login');
-  });
-
-  document.getElementById('btn-signout').addEventListener('click', function () {
-    window.gwSignOut().then(function () { renderSignedOut(); });
-  });
-
-  /* Auth state from giveaway-supabase.js (handles OAuth callback + existing session) */
-  window.gwOnAuth(function (event, user) {
-    if (event === 'SIGNED_IN' && user) renderSignedIn(user);
-    if (event === 'SIGNED_OUT') renderSignedOut();
-  });
-
-  window.gwGetSession().then(function (session) {
-    if (session && session.user) {
-      renderSignedIn(session.user);
+  } else {
+    var opts = { email: email, password: password };
+    if (name) opts.options = { data: { display_name: name, full_name: name } };
+    var r2 = await window.gwDb.auth.signUp(opts);
+    btn.disabled = false;
+    btn.textContent = 'Create account';
+    if (r2.error) {
+      alert('error', r2.error.message || 'Sign up failed.');
+    } else if (r2.data.user && r2.data.user.identities && r2.data.user.identities.length === 0) {
+      alert('error', 'An account with this email already exists. Try signing in.');
+    } else if (r2.data.session) {
+      /* Email confirmation disabled — signed in immediately */
+      renderSignedIn(r2.data.user);
     } else {
-      setTimeout(function () {
-        if (!document.getElementById('state-loading').hidden) renderSignedOut();
-      }, 1200);
+      /* Email confirmation required */
+      document.getElementById('confirm-email').textContent = email;
+      show('state-confirm');
     }
-  }).catch(function () {
-    setTimeout(function () {
-      if (!document.getElementById('state-loading').hidden) renderSignedOut();
-    }, 500);
-  });
+  }
+});
+
+/* Signed-in state */
+function renderSignedIn(user) {
+  var m = user.user_metadata || {};
+  var name  = m.display_name || m.full_name || m.name || user.email || 'User';
+  var avatar = m.avatar_url || m.picture || '';
+  var wrap  = document.getElementById('si-avatar-wrap');
+  if (avatar) {
+    wrap.innerHTML = '<img src="'+esc(avatar)+'" alt="" class="si-avatar" loading="lazy">';
+  } else {
+    wrap.innerHTML = '<div class="si-initials">'+esc(ini(name))+'</div>';
+  }
+  document.getElementById('si-name-display').textContent  = name;
+  document.getElementById('si-email-display').textContent = user.email || '';
+  show('state-in');
+
+  var redir = null;
+  try { redir = localStorage.getItem('gwRedirect'); } catch(e) {}
+  if (redir) {
+    try { localStorage.removeItem('gwRedirect'); } catch(e) {}
+    window.location.href = redir;
+  }
+}
+
+/* Sign out */
+document.getElementById('si-signout').addEventListener('click', function () {
+  window.gwSignOut().then(function () { show('state-form'); });
+});
+
+/* On load: check existing session */
+window.gwGetSession().then(function (session) {
+  if (session && session.user) {
+    renderSignedIn(session.user);
+  } else {
+    show('state-form');
+  }
+}).catch(function () {
+  show('state-form');
+});
+
 })();
 </script>
 </body>
