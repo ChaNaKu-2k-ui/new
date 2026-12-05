@@ -221,39 +221,46 @@ document.getElementById('si-form').addEventListener('submit', async function (e)
   if (password.length < 6) { alert('error', 'Password must be at least 6 characters.'); return; }
 
   var btn = document.getElementById('si-submit');
+  var origLabel = mode === 'signin' ? 'Sign in' : 'Create account';
   btn.disabled = true;
   btn.textContent = mode === 'signin' ? 'Signing in…' : 'Creating account…';
 
-  if (mode === 'signin') {
-    var r = await window.gwDb.auth.signInWithPassword({ email: email, password: password });
-    btn.disabled = false;
-    btn.textContent = 'Sign in';
-    if (r.error) {
-      var msg = r.error.message || 'Sign in failed.';
-      if (msg.toLowerCase().includes('invalid')) msg = 'Wrong email or password.';
-      if (msg.toLowerCase().includes('confirm')) msg = 'Please confirm your email first — check your inbox.';
-      alert('error', msg);
+  function resetBtn() { btn.disabled = false; btn.textContent = origLabel; }
+
+  try {
+    if (mode === 'signin') {
+      var r = await window.gwDb.auth.signInWithPassword({ email: email, password: password });
+      resetBtn();
+      if (r.error) {
+        var msg = r.error.message || 'Sign in failed.';
+        if (msg.toLowerCase().includes('invalid')) msg = 'Wrong email or password.';
+        if (msg.toLowerCase().includes('confirm')) msg = 'Please confirm your email first — check your inbox.';
+        alert('error', msg);
+      } else {
+        renderSignedIn(r.data.user);
+      }
     } else {
-      renderSignedIn(r.data.user);
+      var opts = { email: email, password: password };
+      if (name) opts.options = { data: { display_name: name, full_name: name } };
+      var r2 = await window.gwDb.auth.signUp(opts);
+      resetBtn();
+      if (r2.error) {
+        alert('error', r2.error.message || 'Sign up failed.');
+      } else if (r2.data.user && r2.data.user.identities && r2.data.user.identities.length === 0) {
+        alert('error', 'An account with this email already exists. Try signing in.');
+      } else if (r2.data.session) {
+        /* Email confirmation disabled — signed in immediately */
+        renderSignedIn(r2.data.user);
+      } else {
+        /* Email confirmation required */
+        document.getElementById('confirm-email').textContent = email;
+        show('state-confirm');
+      }
     }
-  } else {
-    var opts = { email: email, password: password };
-    if (name) opts.options = { data: { display_name: name, full_name: name } };
-    var r2 = await window.gwDb.auth.signUp(opts);
-    btn.disabled = false;
-    btn.textContent = 'Create account';
-    if (r2.error) {
-      alert('error', r2.error.message || 'Sign up failed.');
-    } else if (r2.data.user && r2.data.user.identities && r2.data.user.identities.length === 0) {
-      alert('error', 'An account with this email already exists. Try signing in.');
-    } else if (r2.data.session) {
-      /* Email confirmation disabled — signed in immediately */
-      renderSignedIn(r2.data.user);
-    } else {
-      /* Email confirmation required */
-      document.getElementById('confirm-email').textContent = email;
-      show('state-confirm');
-    }
+  } catch (err) {
+    resetBtn();
+    alert('error', 'Connection error — please try again.');
+    console.error('[login]', err);
   }
 });
 
