@@ -441,7 +441,7 @@
     fieldsEl.innerHTML = '';
     var hasData = false;
     giveawayFields.forEach(function (f) {
-      var val = data[f.id];
+      var val = data[f.label] !== undefined ? data[f.label] : data[f.id];
       if (val === undefined || val === null || val === '') return;
       hasData = true;
       var row = document.createElement('div');
