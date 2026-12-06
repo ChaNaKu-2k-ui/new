@@ -471,29 +471,34 @@
     if (n) showDetails(n);
   });
 
-  /* ── Watch winner overlays → show Details button (interval — works for all picker modes) ── */
-  window.addEventListener('load', function () {
+  /* ── Watch winner overlays → show Details button ── */
+  (function startOverlayWatch() {
     var pairs = [
       ['gw-winner-overlay', 'glv-winner-details-btn'],
       ['gw-grand-overlay',  'glv-grand-details-btn']
     ];
-    setInterval(function () {
-      pairs.forEach(function (p) {
-        var overlay = document.getElementById(p[0]);
-        var btn     = document.getElementById(p[1]);
-        if (!overlay || !btn) return;
-        var visible = !overlay.hidden && getComputedStyle(overlay).display !== 'none';
-        btn.hidden = !visible;
-      });
-    }, 150);
-  });
+    function run() {
+      setInterval(function () {
+        pairs.forEach(function (p) {
+          var overlay = document.getElementById(p[0]);
+          var btn     = document.getElementById(p[1]);
+          if (!overlay || !btn) return;
+          var visible = !overlay.hidden && getComputedStyle(overlay).display !== 'none';
+          btn.hidden = !visible;
+        });
+      }, 150);
+    }
+    /* Fire immediately if already loaded, otherwise wait */
+    if (document.readyState === 'complete') run();
+    else window.addEventListener('load', run);
+  })();
 
   /* ── Wait for picker.js deferred init ── */
   function waitForPicker(cb) {
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      setTimeout(cb, 200);
+    if (document.readyState === 'complete') {
+      setTimeout(cb, 50);
     } else {
-      window.addEventListener('load', function () { setTimeout(cb, 100); });
+      window.addEventListener('load', function () { setTimeout(cb, 50); });
     }
   }
 
