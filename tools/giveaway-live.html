@@ -177,8 +177,9 @@
           <div class="gw-winner-actions" id="gw-winner-actions">
             <button class="btn primary" type="button" id="gw-winner-next">Remove &amp; spin again</button>
             <button class="btn" type="button" id="gw-winner-keep">Keep &amp; spin again</button>
-            <button class="glv-details-btn" type="button" id="glv-winner-details-btn" hidden>👁 View Entry Details</button>
           </div>
+          <!-- Outside gw-winner-actions — picker.js rewrites that div's innerHTML -->
+          <button class="glv-details-btn" type="button" id="glv-winner-details-btn" hidden>👁 View Entry Details</button>
         </div>
       </div>
       <div class="gw-grand-overlay" id="gw-grand-overlay" hidden>
@@ -232,10 +233,10 @@
           <span class="gw-count-badge" id="gw-count">0</span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-          <button class="btn glv-status-btn open" type="button" id="glv-status-btn">🟢 Open</button>
+          <button class="btn glv-status-btn open" type="button" id="glv-status-btn" title="Open / Close entries">🟢</button>
           <button class="btn" type="button" id="glv-refresh-btn" title="Refresh entries">🔄</button>
-          <button class="btn" type="button" id="gw-shuffle" title="Shuffle order">&#128256; Shuffle</button>
-          <button class="btn" type="button" id="gw-reset-elim" title="Bring back eliminated">&#8635; Reset</button>
+          <button class="btn" type="button" id="gw-shuffle" title="Shuffle order">&#128256;</button>
+          <button class="btn" type="button" id="gw-reset-elim" title="Bring back eliminated">&#8635;</button>
         </div>
       </div>
 
@@ -318,8 +319,9 @@
 </div>
 
 <p class="note prose">The wheel updates live as participants join using the entry link. Click ⚡ Spin to draw a winner. The winner is chosen with a secure random generator before the animation starts.</p>
+</main>
 
-<!-- Winner details modal -->
+<!-- Details modal outside main so it overlays everything including full screen -->
 <div id="glv-details-modal" hidden>
   <div class="glv-modal-box">
     <button class="glv-modal-close" id="glv-modal-close" type="button">✕</button>
@@ -327,7 +329,6 @@
     <div id="glv-modal-fields"></div>
   </div>
 </div>
-</main>
 <footer id="site-footer"></footer>
 <script src="../js/tools-data.js"></script>
 <script src="../js/layout.js" data-root="../" defer></script>
@@ -405,8 +406,9 @@
     var btn = document.getElementById('glv-status-btn');
     var dot = document.getElementById('glv-live-dot');
     if (btn) {
-      btn.className = 'glv-status-btn ' + (s === 'active' ? 'open' : 'closed');
-      btn.textContent = s === 'active' ? '🟢 Open' : '🔴 Closed';
+      btn.className = 'btn glv-status-btn ' + (s === 'active' ? 'open' : 'closed');
+      btn.textContent = s === 'active' ? '🟢' : '🔴';
+      btn.title = s === 'active' ? 'Entries open — click to close' : 'Entries closed — click to open';
     }
     if (dot) {
       dot.style.background    = s === 'active' ? '#22c55e' : '#ef4444';
@@ -452,7 +454,12 @@
     if (!hasData) {
       fieldsEl.innerHTML = '<div style="color:var(--muted);font-size:13px;margin-top:4px">No extra details were submitted by this participant.</div>';
     }
-    document.getElementById('glv-details-modal').hidden = false;
+    var modal = document.getElementById('glv-details-modal');
+    /* Move modal inside fullscreen element so it shows in full screen mode */
+    var fsEl = document.fullscreenElement;
+    var target = fsEl || document.body;
+    if (modal.parentNode !== target) target.appendChild(modal);
+    modal.hidden = false;
   }
 
   document.getElementById('glv-modal-close').addEventListener('click', function () {
