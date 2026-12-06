@@ -75,6 +75,66 @@
   animation: glv-spin .7s linear infinite; margin-bottom: 14px;
 }
 @keyframes glv-spin { to { transform: rotate(360deg); } }
+
+/* Entry status toggle */
+.glv-status-btn {
+  border-radius: 20px; font-size: 11px; font-weight: 700;
+  padding: 2px 10px; border: 1px solid; cursor: pointer;
+  font-family: inherit; transition: .15s; white-space: nowrap;
+}
+.glv-status-btn.open   { background:#22c55e22;color:#22c55e;border-color:#22c55e44; }
+.glv-status-btn.closed { background:#ef444422;color:#ef4444;border-color:#ef444444; }
+.glv-status-btn:disabled { opacity: .6; cursor: default; }
+
+/* Refresh button */
+.glv-refresh-btn {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 10px; font-size: 13px; color: var(--muted);
+  cursor: pointer; font-family: inherit; transition: .15s;
+  display: flex; align-items: center;
+}
+.glv-refresh-btn:hover { color: var(--fg); border-color: var(--muted); }
+.glv-refresh-btn:disabled { opacity: .5; cursor: default; }
+.glv-refresh-btn.spinning span { display: inline-block; animation: glv-spin .6s linear infinite; }
+
+/* Winner details button */
+.glv-details-btn {
+  margin-top: 8px; width: 100%; padding: 8px 14px; font-size: 13px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; font-family: inherit;
+  color: var(--fg); transition: .15s;
+}
+.glv-details-btn:hover { border-color: var(--muted); }
+
+/* Details modal */
+#glv-details-modal {
+  position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0,0,0,.55); display: flex;
+  align-items: center; justify-content: center; padding: 20px;
+}
+#glv-details-modal[hidden] { display: none; }
+.glv-modal-box {
+  background: var(--card); border-radius: 16px; padding: 24px;
+  max-width: 400px; width: 100%; max-height: 80vh;
+  overflow-y: auto; position: relative;
+}
+.glv-modal-title {
+  font-family: 'Barlow Condensed',sans-serif;
+  font-size: 22px; font-weight: 800; margin-bottom: 16px; padding-right: 32px;
+}
+.glv-modal-row { margin-bottom: 12px; }
+.glv-modal-label {
+  font-size: 11px; color: var(--muted); margin-bottom: 2px;
+  font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+}
+.glv-modal-value { font-size: 14px; word-break: break-word; }
+.glv-modal-close {
+  position: absolute; top: 14px; right: 14px;
+  background: none; border: none; font-size: 20px;
+  cursor: pointer; color: var(--muted); line-height: 1;
+  padding: 4px 8px; border-radius: 6px;
+}
+.glv-modal-close:hover { color: var(--fg); background: var(--border); }
 </style>
 </head>
 <body>
@@ -117,6 +177,7 @@
           <div class="gw-winner-actions" id="gw-winner-actions">
             <button class="btn primary" type="button" id="gw-winner-next">Remove &amp; spin again</button>
             <button class="btn" type="button" id="gw-winner-keep">Keep &amp; spin again</button>
+            <button class="glv-details-btn" type="button" id="glv-winner-details-btn" hidden>👁 View Entry Details</button>
           </div>
         </div>
       </div>
@@ -127,6 +188,7 @@
           <div id="gw-grand-photo-wrap"></div>
           <div class="gw-grand-name" id="gw-grand-name"></div>
           <div class="gw-grand-sub" id="gw-grand-sub"></div>
+          <button class="glv-details-btn" type="button" id="glv-grand-details-btn" style="margin-top:0;margin-bottom:10px" hidden>👁 View Grand Winner Details</button>
           <button class="btn primary gw-grand-action" type="button" id="gw-grand-close">&#127881; New game</button>
         </div>
       </div>
@@ -151,13 +213,17 @@
     <div class="glv-link-panel">
       <div class="glv-link-top">
         <div class="glv-title">
-          <span class="glv-live-dot"></span>
+          <span class="glv-live-dot" id="glv-live-dot"></span>
           Entry link — share this
         </div>
-        <span class="glv-count-pill" id="glv-count-pill">0 joined</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="glv-status-btn open" id="glv-status-btn" type="button">🟢 Open</button>
+          <span class="glv-count-pill" id="glv-count-pill">0 joined</span>
+        </div>
       </div>
       <div class="glv-link-row">
         <div class="glv-link-box" id="glv-entry-link">loading…</div>
+        <button class="glv-refresh-btn" id="glv-refresh-btn" type="button" title="Refresh entries"><span>🔄</span></button>
         <button class="glv-copy-btn" id="glv-copy-btn" type="button">📋 Copy</button>
       </div>
     </div>
@@ -254,6 +320,15 @@
 </div>
 
 <p class="note prose">The wheel updates live as participants join using the entry link. Click ⚡ Spin to draw a winner. The winner is chosen with a secure random generator before the animation starts.</p>
+
+<!-- Winner details modal -->
+<div id="glv-details-modal" hidden>
+  <div class="glv-modal-box">
+    <button class="glv-modal-close" id="glv-modal-close" type="button">✕</button>
+    <div class="glv-modal-title">🏆 <span id="glv-modal-winner-name"></span></div>
+    <div id="glv-modal-fields"></div>
+  </div>
+</div>
 </main>
 <footer id="site-footer"></footer>
 <script src="../js/tools-data.js"></script>
@@ -272,30 +347,37 @@
     return;
   }
 
-  var entryUrl = location.origin + '/tools/giveaway-entry?id=' + giveawayId;
+  var entryUrl    = location.origin + '/tools/giveaway-entry?id=' + giveawayId;
   var joinedCount = 0;
-  /* Track names already added so realtime dupes don't re-add */
-  var addedNames = {};
+  var addedNames  = {};          // key → true
+  var entryDataMap = {};         // key → field_data object
+  var giveawayFields = [];       // [{id, label, type}, …] from giveaway record
+  var entryStatus = 'active';
 
+  /* ── Count pill ── */
   function updateCountPill(n) {
     var el = document.getElementById('glv-count-pill');
-    if (el) el.textContent = n + (n === 1 ? ' joined' : ' joined');
+    if (el) el.textContent = n + ' joined';
   }
 
-  function pushName(name) {
+  /* ── Push a name into the wheel ── */
+  function pushName(name, fieldData) {
     if (!name) return;
     var key = name.trim().toLowerCase();
-    if (addedNames[key]) return;
+    if (addedNames[key]) {
+      if (fieldData !== undefined) entryDataMap[key] = fieldData || {};
+      return;
+    }
     addedNames[key] = true;
+    entryDataMap[key] = fieldData || {};
     joinedCount++;
     updateCountPill(joinedCount);
-    /* Push through picker.js existing mechanism */
     var ta  = document.getElementById('gw-bulk');
     var btn = document.getElementById('gw-add-bulk');
     if (ta && btn) { ta.value = name.trim(); btn.click(); }
   }
 
-  /* Copy button */
+  /* ── Copy button ── */
   document.getElementById('glv-copy-btn').addEventListener('click', function () {
     navigator.clipboard.writeText(entryUrl).catch(function () {});
     this.textContent = '✓ Copied!';
@@ -303,11 +385,112 @@
     setTimeout(function () { self.textContent = '📋 Copy'; }, 2000);
   });
 
-  /* Wait for picker.js to init (it's deferred), then load entries */
+  /* ── Refresh entries from DB ── */
+  async function refreshEntries() {
+    var btn = document.getElementById('glv-refresh-btn');
+    if (btn) { btn.classList.add('spinning'); btn.disabled = true; }
+    try {
+      var entries = await window.gwDb.from('giveaway_entries')
+        .select('display_name, field_data').eq('giveaway_id', giveawayId)
+        .order('created_at', { ascending: true });
+      if (entries.data) {
+        entries.data.forEach(function (e) { pushName(e.display_name, e.field_data); });
+      }
+    } catch (e) {}
+    if (btn) { btn.classList.remove('spinning'); btn.disabled = false; }
+  }
+  document.getElementById('glv-refresh-btn').addEventListener('click', refreshEntries);
+
+  /* ── Status toggle (Open / Close entries) ── */
+  function applyStatus(s) {
+    entryStatus = s;
+    var btn = document.getElementById('glv-status-btn');
+    var dot = document.getElementById('glv-live-dot');
+    if (btn) {
+      btn.className = 'glv-status-btn ' + (s === 'active' ? 'open' : 'closed');
+      btn.textContent = s === 'active' ? '🟢 Open' : '🔴 Closed';
+    }
+    if (dot) {
+      dot.style.background    = s === 'active' ? '#22c55e' : '#ef4444';
+      dot.style.boxShadow     = s === 'active' ? '' : 'none';
+      dot.style.animation     = s === 'active' ? '' : 'none';
+    }
+  }
+
+  document.getElementById('glv-status-btn').addEventListener('click', async function () {
+    var newStatus = entryStatus === 'active' ? 'closed' : 'active';
+    this.disabled = true;
+    try {
+      var r = await window.gwDb.from('giveaways')
+        .update({ status: newStatus })
+        .eq('id', giveawayId)
+        .select('status').maybeSingle();
+      if (r.data && r.data.status === newStatus) {
+        applyStatus(newStatus);
+      }
+    } catch (e) {}
+    this.disabled = false;
+  });
+
+  /* ── Details modal ── */
+  function showDetails(winnerName) {
+    var key  = winnerName.trim().toLowerCase();
+    var data = entryDataMap[key] || {};
+    document.getElementById('glv-modal-winner-name').textContent = winnerName;
+    var fieldsEl = document.getElementById('glv-modal-fields');
+    fieldsEl.innerHTML = '';
+    var hasData = false;
+    giveawayFields.forEach(function (f) {
+      var val = data[f.id];
+      if (val === undefined || val === null || val === '') return;
+      hasData = true;
+      var row = document.createElement('div');
+      row.className = 'glv-modal-row';
+      row.innerHTML =
+        '<div class="glv-modal-label">' + String(f.label).replace(/</g,'&lt;') + '</div>' +
+        '<div class="glv-modal-value">'  + String(val).replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</div>';
+      fieldsEl.appendChild(row);
+    });
+    if (!hasData) {
+      fieldsEl.innerHTML = '<div style="color:var(--muted);font-size:13px;margin-top:4px">No extra details were submitted by this participant.</div>';
+    }
+    document.getElementById('glv-details-modal').hidden = false;
+  }
+
+  document.getElementById('glv-modal-close').addEventListener('click', function () {
+    document.getElementById('glv-details-modal').hidden = true;
+  });
+  document.getElementById('glv-details-modal').addEventListener('click', function (e) {
+    if (e.target === this) this.hidden = true;
+  });
+
+  document.getElementById('glv-winner-details-btn').addEventListener('click', function () {
+    var n = (document.getElementById('gw-winner-name') || {}).textContent;
+    if (n) showDetails(n);
+  });
+  document.getElementById('glv-grand-details-btn').addEventListener('click', function () {
+    var n = (document.getElementById('gw-grand-name') || {}).textContent;
+    if (n) showDetails(n);
+  });
+
+  /* ── Watch winner overlays → show Details button ── */
+  function watchOverlay(overlayId, btnId) {
+    window.addEventListener('load', function () {
+      var overlay = document.getElementById(overlayId);
+      var btn     = document.getElementById(btnId);
+      if (!overlay || !btn) return;
+      new MutationObserver(function () {
+        btn.hidden = overlay.hidden;
+      }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+    });
+  }
+  watchOverlay('gw-winner-overlay', 'glv-winner-details-btn');
+  watchOverlay('gw-grand-overlay',  'glv-grand-details-btn');
+
+  /* ── Wait for picker.js deferred init ── */
   function waitForPicker(cb) {
-    /* picker.js adds #gw-add-bulk listener after DOMContentLoaded */
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      setTimeout(cb, 200); /* small gap so picker.js deferred scripts run */
+      setTimeout(cb, 200);
     } else {
       window.addEventListener('load', function () { setTimeout(cb, 100); });
     }
@@ -318,8 +501,9 @@
     var linkBox = document.getElementById('glv-entry-link');
     if (linkBox) linkBox.textContent = entryUrl;
 
-    /* Load giveaway info */
-    var gv = await window.gwDb.from('giveaways').select('title,description,status')
+    /* Load giveaway info (now includes fields + status) */
+    var gv = await window.gwDb.from('giveaways')
+      .select('title,description,status,fields,creator_id')
       .eq('id', giveawayId).maybeSingle();
 
     if (!gv.data) {
@@ -328,7 +512,9 @@
       return;
     }
 
-    /* Update page title */
+    giveawayFields = Array.isArray(gv.data.fields) ? gv.data.fields : [];
+    applyStatus(gv.data.status || 'active');
+
     var title = gv.data.title || 'Live Wheel';
     document.title = title + ' — Live | ChaNaKu';
     var h1 = document.getElementById('glv-page-title');
@@ -336,20 +522,20 @@
     var desc = document.getElementById('glv-page-desc');
     if (desc && gv.data.description) desc.textContent = gv.data.description;
 
-    /* Load existing entries */
+    /* Load existing entries (with field_data) */
     var entries = await window.gwDb.from('giveaway_entries')
-      .select('display_name').eq('giveaway_id', giveawayId)
+      .select('display_name, field_data').eq('giveaway_id', giveawayId)
       .order('created_at', { ascending: true });
 
     if (entries.data && entries.data.length) {
-      entries.data.forEach(function (e) { pushName(e.display_name); });
+      entries.data.forEach(function (e) { pushName(e.display_name, e.field_data); });
     }
 
     /* Hide loading overlay */
     var loader = document.getElementById('glv-loading');
     if (loader) loader.style.display = 'none';
 
-    /* Subscribe to realtime new entries */
+    /* Subscribe realtime */
     window.gwDb.channel('glv-' + giveawayId)
       .on('postgres_changes', {
         event: 'INSERT',
@@ -358,7 +544,7 @@
         filter: 'giveaway_id=eq.' + giveawayId
       }, function (payload) {
         if (payload.new && payload.new.display_name) {
-          pushName(payload.new.display_name);
+          pushName(payload.new.display_name, payload.new.field_data);
         }
       })
       .subscribe();
