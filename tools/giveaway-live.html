@@ -216,14 +216,10 @@
           <span class="glv-live-dot" id="glv-live-dot"></span>
           Entry link — share this
         </div>
-        <div style="display:flex;align-items:center;gap:6px">
-          <button class="glv-status-btn open" id="glv-status-btn" type="button">🟢 Open</button>
-          <span class="glv-count-pill" id="glv-count-pill">0 joined</span>
-        </div>
+        <span class="glv-count-pill" id="glv-count-pill">0 joined</span>
       </div>
       <div class="glv-link-row">
         <div class="glv-link-box" id="glv-entry-link">loading…</div>
-        <button class="glv-refresh-btn" id="glv-refresh-btn" type="button" title="Refresh entries"><span>🔄</span></button>
         <button class="glv-copy-btn" id="glv-copy-btn" type="button">📋 Copy</button>
       </div>
     </div>
@@ -235,7 +231,9 @@
           <span style="font-weight:700;font-size:15px">Participants</span>
           <span class="gw-count-badge" id="gw-count">0</span>
         </div>
-        <div style="display:flex;gap:8px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn glv-status-btn open" type="button" id="glv-status-btn">🟢 Open</button>
+          <button class="btn" type="button" id="glv-refresh-btn" title="Refresh entries">🔄</button>
           <button class="btn" type="button" id="gw-shuffle" title="Shuffle order">&#128256; Shuffle</button>
           <button class="btn" type="button" id="gw-reset-elim" title="Bring back eliminated">&#8635; Reset</button>
         </div>
@@ -473,19 +471,22 @@
     if (n) showDetails(n);
   });
 
-  /* ── Watch winner overlays → show Details button ── */
-  function watchOverlay(overlayId, btnId) {
-    window.addEventListener('load', function () {
-      var overlay = document.getElementById(overlayId);
-      var btn     = document.getElementById(btnId);
-      if (!overlay || !btn) return;
-      new MutationObserver(function () {
-        btn.hidden = overlay.hidden;
-      }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
-    });
-  }
-  watchOverlay('gw-winner-overlay', 'glv-winner-details-btn');
-  watchOverlay('gw-grand-overlay',  'glv-grand-details-btn');
+  /* ── Watch winner overlays → show Details button (interval — works for all picker modes) ── */
+  window.addEventListener('load', function () {
+    var pairs = [
+      ['gw-winner-overlay', 'glv-winner-details-btn'],
+      ['gw-grand-overlay',  'glv-grand-details-btn']
+    ];
+    setInterval(function () {
+      pairs.forEach(function (p) {
+        var overlay = document.getElementById(p[0]);
+        var btn     = document.getElementById(p[1]);
+        if (!overlay || !btn) return;
+        var visible = !overlay.hidden && getComputedStyle(overlay).display !== 'none';
+        btn.hidden = !visible;
+      });
+    }, 150);
+  });
 
   /* ── Wait for picker.js deferred init ── */
   function waitForPicker(cb) {
