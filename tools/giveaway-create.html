@@ -126,7 +126,7 @@
   /* Safety: if Supabase hangs, redirect to login after 6s */
   var _safetyTimer = setTimeout(function () {
     var l = document.getElementById('gs-loading');
-    if (l && !l.hidden) window.location.href = 'giveaway-login';
+    if (l && !l.hidden) window.location.href = '../login';
   }, 6000);
 
   window.gwGetSession().then(function (session) {
@@ -134,7 +134,7 @@
     document.getElementById('gs-loading').hidden = true;
     if (!session) {
       try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}
-      window.location.href = 'giveaway-login';
+      window.location.href = '../login';
       return;
     }
     currentUser = session.user;
@@ -284,7 +284,7 @@
       '<div class="gs-user-email">' + esc(user.email || '') + '</div></div>' +
       '<button class="btn-signout" id="gs-signout" type="button">Sign out</button>';
     document.getElementById('gs-signout').addEventListener('click', function () {
-      window.gwSignOut().then(function () { window.location.href = 'giveaway-login'; });
+      window.gwSignOut().then(function () { window.location.href = '../login'; });
     });
   }
 })();
