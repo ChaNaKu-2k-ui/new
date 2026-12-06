@@ -385,9 +385,9 @@
   });
 
   /* ── Refresh entries from DB ── */
-  async function refreshEntries() {
+  async function refreshEntries(silent) {
     var btn = document.getElementById('glv-refresh-btn');
-    if (btn) { btn.classList.add('spinning'); btn.disabled = true; }
+    if (!silent && btn) { btn.classList.add('spinning'); btn.disabled = true; }
     try {
       var entries = await window.gwDb.from('giveaway_entries')
         .select('display_name, field_data').eq('giveaway_id', giveawayId)
@@ -396,9 +396,9 @@
         entries.data.forEach(function (e) { pushName(e.display_name, e.field_data); });
       }
     } catch (e) {}
-    if (btn) { btn.classList.remove('spinning'); btn.disabled = false; }
+    if (!silent && btn) { btn.classList.remove('spinning'); btn.disabled = false; }
   }
-  document.getElementById('glv-refresh-btn').addEventListener('click', refreshEntries);
+  document.getElementById('glv-refresh-btn').addEventListener('click', function () { refreshEntries(false); });
 
   /* ── Status toggle (Open / Close entries) ── */
   function applyStatus(s) {
@@ -561,6 +561,9 @@
         }
       })
       .subscribe();
+
+    /* Auto-poll every 5s — fallback if Realtime drops (silent, no UI change) */
+    setInterval(function () { refreshEntries(true); }, 5000);
   });
 
 })();
