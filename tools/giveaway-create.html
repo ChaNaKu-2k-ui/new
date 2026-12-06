@@ -225,14 +225,7 @@
     if (r.error) { showAlert('error', 'Error: ' + r.error.message); return; }
 
     createdGiveaway = r.data;
-    var entryUrl = window.location.origin + '/tools/giveaway-entry?id=' + createdGiveaway.id;
-    document.getElementById('gs-entry-link-box').textContent = entryUrl;
-    document.getElementById('gs-manage-link').href = 'giveaway-manage?id=' + createdGiveaway.id;
-    document.getElementById('gs-live-link').href = 'giveaway-live?id=' + createdGiveaway.id;
-
-    document.getElementById('gs-form-wrap').hidden = true;
-    document.getElementById('gs-success').hidden = false;
-    loadMyGiveaways('gs-my-giveaways');
+    window.location.href = 'giveaway-live?id=' + createdGiveaway.id;
 
     document.getElementById('gs-copy-entry').addEventListener('click', function () {
       navigator.clipboard.writeText(entryUrl).catch(function () {});
