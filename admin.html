@@ -331,19 +331,15 @@ tbody tr:hover td{background:var(--surface2)}
   /* ══════════════════════════════════════════
      AUTH
   ══════════════════════════════════════════ */
-  var _t = setTimeout(function () {
-    /* Not logged in at all → go to login */
-    window.location.href = '/login?redirect=/admin';
-  }, 7000);
-
-  window.gwOnAuth(function (session) {
-    clearTimeout(_t);
+  window.gwGetSession().then(function (session) {
+    document.getElementById('gate-loading').hidden = true;
     if (!session || !session.user) {
       window.location.href = '/login?redirect=/admin';
       return;
     }
     if (session.user.email !== ADMIN) {
       /* Wrong account */
+      document.getElementById('gate-loading').hidden = false;
       document.getElementById('gate-loading').innerHTML =
         '<div style="text-align:center;padding:20px">' +
         '<div style="font-size:48px;margin-bottom:16px">🔒</div>' +
@@ -353,7 +349,6 @@ tbody tr:hover td{background:var(--surface2)}
         '</div>';
       return;
     }
-    document.getElementById('gate-loading').hidden = true;
     document.getElementById('hdr-email').textContent = session.user.email;
     document.getElementById('app').hidden = false;
     loadAll();
