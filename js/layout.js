@@ -140,14 +140,9 @@
       e.stopPropagation();
       var user = window.siteAuth && window.siteAuth.user;
       if (!user) {
-        /* Not signed in — trigger Google sign in */
-        if (window.siteAuth) {
-          window.siteAuth.signIn();
-        } else {
-          /* auth not ready yet — store redirect and go to login page */
-          try { localStorage.setItem("gwRedirect", window.location.href); } catch(err) {}
-          window.location.href = root + "login";
-        }
+        /* Not signed in — go to login page */
+        try { localStorage.setItem("gwRedirect", window.location.href); } catch(err) {}
+        window.location.href = root + "login";
         return;
       }
       if (authDrop.hidden) {
