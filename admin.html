@@ -331,27 +331,88 @@ tbody tr:hover td{background:var(--surface2)}
   /* ══════════════════════════════════════════
      AUTH
   ══════════════════════════════════════════ */
-  window.gwGetSession().then(function (session) {
-    document.getElementById('gate-loading').hidden = true;
-    if (!session || !session.user) {
-      window.location.href = '/login?redirect=/admin';
-      return;
+  function showSignIn() {
+    var g = document.getElementById('gate-loading');
+    g.hidden = false;
+    g.innerHTML =
+      '<div style="text-align:center;padding:40px 20px;max-width:360px">' +
+      '<div style="font-size:52px;margin-bottom:20px">🔑</div>' +
+      '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:28px;font-weight:800;margin-bottom:10px">Admin Access</div>' +
+      '<p style="color:var(--muted);margin-bottom:28px;font-size:14px">Admin account eken sign in karanna</p>' +
+      '<button id="admin-signin-btn" style="background:var(--accent);color:#000;border:none;border-radius:10px;padding:12px 28px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;margin:0 auto">' +
+      '<svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0">' +
+      '<path fill="#EA4335" d="M24 9.5c3.5 0 6.5 1.3 8.9 3.4l6.6-6.6C35.4 2.5 30 0 24 0 14.7 0 6.8 5.4 2.9 13.3l7.7 6C12.5 13 17.8 9.5 24 9.5z"/>' +
+      '<path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8C43.6 37.9 46.5 31.6 46.5 24.5z"/>' +
+      '<path fill="#FBBC05" d="M10.6 28.7c-.6-1.7-.9-3.4-.9-5.2s.3-3.5.9-5.2l-7.7-6C1 15.1 0 19.4 0 24s1 8.9 2.9 12.7l7.7-6z"/>' +
+      '<path fill="#34A853" d="M24 48c6 0 11.1-2 14.8-5.5l-7.5-5.8c-2 1.4-4.5 2.2-7.3 2.2-6.2 0-11.5-4.1-13.4-9.7l-7.7 6C6.8 42.6 14.7 48 24 48z"/>' +
+      '</svg>Sign in with Google</button>' +
+      '</div>';
+    var btn = document.getElementById('admin-signin-btn');
+    if (btn) {
+      btn.addEventListener('click', function () {
+        window.gwDb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + '/admin' }
+        });
+      });
     }
-    if (session.user.email !== ADMIN) {
-      /* Wrong account */
-      document.getElementById('gate-loading').hidden = false;
-      document.getElementById('gate-loading').innerHTML =
-        '<div style="text-align:center;padding:20px">' +
-        '<div style="font-size:48px;margin-bottom:16px">🔒</div>' +
-        '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:26px;font-weight:800;margin-bottom:8px">Access Denied</div>' +
-        '<p style="color:var(--muted);margin-bottom:20px">Admin access only.<br>Logged in as: <b style="color:var(--fg)">' + esc(session.user.email) + '</b></p>' +
-        '<button onclick="window.gwSignOut().then(function(){location.href=\'/login?redirect=/admin\'})" style="background:var(--accent);color:#000;border:none;border-radius:8px;padding:9px 20px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">Sign out & switch account</button>' +
-        '</div>';
+  }
+
+  function showDenied(email) {
+    var g = document.getElementById('gate-loading');
+    g.hidden = false;
+    g.innerHTML =
+      '<div style="text-align:center;padding:40px 20px">' +
+      '<div style="font-size:52px;margin-bottom:20px">🚫</div>' +
+      '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:28px;font-weight:800;margin-bottom:10px">Access Denied</div>' +
+      '<p style="color:var(--muted);margin-bottom:8px">Admin access only.</p>' +
+      '<p style="color:var(--muted);margin-bottom:28px">Logged in as: <b style="color:var(--fg)">' + esc(email) + '</b></p>' +
+      '<button onclick="window.gwDb.auth.signOut().then(function(){ location.reload(); })" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">Sign out</button>' +
+      '</div>';
+  }
+
+  function handleSession(session) {
+    var g = document.getElementById('gate-loading');
+    g.hidden = true;
+    if (!session || !session.user || session.user.email !== ADMIN) {
+      showDenied(session && session.user ? session.user.email : '(unknown)');
       return;
     }
     document.getElementById('hdr-email').textContent = session.user.email;
     document.getElementById('app').hidden = false;
     loadAll();
+  }
+
+  /* Two-path auth: getSession (fast, already-logged-in) + onAuthStateChange (OAuth callback) */
+  var _authDone = false;
+  var _authTimer = setTimeout(function () {
+    if (!_authDone) { _authDone = true; showSignIn(); }
+  }, 5000);
+
+  window.gwGetSession().then(function (session) {
+    if (_authDone) return;
+    if (session && session.user) {
+      _authDone = true;
+      clearTimeout(_authTimer);
+      handleSession(session);
+    }
+    /* else: wait for onAuthStateChange — handles PKCE OAuth callback */
+  }).catch(function () {
+    if (!_authDone) { _authDone = true; clearTimeout(_authTimer); showSignIn(); }
+  });
+
+  /* Catches OAuth redirect case (PKCE code exchange is async) */
+  window.gwDb.auth.onAuthStateChange(function (event, session) {
+    if (_authDone) return;
+    if (event === 'SIGNED_IN' && session && session.user) {
+      _authDone = true;
+      clearTimeout(_authTimer);
+      handleSession(session);
+    } else if (event === 'SIGNED_OUT') {
+      _authDone = true;
+      clearTimeout(_authTimer);
+      showSignIn();
+    }
   });
 
   /* ══════════════════════════════════════════
