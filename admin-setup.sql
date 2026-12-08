@@ -1,74 +1,76 @@
 -- ============================================================
--- ChaNaKu Admin Setup SQL
--- Run this ONCE in Supabase → SQL Editor
+-- ChaNaKu Admin Setup SQL v2
+-- Run this in Supabase → SQL Editor
+-- Drops ALL existing policies first, then creates clean ones
 -- ============================================================
 
--- 1. profiles table: admin can read & update ALL rows
--- (drop old policies first to avoid conflicts)
+-- Drop ALL policies on all 3 tables (regardless of name)
+DO $$
+DECLARE pol RECORD;
+BEGIN
+  FOR pol IN SELECT policyname FROM pg_policies WHERE tablename = 'profiles' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON profiles', pol.policyname);
+  END LOOP;
+  FOR pol IN SELECT policyname FROM pg_policies WHERE tablename = 'giveaways' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON giveaways', pol.policyname);
+  END LOOP;
+  FOR pol IN SELECT policyname FROM pg_policies WHERE tablename = 'giveaway_entries' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON giveaway_entries', pol.policyname);
+  END LOOP;
+END $$;
 
-DROP POLICY IF EXISTS "Admin can read all profiles" ON profiles;
-DROP POLICY IF EXISTS "Admin can update all profiles" ON profiles;
-DROP POLICY IF EXISTS "Users can read own profile" ON profiles;
-DROP POLICY IF EXISTS "Users can update own profile" ON profiles;
-DROP POLICY IF EXISTS "Public profiles are viewable by everyone" ON profiles;
-DROP POLICY IF EXISTS "Users can insert own profile" ON profiles;
+-- ── profiles ─────────────────────────────────────────────────
+CREATE POLICY "select_own_or_admin" ON profiles FOR SELECT TO authenticated
+  USING (
+    auth.uid() = id
+    OR (auth.jwt() ->> 'email') = 'chanakupubgm1@gmail.com'
+  );
 
--- Users read own profile
-CREATE POLICY "Users can read own profile"
-  ON profiles FOR SELECT
-  TO authenticated
-  USING (auth.uid() = id OR auth.email() = 'chanakupubgm1@gmail.com');
+CREATE POLICY "update_own_or_admin" ON profiles FOR UPDATE TO authenticated
+  USING (
+    auth.uid() = id
+    OR (auth.jwt() ->> 'email') = 'chanakupubgm1@gmail.com'
+  )
+  WITH CHECK (
+    auth.uid() = id
+    OR (auth.jwt() ->> 'email') = 'chanakupubgm1@gmail.com'
+  );
 
--- Users update own profile
-CREATE POLICY "Users can update own profile"
-  ON profiles FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = id OR auth.email() = 'chanakupubgm1@gmail.com')
-  WITH CHECK (auth.uid() = id OR auth.email() = 'chanakupubgm1@gmail.com');
-
--- Users insert own profile (for new signups)
-CREATE POLICY "Users can insert own profile"
-  ON profiles FOR INSERT
-  TO authenticated
+CREATE POLICY "insert_own" ON profiles FOR INSERT TO authenticated
   WITH CHECK (auth.uid() = id);
 
--- ============================================================
--- 2. giveaways table: admin can read & manage ALL rows
--- ============================================================
-
-DROP POLICY IF EXISTS "Admin can read all giveaways" ON giveaways;
-DROP POLICY IF EXISTS "Admin can update all giveaways" ON giveaways;
-DROP POLICY IF EXISTS "Admin can delete all giveaways" ON giveaways;
-
-CREATE POLICY "Admin can read all giveaways"
-  ON giveaways FOR SELECT
-  TO authenticated
+-- ── giveaways ─────────────────────────────────────────────────
+CREATE POLICY "select_all_auth" ON giveaways FOR SELECT TO authenticated
   USING (true);
 
-CREATE POLICY "Admin can update all giveaways"
-  ON giveaways FOR UPDATE
-  TO authenticated
-  USING (auth.email() = 'chanakupubgm1@gmail.com' OR auth.uid() = creator_id)
-  WITH CHECK (auth.email() = 'chanakupubgm1@gmail.com' OR auth.uid() = creator_id);
+CREATE POLICY "insert_own" ON giveaways FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = creator_id);
 
-CREATE POLICY "Admin can delete all giveaways"
-  ON giveaways FOR DELETE
-  TO authenticated
-  USING (auth.email() = 'chanakupubgm1@gmail.com' OR auth.uid() = creator_id);
+CREATE POLICY "update_own_or_admin" ON giveaways FOR UPDATE TO authenticated
+  USING (
+    auth.uid() = creator_id
+    OR (auth.jwt() ->> 'email') = 'chanakupubgm1@gmail.com'
+  )
+  WITH CHECK (
+    auth.uid() = creator_id
+    OR (auth.jwt() ->> 'email') = 'chanakupubgm1@gmail.com'
+  );
 
--- ============================================================
--- 3. giveaway_entries table: admin can read & delete ALL rows
--- ============================================================
+CREATE POLICY "delete_own_or_admin" ON giveaways FOR DELETE TO authenticated
+  USING (
+    auth.uid() = creator_id
+    OR (auth.jwt() ->> 'email') = 'chanakupubgm1@gmail.com'
+  );
 
-DROP POLICY IF EXISTS "Admin can read all entries" ON giveaway_entries;
-DROP POLICY IF EXISTS "Admin can delete all entries" ON giveaway_entries;
-
-CREATE POLICY "Admin can read all entries"
-  ON giveaway_entries FOR SELECT
-  TO authenticated
+-- ── giveaway_entries ──────────────────────────────────────────
+CREATE POLICY "select_all_auth" ON giveaway_entries FOR SELECT TO authenticated
   USING (true);
 
-CREATE POLICY "Admin can delete all entries"
-  ON giveaway_entries FOR DELETE
-  TO authenticated
-  USING (auth.email() = 'chanakupubgm1@gmail.com' OR auth.uid() = user_id);
+CREATE POLICY "insert_own" ON giveaway_entries FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "delete_own_or_admin" ON giveaway_entries FOR DELETE TO authenticated
+  USING (
+    auth.uid() = user_id
+    OR (auth.jwt() ->> 'email') = 'chanakupubgm1@gmail.com'
+  );
