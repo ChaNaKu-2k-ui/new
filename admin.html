@@ -773,7 +773,7 @@ tbody tr:hover td{background:var(--surface2)}
   /* User's giveaways modal */
   function openUserGW(uid, uname) {
     var gws = gwByUser[uid] || [];
-    document.getElementById('u-modal-title').textContent = uname + ''s Giveaways';
+    document.getElementById('u-modal-title').textContent = uname + "’s Giveaways";
     document.getElementById('u-modal-meta').textContent  = gws.length + ' giveaway' + (gws.length!==1?'s':'');
     var body = document.getElementById('u-modal-body');
     if (!gws.length) { body.innerHTML='<div class="empty" style="padding:40px">No giveaways.</div>'; }
