@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin — ChaNaKu</title>
+<title>Admin &#8212; ChaNaKu</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" type="image/png" href="./assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,13 +21,11 @@
   --blue:#3b82f6;--blue-bg:#3b82f618;--purple:#a855f7;--purple-bg:#a855f718;
   --orange:#f97316;--orange-bg:#f9731618;--radius:12px;
 }
-html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Barlow',sans-serif;font-size:14px;line-height:1.5}
-
+html,body{min-height:100%;background:var(--bg);color:var(--fg);font-family:'Barlow',sans-serif;font-size:14px;line-height:1.5}
 /* Gate */
-.gate{display:flex;align-items:center;justify-content:center;height:100vh}
+.gate{display:flex;align-items:center;justify-content:center;min-height:100vh}
 .spinner{width:36px;height:36px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 14px}
 @keyframes spin{to{transform:rotate(360deg)}}
-
 /* Header */
 .hdr{position:sticky;top:0;z-index:100;background:var(--surface);border-bottom:1px solid var(--border);
   padding:0 24px;height:56px;display:flex;align-items:center;gap:14px}
@@ -41,36 +39,31 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Barlow',
 .btn-out{background:none;border:1px solid var(--border2);border-radius:8px;padding:5px 12px;
   color:var(--muted);cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;transition:.15s}
 .btn-out:hover{color:var(--red);border-color:var(--red);background:var(--red-bg)}
-
 /* Tabs */
 .tabs{display:flex;gap:2px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--border)}
 .tab{padding:12px 18px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;
   border-bottom:2px solid transparent;transition:.15s;user-select:none}
 .tab:hover{color:var(--muted2)}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-
 /* Main */
 .main{max-width:1300px;width:100%;margin:0 auto;padding:24px 20px}
-
-/* Stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:24px}
+/* Stats row */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
 .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-  padding:20px 22px;position:relative;overflow:hidden;transition:.2s}
+  padding:18px 20px;position:relative;overflow:hidden;transition:.2s}
 .stat:hover{border-color:var(--border2);transform:translateY(-1px)}
 .stat-bar{position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,var(--accent));border-radius:var(--radius) var(--radius) 0 0}
-.stat-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
-.stat-value{font-family:'Barlow Condensed',sans-serif;font-size:38px;font-weight:800;line-height:1;color:var(--c,var(--fg))}
+.stat-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.stat-value{font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;line-height:1;color:var(--c,var(--fg))}
 .stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
-
 /* Card */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px}
 .card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .card-title{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;letter-spacing:.02em;flex:1;min-width:100px}
 .pill{font-size:11px;font-weight:700;padding:2px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:999px;color:var(--muted2)}
-
 /* Inputs */
 .inp-s{background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:7px 11px;
-  color:var(--fg);font-family:inherit;font-size:13px;outline:none;width:200px;transition:.15s}
+  color:var(--fg);font-family:inherit;font-size:13px;outline:none;transition:.15s}
 .inp-s:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
 .sel{background:var(--bg);border:1px solid var(--border2);border-radius:8px;
   padding:7px 10px;color:var(--fg);font-family:inherit;font-size:13px;cursor:pointer;outline:none}
@@ -78,241 +71,306 @@ html,body{height:100%;background:var(--bg);color:var(--fg);font-family:'Barlow',
   padding:7px 13px;color:var(--muted2);font-family:inherit;font-size:12px;font-weight:600;
   cursor:pointer;transition:.15s;white-space:nowrap}
 .btn:hover{border-color:var(--muted);color:var(--fg)}
-.btn:disabled{opacity:.4;cursor:default}
-.btn.sm{padding:4px 10px;font-size:11px}
-.btn.icon{padding:4px 8px;font-size:13px;line-height:1}
-.btn.primary{background:var(--accent);color:#000;border-color:transparent;font-weight:700}
-.btn.primary:hover{opacity:.85}
-.btn.danger{color:var(--red);border-color:#ef444428;background:transparent}
-.btn.danger:hover{background:var(--red-bg);border-color:#ef444460}
-.btn.success{color:var(--green);border-color:#22c55e28;background:transparent}
-.btn.success:hover{background:var(--green-bg)}
-.btn.warn{color:var(--orange);border-color:#f9731628;background:transparent}
-.btn.warn:hover{background:var(--orange-bg)}
-
+.btn.sm{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn.danger{color:var(--red);border-color:var(--red-bg)}.btn.danger:hover{background:var(--red-bg);border-color:var(--red)}
+.btn.success{color:var(--green);border-color:var(--green-bg)}.btn.success:hover{background:var(--green-bg);border-color:var(--green)}
+.btn.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}.btn.primary:hover{opacity:.88}
 /* Table */
-.tscroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:580px}
-th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--muted);
-  text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);
-  white-space:nowrap;user-select:none;cursor:pointer;background:var(--surface);transition:.1s}
-th:hover{color:var(--muted2)}
-th.sorted{color:var(--accent)}
-td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
-tbody tr:last-child td{border-bottom:none}
-tbody tr{cursor:pointer;transition:background .1s}
-tbody tr:hover td{background:var(--surface2)}
-.tc-title{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.tc-meta{font-size:12px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tc-num{text-align:right;font-weight:700;font-family:'Barlow Condensed',sans-serif;font-size:18px}
-.tc-time{font-size:12px;color:var(--muted);white-space:nowrap}
-.tc-mono{font-size:11px;color:var(--muted);font-family:monospace;white-space:nowrap}
-.tc-act{white-space:nowrap}
-
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead th{padding:10px 14px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;
+  border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--fg)}
+tbody tr{border-bottom:1px solid var(--border);transition:.15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
+/* Avatar */
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--surface3);
+  display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+  color:var(--accent);border:1px solid var(--border2);flex-shrink:0;cursor:default}
 /* Badge */
-.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;font-size:11px;font-weight:700;padding:3px 10px}
-.badge.active{background:var(--green-bg);color:var(--green);border:1px solid #22c55e30}
-.badge.closed{background:var(--surface2);color:var(--muted);border:1px solid var(--border2)}
-.badge.banned{background:var(--red-bg);color:var(--red);border:1px solid #ef444430}
-.badge.ok{background:var(--green-bg);color:var(--green);border:1px solid #22c55e30}
-
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+  font-size:11px;font-weight:700;white-space:nowrap}
+.badge.active{background:var(--green-bg);color:var(--green)}
+.badge.closed{background:var(--surface3);color:var(--muted)}
+.badge.banned{background:var(--red-bg);color:var(--red)}
+.badge.ok{background:var(--green-bg);color:var(--green)}
 /* Empty */
-.empty{text-align:center;padding:44px 20px;color:var(--muted)}
-.loading{display:flex;flex-direction:column;align-items:center;padding:44px;color:var(--muted)}
-
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:48px;margin-bottom:14px}
 /* Modal */
-.overlay{position:fixed;inset:0;z-index:300;background:#00000088;backdrop-filter:blur(4px);
-  display:flex;align-items:center;justify-content:center;padding:16px}
-.overlay[hidden]{display:none}
+.modal-overlay{position:fixed;inset:0;background:#000a;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;
-  width:100%;max-width:700px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;
-  box-shadow:0 24px 64px #00000070}
-.modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
-.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.modal-meta{font-size:12px;color:var(--muted);white-space:nowrap}
-.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px;border-radius:8px;line-height:1}
-.modal-close:hover{color:var(--fg);background:var(--surface2)}
-.modal-body{flex:1;overflow-y:auto;padding:0}
-
-/* Entry rows in modal */
-.e-row{display:grid;grid-template-columns:28px 1fr auto;align-items:start;gap:10px;
-  padding:14px 22px;border-bottom:1px solid var(--border);font-size:13px}
-.e-row:last-child{border-bottom:none}
-.e-num{color:var(--muted);font-size:12px;padding-top:1px;font-weight:600}
-.e-name{font-weight:700;margin-bottom:4px}
-.e-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.chip{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:2px 8px;font-size:11px;line-height:1.6}
-.chip b{color:var(--muted);margin-right:3px}
-.e-time{font-size:11px;color:var(--muted);white-space:nowrap;text-align:right;padding-top:2px}
-
-/* Inline edit */
-.name-edit-row{display:flex;gap:6px;align-items:center}
-.name-inp{background:var(--bg);border:1px solid var(--accent);border-radius:7px;
-  padding:4px 9px;color:var(--fg);font-family:inherit;font-size:13px;outline:none;width:160px}
-
-/* Hidden */
-[hidden]{display:none!important}
-
+  max-width:520px;width:100%;max-height:90vh;display:flex;flex-direction:column}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:14px;flex-shrink:0}
+.modal-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;flex:1;line-height:1.2}
+.modal-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.modal-close{background:none;border:1px solid var(--border2);border-radius:8px;padding:4px 10px;
+  color:var(--muted);cursor:pointer;font-family:inherit;font-size:14px;flex-shrink:0;line-height:1.4;transition:.15s}
+.modal-close:hover{color:var(--red);border-color:var(--red)}
+.modal-body{padding:20px;overflow-y:auto}
+/* User modal */
+.um-profile{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.um-av{width:52px;height:52px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;
+  justify-content:center;font-size:20px;font-weight:800;color:var(--accent);border:2px solid var(--border2);flex-shrink:0}
+.um-name{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;line-height:1.1}
+.um-email{font-size:12px;color:var(--muted);margin-top:2px}
+.um-joined{font-size:11px;color:var(--muted);margin-top:2px}
+.um-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.um-stat{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.um-stat-val{font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--accent)}
+.um-stat-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.um-sec{margin-bottom:18px}
+.um-sec-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.um-actions{display:flex;gap:8px;flex-wrap:wrap}
+.um-msg{font-size:12px;min-height:16px;margin-top:6px}
+/* Tools grid */
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.tool-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px;cursor:pointer;transition:.2s;position:relative}
+.tool-card:hover{border-color:var(--accent);transform:translateY(-2px);background:var(--surface3)}
+.tool-card-icon{font-size:30px;margin-bottom:10px;line-height:1}
+.tool-card-name{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800}
+.tool-card-desc{font-size:12px;color:var(--muted);margin-top:4px}
+.tool-card-link{position:absolute;top:10px;right:10px;font-size:11px;color:var(--muted);
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 7px;
+  text-decoration:none;transition:.15s}
+.tool-card-link:hover{color:var(--accent);border-color:var(--accent)}
+/* Overview */
+.ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.ov-grid{grid-template-columns:1fr}}
+.ov-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ov-row:last-child{border-bottom:none}
+.ov-row-info{flex:1;min-width:0}
+.ov-row-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-row-sub{font-size:11px;color:var(--muted);margin-top:2px}
+/* Back bar */
+.back-bar{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--border2);border-radius:8px;
+  padding:6px 14px;color:var(--muted);cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;transition:.15s}
+.back-btn:hover{color:var(--fg);border-color:var(--muted)}
+.back-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800}
+/* Responsive */
 @media(max-width:640px){
-  .hdr{padding:0 14px;height:50px}
-  .hdr-sep,.hdr-sub,.user-pill{display:none}
-  .main{padding:14px 10px}
-  .card-head{flex-direction:column;align-items:stretch}
-  .inp-s{width:100%}
-  .stats{grid-template-columns:1fr 1fr}
+  .hdr{padding:0 14px}.tabs{padding:0 10px}.main{padding:14px 10px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  thead th,tbody td{padding:8px 10px}
+  .tab{padding:10px 12px;font-size:12px}
 }
 </style>
 </head>
 <body>
 
-<!-- Loading -->
+<!-- GATE -->
 <div id="gate-loading" class="gate">
-  <div style="text-align:center"><div class="spinner"></div><div style="color:var(--muted);font-size:13px">Checking access…</div></div>
-</div>
-
-<!-- App -->
-<div id="app" hidden>
-
-  <header class="hdr">
-    <div class="hdr-logo">⚡ ChaNaKu</div>
-    <div class="hdr-sep"></div>
-    <div class="hdr-sub">Admin</div>
-    <div class="hdr-right">
-      <div class="user-pill"><div class="user-dot"></div><span id="hdr-email">—</span></div>
-      <button class="btn-out" id="btn-signout">Sign out</button>
-    </div>
-  </header>
-
-  <nav class="tabs">
-    <div class="tab active" data-tab="gw">🎁 Giveaways</div>
-    <div class="tab" data-tab="users">👥 Users</div>
-  </nav>
-
-  <main class="main">
-
-    <!-- ═══ Stats row ═══ -->
-    <div class="stats">
-      <div class="stat" style="--c:var(--accent)">
-        <div class="stat-bar"></div>
-        <div class="stat-label">Total Giveaways</div>
-        <div class="stat-value" id="s-gw">—</div>
-        <div class="stat-sub">all time</div>
-      </div>
-      <div class="stat" style="--c:var(--green)">
-        <div class="stat-bar"></div>
-        <div class="stat-label">Active Now</div>
-        <div class="stat-value" id="s-active">—</div>
-        <div class="stat-sub">accepting entries</div>
-      </div>
-      <div class="stat" style="--c:var(--blue)">
-        <div class="stat-bar"></div>
-        <div class="stat-label">Total Entries</div>
-        <div class="stat-value" id="s-entries">—</div>
-        <div class="stat-sub" id="s-entries-sub">across all giveaways</div>
-      </div>
-      <div class="stat" style="--c:var(--purple)">
-        <div class="stat-bar"></div>
-        <div class="stat-label">Today's Entries</div>
-        <div class="stat-value" id="s-today">—</div>
-        <div class="stat-sub">since midnight</div>
-      </div>
-      <div class="stat" style="--c:var(--orange)">
-        <div class="stat-bar"></div>
-        <div class="stat-label">Registered Users</div>
-        <div class="stat-value" id="s-users">—</div>
-        <div class="stat-sub" id="s-banned-sub">total accounts</div>
-      </div>
-    </div>
-
-    <!-- ═══ GIVEAWAYS TAB ═══ -->
-    <div id="tab-gw">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">🎁 All Giveaways</div>
-          <span class="pill" id="gw-count">—</span>
-          <input class="inp-s" type="search" id="gw-search" placeholder="🔍 Search title…" autocomplete="off">
-          <select class="sel" id="gw-filter">
-            <option value="">All status</option>
-            <option value="active">🟢 Active</option>
-            <option value="closed">⚫ Closed</option>
-          </select>
-          <button class="btn" id="gw-refresh">🔄 Refresh</button>
-          <button class="btn danger" id="gw-del-closed">🗑 Delete All Closed</button>
-        </div>
-        <div class="tscroll">
-          <table>
-            <thead><tr>
-              <th data-sort="title">Title</th>
-              <th data-sort="status">Status</th>
-              <th data-sort="entries" style="text-align:right">Entries</th>
-              <th data-sort="created_at">Created</th>
-              <th>Creator</th>
-              <th style="min-width:170px">Actions</th>
-            </tr></thead>
-            <tbody id="gw-tbody">
-              <tr><td colspan="6"><div class="loading"><div class="spinner"></div>Loading…</div></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══ USERS TAB ═══ -->
-    <div id="tab-users" hidden>
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">👥 All Users</div>
-          <span class="pill" id="u-count">—</span>
-          <input class="inp-s" type="search" id="u-search" placeholder="🔍 Search name / email…" autocomplete="off">
-          <select class="sel" id="u-filter">
-            <option value="">All users</option>
-            <option value="ok">✅ Active</option>
-            <option value="banned">🚫 Banned</option>
-          </select>
-          <button class="btn" id="u-refresh">🔄 Refresh</button>
-        </div>
-        <div class="tscroll">
-          <table>
-            <thead><tr>
-              <th data-sort-u="display_name">Name</th>
-              <th data-sort-u="email">Email</th>
-              <th data-sort-u="gw_count" style="text-align:right">Giveaways</th>
-              <th data-sort-u="created_at">Joined</th>
-              <th>Status</th>
-              <th style="min-width:200px">Actions</th>
-            </tr></thead>
-            <tbody id="u-tbody">
-              <tr><td colspan="6"><div class="loading"><div class="spinner"></div>Loading…</div></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-  </main>
-</div>
-
-<!-- Giveaway entries modal -->
-<div class="overlay" id="gw-modal" hidden>
-  <div class="modal">
-    <div class="modal-head">
-      <div class="modal-title" id="gw-modal-title">Entries</div>
-      <div class="modal-meta" id="gw-modal-meta"></div>
-      <button class="modal-close" id="gw-modal-close">✕</button>
-    </div>
-    <div class="modal-body" id="gw-modal-body"></div>
+  <div style="text-align:center">
+    <div class="spinner"></div>
+    <div style="color:var(--muted);font-size:13px">Checking access...</div>
   </div>
 </div>
 
-<!-- User giveaways modal -->
-<div class="overlay" id="u-modal" hidden>
+<!-- APP -->
+<div id="app" hidden>
+
+  <div class="hdr">
+    <div class="hdr-logo">ChaNaKu</div>
+    <div class="hdr-sep"></div>
+    <div class="hdr-sub">Admin Panel</div>
+    <div class="hdr-right">
+      <div class="user-pill"><div class="user-dot"></div><span id="hdr-email"></span></div>
+      <button class="btn-out" id="signout-btn">Sign out</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="main-tabs">
+    <div class="tab active" data-tab="users">&#128101; Users</div>
+    <div class="tab" data-tab="tools">&#128295; Tools</div>
+    <div class="tab" data-tab="overview">&#128202; Overview</div>
+  </div>
+
+  <div class="main">
+
+    <!-- ===== USERS TAB ===== -->
+    <div id="tab-users">
+      <div class="stats">
+        <div class="stat"><div class="stat-bar" style="--c:var(--blue)"></div>
+          <div class="stat-label">Total Users</div><div class="stat-value" id="st-users">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--green)"></div>
+          <div class="stat-label">Active</div><div class="stat-value" id="st-active">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--red)"></div>
+          <div class="stat-label">Banned</div><div class="stat-value" id="st-banned">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--accent)"></div>
+          <div class="stat-label">New Today</div><div class="stat-value" id="st-new-today">&#8212;</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Registered Users</div>
+          <span class="pill" id="users-count">loading...</span>
+          <input class="inp-s" id="u-search" placeholder="Search name / email..." style="width:200px">
+          <select class="sel" id="u-filter">
+            <option value="all">All Users</option>
+            <option value="active">Active Only</option>
+            <option value="banned">Banned Only</option>
+          </select>
+          <select class="sel" id="u-sort">
+            <option value="date">Newest First</option>
+            <option value="name">Name A-Z</option>
+            <option value="entries">Most Entries</option>
+          </select>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th style="width:40px"></th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Joined</th>
+              <th>Entries</th>
+              <th>GW Joined</th>
+              <th>Status</th>
+              <th>Quick</th>
+            </tr></thead>
+            <tbody id="u-tbody"></tbody>
+          </table>
+        </div>
+        <div id="u-empty" class="empty" hidden>
+          <div class="empty-icon">&#128101;</div>
+          <div style="font-weight:600;margin-bottom:6px">No users found</div>
+          <div style="font-size:12px">If you just set up the DB, run <b>admin-setup-fix.sql</b> in Supabase first.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TOOLS TAB ===== -->
+    <div id="tab-tools" hidden>
+      <!-- Tools grid view -->
+      <div id="tools-grid-view">
+        <div class="stats">
+          <div class="stat"><div class="stat-bar" style="--c:var(--orange)"></div>
+            <div class="stat-label">Total Tools</div><div class="stat-value" style="color:var(--orange)">10</div></div>
+          <div class="stat"><div class="stat-bar" style="--c:var(--accent)"></div>
+            <div class="stat-label">Total Giveaways</div><div class="stat-value" id="tl-st-gw">&#8212;</div></div>
+          <div class="stat"><div class="stat-bar" style="--c:var(--green)"></div>
+            <div class="stat-label">Active GW</div><div class="stat-value" id="tl-st-active-gw">&#8212;</div></div>
+          <div class="stat"><div class="stat-bar" style="--c:var(--blue)"></div>
+            <div class="stat-label">Total Entries</div><div class="stat-value" id="tl-st-entries">&#8212;</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Site Tools</div><span class="pill">10 tools</span></div>
+          <div style="padding:20px"><div class="tool-grid" id="tool-cards"></div></div>
+        </div>
+      </div>
+
+      <!-- Giveaway management sub-panel -->
+      <div id="gw-panel" hidden>
+        <div class="back-bar">
+          <button class="back-btn" id="gw-back-btn">&#8592; Tools</button>
+          <div class="back-title">&#127873; Giveaway Management</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-bar" style="--c:var(--accent)"></div>
+            <div class="stat-label">Total GW</div><div class="stat-value" id="gw-st-total">&#8212;</div></div>
+          <div class="stat"><div class="stat-bar" style="--c:var(--green)"></div>
+            <div class="stat-label">Active</div><div class="stat-value" id="gw-st-active">&#8212;</div></div>
+          <div class="stat"><div class="stat-bar" style="--c:var(--blue)"></div>
+            <div class="stat-label">Total Entries</div><div class="stat-value" id="gw-st-ent">&#8212;</div></div>
+          <div class="stat"><div class="stat-bar" style="--c:var(--purple)"></div>
+            <div class="stat-label">Today</div><div class="stat-value" id="gw-st-today">&#8212;</div></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">All Giveaways</div>
+            <span class="pill" id="gw-count">loading...</span>
+            <input class="inp-s" id="gw-search" placeholder="Search..." style="width:170px">
+            <select class="sel" id="gw-filter">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="closed">Closed</option>
+            </select>
+            <button class="btn danger sm" id="gw-bulk-del">Delete All Closed</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr>
+                <th>Title</th>
+                <th>Creator</th>
+                <th>Entries</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr></thead>
+              <tbody id="gw-tbody"></tbody>
+            </table>
+          </div>
+          <div id="gw-empty" class="empty" hidden>
+            <div class="empty-icon">&#127873;</div>
+            <div>No giveaways found.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== OVERVIEW TAB ===== -->
+    <div id="tab-overview" hidden>
+      <div class="stats">
+        <div class="stat"><div class="stat-bar" style="--c:var(--blue)"></div>
+          <div class="stat-label">Total Users</div><div class="stat-value" id="ov-users">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--red)"></div>
+          <div class="stat-label">Banned</div><div class="stat-value" id="ov-banned">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--accent)"></div>
+          <div class="stat-label">Total GW</div><div class="stat-value" id="ov-gw">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--green)"></div>
+          <div class="stat-label">Active GW</div><div class="stat-value" id="ov-active-gw">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--purple)"></div>
+          <div class="stat-label">Total Entries</div><div class="stat-value" id="ov-entries">&#8212;</div></div>
+        <div class="stat"><div class="stat-bar" style="--c:var(--orange)"></div>
+          <div class="stat-label">Tools</div><div class="stat-value" style="color:var(--orange)">10</div></div>
+      </div>
+      <div class="ov-grid">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Recent Users</div></div>
+          <div style="padding:0 16px 4px" id="ov-recent-users">
+            <div class="empty" style="padding:30px">Loading...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Recent Giveaways</div></div>
+          <div style="padding:0 16px 4px" id="ov-recent-gw">
+            <div class="empty" style="padding:30px">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- USER DETAIL MODAL -->
+<div id="um-overlay" class="modal-overlay" hidden>
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title" id="u-modal-title">User's Giveaways</div>
-      <div class="modal-meta" id="u-modal-meta"></div>
-      <button class="modal-close" id="u-modal-close">✕</button>
+      <div style="flex:1">
+        <div class="modal-title" id="um-title">User</div>
+        <div class="modal-meta" id="um-meta"></div>
+      </div>
+      <button class="modal-close" id="um-close">&#10005;</button>
     </div>
-    <div class="modal-body" id="u-modal-body"></div>
+    <div class="modal-body" id="um-body"></div>
+  </div>
+</div>
+
+<!-- ENTRIES MODAL -->
+<div id="em-overlay" class="modal-overlay" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <div style="flex:1">
+        <div class="modal-title" id="em-title">Entries</div>
+        <div class="modal-meta" id="em-meta"></div>
+      </div>
+      <button class="modal-close" id="em-close">&#10005;</button>
+    </div>
+    <div class="modal-body" id="em-body"></div>
   </div>
 </div>
 
@@ -322,509 +380,617 @@ tbody tr:hover td{background:var(--surface2)}
 
   var ADMIN = 'chanakupubgm1@gmail.com';
 
-  /* ── State ── */
-  var allGW = [], entryMap = {}, allEntries = [], allUsers = [], gwByUser = {};
-  var gwSort = 'created_at', gwDir = -1;
-  var uSort  = 'created_at', uDir  = -1;
-  var activeTab = 'gw';
+  /* ── Helpers ─────────────────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function fmtDate(s) {
+    if (!s) return '&#8212;';
+    return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  function fmtDateTime(s) {
+    if (!s) return '&#8212;';
+    return new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }
+  function ini(name) {
+    var p = String(name || '?').trim().split(/\s+/);
+    return (p[0][0] + (p[1] ? p[1][0] : '')).toUpperCase();
+  }
+  function todayStr() { return new Date().toISOString().slice(0,10); }
 
-  /* ══════════════════════════════════════════
+  /* ── State ───────────────────────────────────── */
+  var allUsers = [], allGW = [], allEntries = [];
+  var entryMap = {}, userEntryMap = {}, gwByUser = {};
+  var uSearch = '', uFilter = 'all', uSort = 'date';
+  var gwSearch = '', gwFilter = 'all';
+  var openUid = null;
+
+  /* ═══════════════════════════════════════════════
      AUTH
-  ══════════════════════════════════════════ */
+  ═══════════════════════════════════════════════ */
   function showSignIn() {
-    /* Store redirect target, then send to login page */
     try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}
     window.location.href = '/login';
   }
-
   function showDenied(email) {
     var g = document.getElementById('gate-loading');
     g.hidden = false;
-    g.innerHTML =
-      '<div style="text-align:center;padding:40px 20px">' +
-      '<div style="font-size:52px;margin-bottom:20px">🚫</div>' +
+    g.innerHTML = '<div style="text-align:center;padding:40px 20px">' +
+      '<div style="font-size:52px;margin-bottom:16px">&#128683;</div>' +
       '<div style="font-family:\'Barlow Condensed\',sans-serif;font-size:28px;font-weight:800;margin-bottom:10px">Access Denied</div>' +
       '<p style="color:var(--muted);margin-bottom:8px">Admin access only.</p>' +
       '<p style="color:var(--muted);margin-bottom:28px">Logged in as: <b style="color:var(--fg)">' + esc(email) + '</b></p>' +
-      '<button onclick="window.gwDb.auth.signOut().then(function(){ location.reload(); })" style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">Sign out</button>' +
+      '<button onclick="window.gwDb&&window.gwDb.auth.signOut().then(function(){location.reload()})" ' +
+      'style="background:var(--red);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">Sign out</button>' +
       '</div>';
   }
-
   function handleSession(session) {
-    var g = document.getElementById('gate-loading');
-    g.hidden = true;
+    document.getElementById('gate-loading').hidden = true;
     if (!session || !session.user || session.user.email !== ADMIN) {
-      showDenied(session && session.user ? session.user.email : '(unknown)');
+      showDenied(session && session.user ? session.user.email : 'unknown');
       return;
     }
     document.getElementById('hdr-email').textContent = session.user.email;
     document.getElementById('app').hidden = false;
+    initApp();
+  }
+
+  var _done = false;
+  var _timer = setTimeout(function() { if (!_done) { _done = true; showSignIn(); } }, 5000);
+
+  window.gwGetSession().then(function(s) {
+    if (_done) return;
+    if (s && s.user) { _done = true; clearTimeout(_timer); handleSession(s); }
+  }).catch(function() { if (!_done) { _done = true; clearTimeout(_timer); showSignIn(); } });
+
+  if (window.gwDb) {
+    window.gwDb.auth.onAuthStateChange(function(ev, s) {
+      if (_done) return;
+      if (ev === 'SIGNED_IN' && s && s.user) { _done = true; clearTimeout(_timer); handleSession(s); }
+      else if (ev === 'SIGNED_OUT') { _done = true; clearTimeout(_timer); showSignIn(); }
+    });
+  }
+
+  /* ═══════════════════════════════════════════════
+     INIT
+  ═══════════════════════════════════════════════ */
+  function initApp() {
+    document.getElementById('signout-btn').onclick = function() {
+      (window.gwDb ? window.gwDb.auth.signOut() : Promise.resolve())
+        .then(function() { window.location.href = '/login'; });
+    };
+
+    /* Tab switching */
+    document.getElementById('main-tabs').addEventListener('click', function(e) {
+      var t = e.target.closest('[data-tab]');
+      if (!t) return;
+      var tab = t.dataset.tab;
+      document.querySelectorAll('.tab').forEach(function(el) { el.classList.remove('active'); });
+      t.classList.add('active');
+      ['users','tools','overview'].forEach(function(id) {
+        document.getElementById('tab-' + id).hidden = (id !== tab);
+      });
+      if (tab === 'tools') renderToolStats();
+      if (tab === 'overview') renderOverview();
+    });
+
+    /* User tab controls */
+    document.getElementById('u-search').addEventListener('input', function() {
+      uSearch = this.value.toLowerCase(); renderUsers();
+    });
+    document.getElementById('u-filter').addEventListener('change', function() {
+      uFilter = this.value; renderUsers();
+    });
+    document.getElementById('u-sort').addEventListener('change', function() {
+      uSort = this.value; renderUsers();
+    });
+
+    /* GW panel */
+    document.getElementById('gw-back-btn').onclick = function() {
+      document.getElementById('gw-panel').hidden = true;
+      document.getElementById('tools-grid-view').hidden = false;
+    };
+    document.getElementById('gw-search').addEventListener('input', function() {
+      gwSearch = this.value.toLowerCase(); renderGW();
+    });
+    document.getElementById('gw-filter').addEventListener('change', function() {
+      gwFilter = this.value; renderGW();
+    });
+    document.getElementById('gw-bulk-del').onclick = bulkDeleteClosed;
+
+    /* User modal close */
+    document.getElementById('um-close').onclick = function() {
+      document.getElementById('um-overlay').hidden = true; openUid = null;
+    };
+    document.getElementById('um-overlay').onclick = function(e) {
+      if (e.target === this) { this.hidden = true; openUid = null; }
+    };
+
+    /* Entries modal close */
+    document.getElementById('em-close').onclick = function() {
+      document.getElementById('em-overlay').hidden = true;
+    };
+    document.getElementById('em-overlay').onclick = function(e) {
+      if (e.target === this) this.hidden = true;
+    };
+
     loadAll();
   }
 
-  /* Two-path auth: getSession (fast, already-logged-in) + onAuthStateChange (OAuth callback) */
-  var _authDone = false;
-  var _authTimer = setTimeout(function () {
-    if (!_authDone) { _authDone = true; showSignIn(); }
-  }, 5000);
-
-  window.gwGetSession().then(function (session) {
-    if (_authDone) return;
-    if (session && session.user) {
-      _authDone = true;
-      clearTimeout(_authTimer);
-      handleSession(session);
-    }
-    /* else: wait for onAuthStateChange — handles PKCE OAuth callback */
-  }).catch(function () {
-    if (!_authDone) { _authDone = true; clearTimeout(_authTimer); showSignIn(); }
-  });
-
-  /* Watch for auth state change — also handles session already set in localStorage */
-  if (window.gwDb) {
-    window.gwDb.auth.onAuthStateChange(function (event, session) {
-      if (_authDone) return;
-      if (event === 'SIGNED_IN' && session && session.user) {
-        _authDone = true;
-        clearTimeout(_authTimer);
-        handleSession(session);
-      } else if (event === 'SIGNED_OUT') {
-        _authDone = true;
-        clearTimeout(_authTimer);
-        showSignIn();
-      }
-    });
-  }
-
-  /* ══════════════════════════════════════════
-     LOAD DATA
-  ══════════════════════════════════════════ */
+  /* ═══════════════════════════════════════════════
+     DATA
+  ═══════════════════════════════════════════════ */
   async function loadAll() {
-    await Promise.all([loadGW(), loadEntries(), loadUsers()]);
-    renderStats();
-    renderGWTable();
-    renderUTable();
-  }
-
-  async function loadGW() {
-    var r = await window.gwDb.from('giveaways')
-      .select('id,title,description,status,created_at,creator_id,fields')
-      .order('created_at', { ascending: false });
-    allGW = r.data || [];
-    /* group by creator */
-    gwByUser = {};
-    allGW.forEach(function (g) {
-      if (!gwByUser[g.creator_id]) gwByUser[g.creator_id] = [];
-      gwByUser[g.creator_id].push(g);
-    });
-  }
-
-  async function loadEntries() {
-    var r = await window.gwDb.from('giveaway_entries').select('giveaway_id,created_at');
-    allEntries = r.data || [];
-    entryMap = {};
-    var todayStart = new Date(); todayStart.setHours(0,0,0,0);
-    var today = 0;
-    allEntries.forEach(function (e) {
-      entryMap[e.giveaway_id] = (entryMap[e.giveaway_id] || 0) + 1;
-      if (new Date(e.created_at) >= todayStart) today++;
-    });
-    document.getElementById('s-entries').textContent = allEntries.length;
-    document.getElementById('s-today').textContent   = today;
+    if (!window.gwDb) return;
+    await Promise.all([loadUsers(), loadGW(), loadEntries()]);
+    renderUsers();
+    renderGW();
+    updateStats();
+    renderTools();
   }
 
   async function loadUsers() {
     var r = await window.gwDb.from('profiles')
-      .select('id,email,display_name,created_at,is_banned')
+      .select('id,email,display_name,is_banned,created_at')
       .order('created_at', { ascending: false });
-    allUsers = (r.data || []).map(function (u) {
-      return Object.assign({}, u, { gw_count: (gwByUser[u.id] || []).length });
-    });
-    var banned = allUsers.filter(function (u) { return u.is_banned; }).length;
-    document.getElementById('s-users').textContent = allUsers.length;
-    document.getElementById('s-banned-sub').textContent = banned > 0 ? banned + ' banned' : 'no bans';
+    allUsers = (r.error || !r.data) ? [] : r.data;
+    if (r.error) console.error('[Admin] profiles:', r.error.message);
   }
 
-  /* ══════════════════════════════════════════
-     STATS
-  ══════════════════════════════════════════ */
-  function renderStats() {
-    document.getElementById('s-gw').textContent     = allGW.length;
-    document.getElementById('s-active').textContent = allGW.filter(function (g) { return g.status === 'active'; }).length;
-    var creators = new Set(allGW.map(function (g) { return g.creator_id; })).size;
-    document.getElementById('s-entries-sub').textContent = creators + ' creator' + (creators !== 1 ? 's' : '');
+  async function loadGW() {
+    var r = await window.gwDb.from('giveaways')
+      .select('id,title,status,created_at,creator_id')
+      .order('created_at', { ascending: false });
+    allGW = (r.error || !r.data) ? [] : r.data;
   }
 
-  /* ══════════════════════════════════════════
-     TABS
-  ══════════════════════════════════════════ */
-  document.querySelectorAll('.tab').forEach(function (t) {
-    t.addEventListener('click', function () {
-      activeTab = t.dataset.tab;
-      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
-      t.classList.add('active');
-      document.getElementById('tab-gw').hidden    = activeTab !== 'gw';
-      document.getElementById('tab-users').hidden = activeTab !== 'users';
-    });
-  });
-
-  /* ══════════════════════════════════════════
-     GIVEAWAYS TABLE
-  ══════════════════════════════════════════ */
-  function getFilteredGW() {
-    var q = (document.getElementById('gw-search').value || '').toLowerCase().trim();
-    var f = document.getElementById('gw-filter').value;
-    return allGW.filter(function (g) {
-      if (q && g.title.toLowerCase().indexOf(q) === -1) return false;
-      if (f && g.status !== f) return false;
-      return true;
-    }).sort(function (a, b) {
-      var av = gwSort === 'entries' ? (entryMap[a.id] || 0) : (a[gwSort] || '');
-      var bv = gwSort === 'entries' ? (entryMap[b.id] || 0) : (b[gwSort] || '');
-      return av < bv ? gwDir : av > bv ? -gwDir : 0;
-    });
-  }
-
-  function renderGWTable() {
-    var rows = getFilteredGW();
-    var tbody = document.getElementById('gw-tbody');
-    document.getElementById('gw-count').textContent = rows.length + ' giveaway' + (rows.length !== 1 ? 's' : '');
-    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty">No giveaways found.</div></td></tr>'; return; }
-
-    /* Build creator lookup from profiles */
-    var profMap = {};
-    allUsers.forEach(function (u) { profMap[u.id] = u; });
-
-    tbody.innerHTML = rows.map(function (g) {
-      var cnt    = entryMap[g.id] || 0;
-      var closed = g.status === 'closed';
-      var prof   = profMap[g.creator_id];
-      var creatorLabel = prof ? esc(prof.display_name || prof.email || '') : ((g.creator_id||'').substring(0,8) + '…');
-      return '<tr data-id="' + esc(g.id) + '" data-title="' + esc(g.title) + '">' +
-        '<td><div class="tc-title" title="' + esc(g.title) + '">' + esc(g.title) + '</div>' +
-        (g.description ? '<div class="tc-meta">' + esc(g.description) + '</div>' : '') + '</td>' +
-        '<td><span class="badge ' + g.status + '">' + (closed ? '⚫ Closed' : '🟢 Active') + '</span></td>' +
-        '<td class="tc-num" style="color:' + (cnt>0?'var(--green)':'var(--muted)') + '">' + cnt + '</td>' +
-        '<td class="tc-time">' + fmtDate(g.created_at) + '</td>' +
-        '<td class="tc-mono" title="' + esc(g.creator_id) + '">' + creatorLabel + '</td>' +
-        '<td class="tc-act" onclick="event.stopPropagation()">' +
-          '<div style="display:flex;gap:5px">' +
-            '<button class="btn sm" data-load="' + esc(g.id) + '">🎡 Load</button>' +
-            '<button class="btn sm ' + (closed?'success':'danger') + '" data-toggle="' + esc(g.id) + '" data-status="' + esc(g.status) + '">' + (closed?'🟢 Open':'🔴 Close') + '</button>' +
-            '<button class="btn sm danger icon" data-del="' + esc(g.id) + '">🗑</button>' +
-          '</div>' +
-        '</td></tr>';
-    }).join('');
-  }
-
-  document.getElementById('gw-tbody').addEventListener('click', async function (e) {
-    var lb = e.target.closest('[data-load]');
-    var tb = e.target.closest('[data-toggle]');
-    var db = e.target.closest('[data-del]');
-    var row = e.target.closest('tr[data-id]');
-
-    if (lb) { window.open('tools/giveaway-live?id=' + lb.dataset.load, '_blank'); return; }
-
-    if (tb) {
-      var ns = tb.dataset.status === 'active' ? 'closed' : 'active';
-      tb.disabled = true; tb.textContent = '…';
-      var r = await window.gwDb.from('giveaways').update({status:ns}).eq('id',tb.dataset.toggle).select('status').maybeSingle();
-      if (r.data) { var g=allGW.find(function(x){return x.id===tb.dataset.toggle;}); if(g) g.status=r.data.status; renderStats(); renderGWTable(); }
-      else { tb.disabled=false; }
-      return;
+  async function loadEntries() {
+    var r = await window.gwDb.from('giveaway_entries')
+      .select('id,giveaway_id,user_id,created_at')
+      .order('created_at', { ascending: false });
+    if (!r.error && r.data) {
+      allEntries = r.data;
+      entryMap = {}; userEntryMap = {}; gwByUser = {};
+      r.data.forEach(function(e) {
+        entryMap[e.giveaway_id] = (entryMap[e.giveaway_id] || 0) + 1;
+        userEntryMap[e.user_id] = (userEntryMap[e.user_id] || 0) + 1;
+        if (!gwByUser[e.user_id]) gwByUser[e.user_id] = new Set();
+        gwByUser[e.user_id].add(e.giveaway_id);
+      });
     }
+  }
 
-    if (db) {
-      var gx = allGW.find(function(x){return x.id===db.dataset.del;});
-      if (!confirm('Delete "' + (gx?gx.title:'') + '"?\n\nAll entries will also be deleted.')) return;
-      db.disabled=true; db.textContent='…';
-      var dr = await window.gwDb.from('giveaways').delete().eq('id',db.dataset.del);
-      if (!dr.error) {
-        allGW = allGW.filter(function(x){return x.id!==db.dataset.del;});
-        allEntries = allEntries.filter(function(x){return x.giveaway_id!==db.dataset.del;});
-        delete entryMap[db.dataset.del];
-        renderStats(); renderGWTable();
-      } else { db.disabled=false; db.textContent='🗑'; }
-      return;
-    }
+  function updateStats() {
+    var t = todayStr();
+    var total = allUsers.length;
+    var banned = allUsers.filter(function(u) { return u.is_banned; }).length;
+    var newToday = allUsers.filter(function(u) { return (u.created_at||'').startsWith(t); }).length;
+    set('st-users', total); set('st-active', total - banned);
+    set('st-banned', banned); set('st-new-today', newToday);
+    document.getElementById('users-count').textContent = total + ' users';
 
-    if (row) openGWEntries(row.dataset.id, row.dataset.title);
-  });
+    var totalGW = allGW.length;
+    var activeGW = allGW.filter(function(g) { return g.status === 'active'; }).length;
+    var todayEnt = allEntries.filter(function(e) { return (e.created_at||'').startsWith(t); }).length;
+    set('gw-st-total', totalGW); set('gw-st-active', activeGW);
+    set('gw-st-ent', allEntries.length); set('gw-st-today', todayEnt);
+    set('gw-count', totalGW + ' giveaways');
+    set('ov-users', total); set('ov-banned', banned);
+    set('ov-gw', totalGW); set('ov-active-gw', activeGW); set('ov-entries', allEntries.length);
+  }
 
-  /* GW sort */
-  document.querySelectorAll('th[data-sort]').forEach(function (th) {
-    th.addEventListener('click', function () {
-      var k = th.dataset.sort;
-      if (gwSort===k) gwDir=-gwDir; else { gwSort=k; gwDir=k==='title'?1:-1; }
-      document.querySelectorAll('th[data-sort]').forEach(function(el){el.classList.remove('sorted');});
-      th.classList.add('sorted');
-      renderGWTable();
-    });
-  });
+  function renderToolStats() {
+    var activeGW = allGW.filter(function(g) { return g.status === 'active'; }).length;
+    set('tl-st-gw', allGW.length); set('tl-st-active-gw', activeGW);
+    set('tl-st-entries', allEntries.length);
+  }
 
-  document.getElementById('gw-search').addEventListener('input', renderGWTable);
-  document.getElementById('gw-filter').addEventListener('change', renderGWTable);
+  function set(id, val) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
 
-  document.getElementById('gw-refresh').addEventListener('click', async function () {
-    var b=this; b.disabled=true; b.textContent='…';
-    await Promise.all([loadGW(), loadEntries()]); renderStats(); renderGWTable();
-    b.disabled=false; b.textContent='🔄 Refresh';
-  });
-
-  document.getElementById('gw-del-closed').addEventListener('click', async function () {
-    var closed = allGW.filter(function(g){return g.status==='closed';});
-    if (!closed.length) { alert('No closed giveaways.'); return; }
-    if (!confirm('Delete ALL ' + closed.length + ' closed giveaway' + (closed.length!==1?'s':'') + '?\n\nCannot be undone.')) return;
-    var b=this; b.disabled=true; b.textContent='…';
-    var r = await window.gwDb.from('giveaways').delete().eq('status','closed');
-    if (!r.error) {
-      var ids = new Set(closed.map(function(g){return g.id;}));
-      allGW = allGW.filter(function(g){return !ids.has(g.id);});
-      allEntries = allEntries.filter(function(e){return !ids.has(e.giveaway_id);});
-      ids.forEach(function(id){delete entryMap[id];});
-      renderStats(); renderGWTable();
-    }
-    b.disabled=false; b.textContent='🗑 Delete All Closed';
-  });
-
-  /* ══════════════════════════════════════════
-     USERS TABLE
-  ══════════════════════════════════════════ */
-  function getFilteredUsers() {
-    var q = (document.getElementById('u-search').value || '').toLowerCase().trim();
-    var f = document.getElementById('u-filter').value;
-    return allUsers.filter(function (u) {
-      if (q) {
-        var n = (u.display_name||'').toLowerCase();
-        var e = (u.email||'').toLowerCase();
-        if (n.indexOf(q)===-1 && e.indexOf(q)===-1) return false;
+  /* ═══════════════════════════════════════════════
+     USERS TAB
+  ═══════════════════════════════════════════════ */
+  function renderUsers() {
+    var list = allUsers.filter(function(u) {
+      if (uFilter === 'active' && u.is_banned) return false;
+      if (uFilter === 'banned' && !u.is_banned) return false;
+      if (uSearch) {
+        var n = (u.display_name || '').toLowerCase();
+        var em = (u.email || '').toLowerCase();
+        if (!n.includes(uSearch) && !em.includes(uSearch)) return false;
       }
-      if (f==='banned' && !u.is_banned) return false;
-      if (f==='ok' && u.is_banned) return false;
       return true;
-    }).sort(function (a, b) {
-      var av = uSort==='gw_count' ? a.gw_count : (a[uSort]||'');
-      var bv = uSort==='gw_count' ? b.gw_count : (b[uSort]||'');
-      return av < bv ? uDir : av > bv ? -uDir : 0;
+    }).sort(function(a, b) {
+      if (uSort === 'name') return (a.display_name||'').localeCompare(b.display_name||'');
+      if (uSort === 'entries') return (userEntryMap[b.id]||0) - (userEntryMap[a.id]||0);
+      return new Date(b.created_at) - new Date(a.created_at);
     });
-  }
 
-  function renderUTable() {
-    var rows = getFilteredUsers();
     var tbody = document.getElementById('u-tbody');
-    document.getElementById('u-count').textContent = rows.length + ' user' + (rows.length!==1?'s':'');
+    var empty = document.getElementById('u-empty');
+    document.getElementById('users-count').textContent = allUsers.length + ' users';
 
-    var banned = allUsers.filter(function(u){return u.is_banned;}).length;
-    document.getElementById('s-users').textContent = allUsers.length;
-    document.getElementById('s-banned-sub').textContent = banned > 0 ? banned + ' banned' : 'no bans';
+    if (!list.length) { tbody.innerHTML = ''; empty.hidden = false; return; }
+    empty.hidden = true;
 
-    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6"><div class="empty">No users found.</div></td></tr>'; return; }
-
-    tbody.innerHTML = rows.map(function (u) {
-      var gwc = u.gw_count || 0;
-      return '<tr data-uid="' + esc(u.id) + '">' +
-        '<td><div class="tc-title" id="nm-' + esc(u.id) + '">' + esc(u.display_name || '—') + '</div></td>' +
-        '<td><div class="tc-meta">' + esc(u.email || '—') + '</div></td>' +
-        '<td class="tc-num" style="color:' + (gwc>0?'var(--blue)':'var(--muted)') + '">' + gwc + '</td>' +
-        '<td class="tc-time">' + fmtDate(u.created_at) + '</td>' +
-        '<td><span class="badge ' + (u.is_banned?'banned':'ok') + '">' + (u.is_banned?'🚫 Banned':'✅ Active') + '</span></td>' +
-        '<td class="tc-act" onclick="event.stopPropagation()">' +
-          '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
-            (gwc > 0 ? '<button class="btn sm" data-ugw="' + esc(u.id) + '" data-uname="' + esc(u.display_name||u.email) + '">🎁 Giveaways</button>' : '') +
-            '<button class="btn sm warn" data-rename="' + esc(u.id) + '" data-curname="' + esc(u.display_name||'') + '">✏️ Rename</button>' +
-            '<button class="btn sm ' + (u.is_banned?'success':'danger') + '" data-ban="' + esc(u.id) + '" data-banned="' + (u.is_banned?'1':'0') + '">' + (u.is_banned?'✅ Unban':'🚫 Ban') + '</button>' +
-          '</div>' +
-        '</td></tr>';
+    tbody.innerHTML = list.map(function(u) {
+      var name = u.display_name || u.email || 'Unknown';
+      var cnt = userEntryMap[u.id] || 0;
+      var gwCnt = gwByUser[u.id] ? gwByUser[u.id].size : 0;
+      return '<tr data-uid="' + esc(u.id) + '" style="cursor:pointer">' +
+        '<td><div class="avatar">' + esc(ini(name)) + '</div></td>' +
+        '<td><b>' + esc(name) + '</b></td>' +
+        '<td style="color:var(--muted);font-size:12px">' + esc(u.email || '&#8212;') + '</td>' +
+        '<td style="color:var(--muted);font-size:12px">' + fmtDate(u.created_at) + '</td>' +
+        '<td><b style="color:var(--blue)">' + cnt + '</b></td>' +
+        '<td><b style="color:var(--accent)">' + gwCnt + '</b></td>' +
+        '<td>' + (u.is_banned
+          ? '<span class="badge banned">&#128683; Banned</span>'
+          : '<span class="badge ok">&#10003; Active</span>') + '</td>' +
+        '<td onclick="event.stopPropagation()">' +
+          '<button class="btn sm ' + (u.is_banned ? 'success' : 'danger') + '" ' +
+          'data-qban="' + esc(u.id) + '" data-is-banned="' + (u.is_banned?1:0) + '">' +
+          (u.is_banned ? 'Unban' : 'Ban') + '</button>' +
+        '</td>' +
+        '</tr>';
     }).join('');
+
+    tbody.querySelectorAll('tr[data-uid]').forEach(function(tr) {
+      tr.addEventListener('click', function() { openUserModal(tr.dataset.uid); });
+    });
+    tbody.querySelectorAll('[data-qban]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        quickBan(btn.dataset.qban, btn.dataset.isBanned !== '1');
+      });
+    });
   }
 
-  document.getElementById('u-tbody').addEventListener('click', async function (e) {
-    var gwBtn  = e.target.closest('[data-ugw]');
-    var renBtn = e.target.closest('[data-rename]');
-    var banBtn = e.target.closest('[data-ban]');
-
-    if (gwBtn) {
-      openUserGW(gwBtn.dataset.ugw, gwBtn.dataset.uname);
-      return;
+  async function quickBan(uid, ban) {
+    var r = await window.gwDb.from('profiles').update({ is_banned: ban }).eq('id', uid);
+    if (!r.error) {
+      var u = allUsers.find(function(x) { return x.id === uid; });
+      if (u) u.is_banned = ban;
+      renderUsers(); updateStats();
+      if (openUid === uid) openUserModal(uid);
     }
+  }
 
-    if (renBtn) {
-      var uid     = renBtn.dataset.rename;
-      var curName = renBtn.dataset.curname;
-      var nmCell  = document.getElementById('nm-' + uid);
-      if (!nmCell) return;
-      /* Inline edit */
-      nmCell.innerHTML =
-        '<div class="name-edit-row">' +
-          '<input class="name-inp" id="ni-' + esc(uid) + '" value="' + esc(curName) + '" maxlength="80">' +
-          '<button class="btn sm primary" id="ns-' + esc(uid) + '">Save</button>' +
-          '<button class="btn sm" id="nc-' + esc(uid) + '">✕</button>' +
-        '</div>';
-      var inp = document.getElementById('ni-' + uid);
-      if (inp) { inp.focus(); inp.select(); }
+  /* ── User detail modal ──────────────────────── */
+  function openUserModal(uid) {
+    openUid = uid;
+    var u = allUsers.find(function(x) { return x.id === uid; });
+    if (!u) return;
 
-      document.getElementById('ns-' + uid).onclick = async function () {
-        var newName = (document.getElementById('ni-' + uid)||{}).value || '';
-        if (!newName.trim()) return;
-        this.disabled = true; this.textContent = '…';
-        var r = await window.gwDb.from('profiles').update({display_name: newName.trim()}).eq('id', uid);
-        if (!r.error) {
-          var u = allUsers.find(function(x){return x.id===uid;});
-          if (u) u.display_name = newName.trim();
-          renderUTable();
-        } else {
-          this.disabled=false; this.textContent='Save';
+    var name = u.display_name || u.email || 'Unknown';
+    var cnt = userEntryMap[u.id] || 0;
+    var gwSet = gwByUser[u.id] || new Set();
+    var gwCnt = gwSet.size;
+    var createdGW = allGW.filter(function(g) { return g.creator_id === u.id; });
+
+    document.getElementById('um-title').textContent = name;
+    document.getElementById('um-meta').textContent = u.email || '';
+
+    document.getElementById('um-body').innerHTML =
+      /* Profile header */
+      '<div class="um-profile">' +
+        '<div class="um-av">' + esc(ini(name)) + '</div>' +
+        '<div>' +
+          '<div class="um-name">' + esc(name) + '</div>' +
+          '<div class="um-email">' + esc(u.email || '&#8212;') + '</div>' +
+          '<div class="um-joined">Joined ' + fmtDate(u.created_at) + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      /* Stats */
+      '<div class="um-stats">' +
+        '<div class="um-stat"><div class="um-stat-val">' + cnt + '</div><div class="um-stat-lbl">Entries</div></div>' +
+        '<div class="um-stat"><div class="um-stat-val">' + gwCnt + '</div><div class="um-stat-lbl">GW Joined</div></div>' +
+        '<div class="um-stat"><div class="um-stat-val">' + createdGW.length + '</div><div class="um-stat-lbl">GW Created</div></div>' +
+      '</div>' +
+
+      /* Status + Ban */
+      '<div class="um-sec">' +
+        '<div class="um-sec-title">Account Status</div>' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          (u.is_banned
+            ? '<span class="badge banned" style="font-size:13px;padding:4px 14px">&#128683; Banned</span>'
+            : '<span class="badge ok" style="font-size:13px;padding:4px 14px">&#10003; Active</span>') +
+          '<button class="btn ' + (u.is_banned ? 'success' : 'danger') + '" id="um-ban-btn">' +
+            (u.is_banned ? '&#10003; Unban User' : '&#128683; Ban User') + '</button>' +
+        '</div>' +
+      '</div>' +
+
+      /* Rename */
+      '<div class="um-sec">' +
+        '<div class="um-sec-title">Display Name</div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<input class="inp-s" id="um-name-inp" value="' + esc(name) + '" maxlength="40" style="flex:1">' +
+          '<button class="btn primary" id="um-name-save">Save</button>' +
+        '</div>' +
+        '<div class="um-msg" id="um-name-msg"></div>' +
+      '</div>' +
+
+      /* User ID */
+      '<div class="um-sec">' +
+        '<div class="um-sec-title">User ID</div>' +
+        '<div style="font-size:11px;color:var(--muted);font-family:monospace;word-break:break-all;' +
+          'background:var(--surface2);padding:8px 12px;border-radius:8px;border:1px solid var(--border)">' +
+          esc(u.id) + '</div>' +
+      '</div>' +
+
+      /* Created giveaways */
+      (createdGW.length ? (
+        '<div class="um-sec">' +
+          '<div class="um-sec-title">Giveaways Created (' + createdGW.length + ')</div>' +
+          createdGW.slice(0,5).map(function(g) {
+            return '<div class="ov-row">' +
+              '<div class="ov-row-info">' +
+                '<div class="ov-row-name">' + esc(g.title) + '</div>' +
+                '<div class="ov-row-sub">' + fmtDate(g.created_at) + ' &#183; ' + (entryMap[g.id]||0) + ' entries</div>' +
+              '</div>' +
+              '<span class="badge ' + g.status + '">' + (g.status==='active'?'Active':'Closed') + '</span>' +
+            '</div>';
+          }).join('') +
+        '</div>'
+      ) : '') +
+
+      /* Danger zone */
+      '<div class="um-sec" style="padding-top:16px;border-top:1px solid var(--border)">' +
+        '<div class="um-sec-title" style="color:var(--red)">Danger Zone</div>' +
+        '<button class="btn danger" id="um-del-btn" style="width:100%;justify-content:center">&#128465; Delete User Data</button>' +
+        '<div class="um-msg" id="um-del-msg" style="text-align:center"></div>' +
+      '</div>';
+
+    /* Ban button */
+    document.getElementById('um-ban-btn').onclick = function() {
+      quickBan(u.id, !u.is_banned);
+    };
+
+    /* Rename save */
+    document.getElementById('um-name-save').onclick = function() {
+      var val = document.getElementById('um-name-inp').value.trim();
+      var msg = document.getElementById('um-name-msg');
+      if (!val) return;
+      msg.textContent = 'Saving...'; msg.style.color = 'var(--muted)';
+      window.gwDb.from('profiles').update({ display_name: val }).eq('id', u.id).then(function(r) {
+        if (r.error) { msg.textContent = 'Error: ' + r.error.message; msg.style.color = 'var(--red)'; }
+        else {
+          u.display_name = val;
+          document.getElementById('um-title').textContent = val;
+          msg.textContent = 'Saved!'; msg.style.color = 'var(--green)';
+          renderUsers();
+          setTimeout(function() { if (msg) msg.textContent = ''; }, 2000);
         }
+      });
+    };
+
+    /* Delete */
+    document.getElementById('um-del-btn').onclick = function() {
+      var btn = document.getElementById('um-del-btn');
+      var msg = document.getElementById('um-del-msg');
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1';
+        btn.textContent = '&#10071; Confirm &#8212; click again to delete';
+        btn.style.cssText += ';background:var(--red);color:#fff;border-color:var(--red)';
+        msg.textContent = 'Bans the account and clears profile data. Auth login record stays in Supabase.';
+        msg.style.color = 'var(--muted)';
+        return;
+      }
+      msg.textContent = 'Deleting...'; msg.style.color = 'var(--muted)';
+      window.gwDb.from('profiles').update({ is_banned: true, display_name: '[Deleted]', email: null }).eq('id', u.id).then(function(r) {
+        if (r.error) { msg.textContent = 'Error: ' + r.error.message; msg.style.color = 'var(--red)'; }
+        else {
+          u.is_banned = true; u.display_name = '[Deleted]'; u.email = null;
+          msg.textContent = 'Done &#10003;'; msg.style.color = 'var(--green)';
+          renderUsers(); updateStats();
+          setTimeout(function() { document.getElementById('um-overlay').hidden = true; }, 1200);
+        }
+      });
+    };
+
+    document.getElementById('um-overlay').hidden = false;
+  }
+
+  /* ═══════════════════════════════════════════════
+     TOOLS TAB
+  ═══════════════════════════════════════════════ */
+  var TOOLS_LIST = [
+    { name:'Password Generator', icon:'&#128272;', desc:'Secure random passwords', slug:'password-generator', manage:false },
+    { name:'Base64',             icon:'&#128290;', desc:'Encode &amp; decode Base64', slug:'base64', manage:false },
+    { name:'Case Converter',     icon:'&#128292;', desc:'Convert text case',          slug:'case-converter', manage:false },
+    { name:'JSON Formatter',     icon:'&#128196;', desc:'Format &amp; validate JSON', slug:'json-formatter', manage:false },
+    { name:'Word Counter',       icon:'&#128221;', desc:'Count words &amp; chars',    slug:'word-counter', manage:false },
+    { name:'YouTube Tags',       icon:'&#127381;', desc:'Generate YouTube tags',      slug:'youtube-tags', manage:false },
+    { name:'YT Thumbnail',       icon:'&#128247;', desc:'Download YT thumbnails',     slug:'youtube-thumbnail', manage:false },
+    { name:'Image Compressor',   icon:'&#128444;', desc:'Compress images in browser', slug:'image-compressor', manage:false },
+    { name:'Image Generator',    icon:'&#127912;', desc:'AI image generation',        slug:'image-gen', manage:false },
+    { name:'Giveaway System',    icon:'&#127873;', desc:'Create &amp; manage giveaways &#8212; click to manage', slug:'giveaway-create', manage:true }
+  ];
+
+  function renderTools() {
+    document.getElementById('tool-cards').innerHTML = TOOLS_LIST.map(function(t) {
+      var extra = t.manage
+        ? ' style="border-color:var(--accent);background:var(--accent-glow)"'
+        : '';
+      return '<div class="tool-card"' + extra + ' data-tool="' + (t.manage ? 'giveaway' : '') + '" data-slug="' + t.slug + '">' +
+        (t.manage ? '' : '<a class="tool-card-link" href="/tools/' + t.slug + '" target="_blank" onclick="event.stopPropagation()">Open &#8599;</a>') +
+        '<div class="tool-card-icon">' + t.icon + '</div>' +
+        '<div class="tool-card-name">' + t.name + '</div>' +
+        '<div class="tool-card-desc">' + t.desc + '</div>' +
+        (t.manage ? '<div style="margin-top:10px"><span class="badge active" style="font-size:11px">&#128295; Manage</span></div>' : '') +
+        '</div>';
+    }).join('');
+
+    document.querySelectorAll('[data-tool="giveaway"]').forEach(function(el) {
+      el.onclick = function() {
+        document.getElementById('tools-grid-view').hidden = true;
+        document.getElementById('gw-panel').hidden = false;
+        renderGWStats();
+        renderGW();
       };
-      document.getElementById('nc-' + uid).onclick = function () { renderUTable(); };
-      return;
-    }
-
-    if (banBtn) {
-      var uid2    = banBtn.dataset.ban;
-      var isBanned = banBtn.dataset.banned === '1';
-      var newBan  = !isBanned;
-      var u2 = allUsers.find(function(x){return x.id===uid2;});
-      var label = u2 ? (u2.display_name || u2.email) : 'this user';
-      var msg = newBan
-        ? 'Ban ' + label + '?\n\nThey will be marked as banned.'
-        : 'Unban ' + label + '?';
-      if (!confirm(msg)) return;
-      banBtn.disabled=true; banBtn.textContent='…';
-      var br = await window.gwDb.from('profiles').update({is_banned: newBan}).eq('id', uid2);
-      if (!br.error) {
-        var u3 = allUsers.find(function(x){return x.id===uid2;});
-        if (u3) u3.is_banned = newBan;
-        renderUTable();
-      } else { banBtn.disabled=false; }
-    }
-  });
-
-  /* Users sort */
-  document.querySelectorAll('th[data-sort-u]').forEach(function (th) {
-    th.addEventListener('click', function () {
-      var k = th.dataset.sortU;
-      if (uSort===k) uDir=-uDir; else { uSort=k; uDir=k==='display_name'||k==='email'?1:-1; }
-      document.querySelectorAll('th[data-sort-u]').forEach(function(el){el.classList.remove('sorted');});
-      th.classList.add('sorted');
-      renderUTable();
     });
-  });
+  }
 
-  document.getElementById('u-search').addEventListener('input', renderUTable);
-  document.getElementById('u-filter').addEventListener('change', renderUTable);
+  function renderGWStats() {
+    var t = todayStr();
+    var activeGW = allGW.filter(function(g) { return g.status === 'active'; }).length;
+    var todayEnt = allEntries.filter(function(e) { return (e.created_at||'').startsWith(t); }).length;
+    set('gw-st-total', allGW.length); set('gw-st-active', activeGW);
+    set('gw-st-ent', allEntries.length); set('gw-st-today', todayEnt);
+    set('gw-count', allGW.length + ' giveaways');
+  }
 
-  document.getElementById('u-refresh').addEventListener('click', async function () {
-    var b=this; b.disabled=true; b.textContent='…';
-    await Promise.all([loadGW(), loadUsers()]); renderStats(); renderUTable();
-    b.disabled=false; b.textContent='🔄 Refresh';
-  });
+  /* ═══════════════════════════════════════════════
+     GIVEAWAYS PANEL
+  ═══════════════════════════════════════════════ */
+  function renderGW() {
+    var list = allGW.filter(function(g) {
+      if (gwFilter !== 'all' && g.status !== gwFilter) return false;
+      if (gwSearch && !(g.title||'').toLowerCase().includes(gwSearch)) return false;
+      return true;
+    });
 
-  /* ══════════════════════════════════════════
-     MODALS
-  ══════════════════════════════════════════ */
+    var tbody = document.getElementById('gw-tbody');
+    var empty = document.getElementById('gw-empty');
 
-  /* Giveaway entries modal */
-  async function openGWEntries(gid, title) {
-    var body = document.getElementById('gw-modal-body');
-    document.getElementById('gw-modal-title').textContent = title;
-    document.getElementById('gw-modal-meta').textContent  = '';
-    body.innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>';
-    document.getElementById('gw-modal').hidden = false;
+    if (!list.length) { tbody.innerHTML = ''; empty.hidden = false; return; }
+    empty.hidden = true;
 
-    var gw = allGW.find(function(g){return g.id===gid;}) || {};
-    var fields = Array.isArray(gw.fields) ? gw.fields : [];
-    if (!fields.length) {
-      var gr = await window.gwDb.from('giveaways').select('fields').eq('id',gid).maybeSingle();
-      if (gr.data) fields = Array.isArray(gr.data.fields) ? gr.data.fields : [];
+    var uMap = {};
+    allUsers.forEach(function(u) { uMap[u.id] = u.display_name || u.email || u.id.slice(0,8); });
+
+    tbody.innerHTML = list.map(function(g) {
+      var cnt = entryMap[g.id] || 0;
+      var creator = uMap[g.creator_id] || (g.creator_id ? g.creator_id.slice(0,8) + '...' : 'Unknown');
+      return '<tr>' +
+        '<td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>' + esc(g.title) + '</b></td>' +
+        '<td style="font-size:12px;color:var(--muted)">' + esc(creator) + '</td>' +
+        '<td><b style="color:var(--blue)">' + cnt + '</b></td>' +
+        '<td><span class="badge ' + g.status + '">' + (g.status==='active'?'&#127379; Active':'&#11035; Closed') + '</span></td>' +
+        '<td style="font-size:12px;color:var(--muted)">' + fmtDate(g.created_at) + '</td>' +
+        '<td style="display:flex;gap:5px;padding:8px 14px">' +
+          '<button class="btn sm" data-ent="' + esc(g.id) + '" data-ent-title="' + esc(g.title) + '">Entries</button>' +
+          '<button class="btn sm ' + (g.status==='active'?'danger':'success') + '" data-toggle="' + esc(g.id) + '" data-status="' + esc(g.status) + '">' +
+            (g.status==='active'?'Close':'Reopen') + '</button>' +
+          '<button class="btn sm danger" data-del-gw="' + esc(g.id) + '">Del</button>' +
+        '</td>' +
+        '</tr>';
+    }).join('');
+
+    tbody.querySelectorAll('[data-ent]').forEach(function(btn) {
+      btn.onclick = function() { openEntriesModal(btn.dataset.ent, btn.dataset.entTitle); };
+    });
+    tbody.querySelectorAll('[data-toggle]').forEach(function(btn) {
+      btn.onclick = function() { toggleGW(btn.dataset.toggle, btn.dataset.status); };
+    });
+    tbody.querySelectorAll('[data-del-gw]').forEach(function(btn) {
+      btn.onclick = function() { deleteGW(btn.dataset.delGw); };
+    });
+  }
+
+  async function toggleGW(id, status) {
+    var ns = status === 'active' ? 'closed' : 'active';
+    var r = await window.gwDb.from('giveaways').update({ status: ns }).eq('id', id);
+    if (!r.error) {
+      var g = allGW.find(function(x) { return x.id === id; });
+      if (g) g.status = ns;
+      renderGW(); renderGWStats(); updateStats();
     }
+  }
+
+  async function deleteGW(id) {
+    if (!confirm('Delete this giveaway and all its entries?')) return;
+    await window.gwDb.from('giveaway_entries').delete().eq('giveaway_id', id);
+    var r = await window.gwDb.from('giveaways').delete().eq('id', id);
+    if (!r.error) {
+      allGW = allGW.filter(function(g) { return g.id !== id; });
+      allEntries = allEntries.filter(function(e) { return e.giveaway_id !== id; });
+      delete entryMap[id];
+      renderGW(); renderGWStats(); updateStats();
+    }
+  }
+
+  async function bulkDeleteClosed() {
+    var closed = allGW.filter(function(g) { return g.status === 'closed'; });
+    if (!closed.length) { alert('No closed giveaways to delete.'); return; }
+    if (!confirm('Delete all ' + closed.length + ' closed giveaways and their entries?')) return;
+    for (var i = 0; i < closed.length; i++) {
+      var id = closed[i].id;
+      await window.gwDb.from('giveaway_entries').delete().eq('giveaway_id', id);
+      await window.gwDb.from('giveaways').delete().eq('id', id);
+    }
+    await loadGW(); await loadEntries();
+    renderGW(); renderGWStats(); updateStats();
+  }
+
+  /* ── Entries modal ──────────────────────────── */
+  async function openEntriesModal(gwId, title) {
+    document.getElementById('em-title').textContent = title || 'Entries';
+    document.getElementById('em-meta').textContent = (entryMap[gwId] || 0) + ' entries';
+    document.getElementById('em-body').innerHTML = '<div class="empty" style="padding:30px">Loading...</div>';
+    document.getElementById('em-overlay').hidden = false;
 
     var r = await window.gwDb.from('giveaway_entries')
-      .select('display_name,field_data,created_at').eq('giveaway_id',gid)
-      .order('created_at',{ascending:false});
-    var entries = r.data || [];
-    document.getElementById('gw-modal-meta').textContent = entries.length + ' entr' + (entries.length===1?'y':'ies');
+      .select('id,user_id,created_at').eq('giveaway_id', gwId)
+      .order('created_at', { ascending: false });
 
-    if (!entries.length) { body.innerHTML='<div class="empty" style="padding:40px">No entries yet.</div>'; return; }
-
-    body.innerHTML = entries.map(function (e, i) {
-      var fd = e.field_data || {};
-      var chips = '';
-      if (fields.length) {
-        fields.forEach(function (f) {
-          var val = fd[f.label]!==undefined ? fd[f.label] : fd[f.id];
-          if (val!=null && String(val).trim()!=='')
-            chips += '<span class="chip"><b>' + esc(f.label) + '</b>' + esc(String(val)) + '</span>';
-        });
-      } else {
-        Object.keys(fd).forEach(function(k){
-          if (fd[k]!=null && String(fd[k]).trim()!=='')
-            chips += '<span class="chip"><b>' + esc(k) + '</b>' + esc(String(fd[k])) + '</span>';
-        });
-      }
-      return '<div class="e-row">' +
-        '<div class="e-num">' + (i+1) + '</div>' +
-        '<div><div class="e-name">' + esc(e.display_name) + '</div>' +
-        (chips ? '<div class="e-fields">' + chips + '</div>' : '<div style="font-size:11px;color:var(--muted);margin-top:4px">No extra details</div>') +
-        '</div><div class="e-time">' + fmtDate(e.created_at) + '</div></div>';
-    }).join('');
-  }
-
-  /* User's giveaways modal */
-  function openUserGW(uid, uname) {
-    var gws = gwByUser[uid] || [];
-    document.getElementById('u-modal-title').textContent = uname + "’s Giveaways";
-    document.getElementById('u-modal-meta').textContent  = gws.length + ' giveaway' + (gws.length!==1?'s':'');
-    var body = document.getElementById('u-modal-body');
-    if (!gws.length) { body.innerHTML='<div class="empty" style="padding:40px">No giveaways.</div>'; }
-    else {
-      body.innerHTML = gws.map(function (g) {
-        var cnt = entryMap[g.id] || 0;
-        return '<div class="e-row" style="cursor:default">' +
-          '<div></div>' +
-          '<div>' +
-            '<div class="e-name">' + esc(g.title) + '</div>' +
-            '<div style="display:flex;gap:8px;margin-top:6px;align-items:center">' +
-              '<span class="badge ' + g.status + '" style="font-size:10px">' + (g.status==='active'?'🟢 Active':'⚫ Closed') + '</span>' +
-              '<span style="font-size:12px;color:var(--muted)">' + cnt + ' entr' + (cnt===1?'y':'ies') + '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="e-time">' +
-            '<div>' + fmtDate(g.created_at) + '</div>' +
-            '<button class="btn sm" style="margin-top:6px" onclick="window.open(\'tools/giveaway-live?id=' + esc(g.id) + '\',\'_blank\')">🎡 Load</button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
+    if (r.error || !r.data || !r.data.length) {
+      document.getElementById('em-body').innerHTML = '<div class="empty" style="padding:30px">No entries yet.</div>';
+      return;
     }
-    document.getElementById('u-modal').hidden = false;
+
+    var uMap = {};
+    allUsers.forEach(function(u) { uMap[u.id] = u.display_name || u.email || 'Unknown'; });
+
+    document.getElementById('em-body').innerHTML =
+      '<table style="width:100%"><thead><tr>' +
+      '<th style="padding:8px 14px;font-size:11px;color:var(--muted);text-align:left">#</th>' +
+      '<th style="padding:8px 14px;font-size:11px;color:var(--muted);text-align:left">User</th>' +
+      '<th style="padding:8px 14px;font-size:11px;color:var(--muted);text-align:left">Date &amp; Time</th>' +
+      '</tr></thead><tbody>' +
+      r.data.map(function(e, i) {
+        return '<tr style="border-bottom:1px solid var(--border)">' +
+          '<td style="padding:8px 14px;color:var(--muted)">' + (i+1) + '</td>' +
+          '<td style="padding:8px 14px">' + esc(uMap[e.user_id] || e.user_id.slice(0,8) + '...') + '</td>' +
+          '<td style="padding:8px 14px;font-size:12px;color:var(--muted)">' + fmtDateTime(e.created_at) + '</td>' +
+          '</tr>';
+      }).join('') +
+      '</tbody></table>';
   }
 
-  /* Close modals */
-  function closeOnClick(overlayId) {
-    var el = document.getElementById(overlayId);
-    document.getElementById(overlayId.replace('modal','modal-close') + '-close' in document.getElementById(overlayId) ? '' : '').addEventListener('click', function(){el.hidden=true;});
-    el.addEventListener('click', function(e){if(e.target===el) el.hidden=true;});
-  }
-  document.getElementById('gw-modal-close').onclick = function(){document.getElementById('gw-modal').hidden=true;};
-  document.getElementById('gw-modal').addEventListener('click',function(e){if(e.target===this)this.hidden=true;});
-  document.getElementById('u-modal-close').onclick  = function(){document.getElementById('u-modal').hidden=true;};
-  document.getElementById('u-modal').addEventListener('click',function(e){if(e.target===this)this.hidden=true;});
+  /* ═══════════════════════════════════════════════
+     OVERVIEW TAB
+  ═══════════════════════════════════════════════ */
+  function renderOverview() {
+    updateStats();
+    var ruHtml = allUsers.slice(0,6).map(function(u) {
+      var name = u.display_name || u.email || 'Unknown';
+      return '<div class="ov-row">' +
+        '<div class="avatar" style="width:28px;height:28px;font-size:11px">' + esc(ini(name)) + '</div>' +
+        '<div class="ov-row-info">' +
+          '<div class="ov-row-name">' + esc(name) + '</div>' +
+          '<div class="ov-row-sub">' + fmtDate(u.created_at) + '</div>' +
+        '</div>' +
+        (u.is_banned ? '<span class="badge banned" style="font-size:10px">Banned</span>' : '') +
+        '</div>';
+    }).join('') || '<div class="empty" style="padding:30px">No users yet.</div>';
+    document.getElementById('ov-recent-users').innerHTML = ruHtml;
 
-  /* ── Sign out ── */
-  document.getElementById('btn-signout').addEventListener('click', function () {
-    window.gwSignOut().then(function(){window.location.href='/login';});
-  });
-
-  /* ══════════════════════════════════════════
-     UTILS
-  ══════════════════════════════════════════ */
-  function fmtDate(iso) {
-    if (!iso) return '—';
-    var d = new Date(iso);
-    return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  }
-  function esc(s) {
-    return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    var rgHtml = allGW.slice(0,6).map(function(g) {
+      return '<div class="ov-row">' +
+        '<div class="ov-row-info">' +
+          '<div class="ov-row-name">' + esc(g.title) + '</div>' +
+          '<div class="ov-row-sub">' + fmtDate(g.created_at) + ' &#183; ' + (entryMap[g.id]||0) + ' entries</div>' +
+        '</div>' +
+        '<span class="badge ' + g.status + '">' + (g.status==='active'?'Active':'Closed') + '</span>' +
+        '</div>';
+    }).join('') || '<div class="empty" style="padding:30px">No giveaways yet.</div>';
+    document.getElementById('ov-recent-gw').innerHTML = rgHtml;
   }
 
 })();
