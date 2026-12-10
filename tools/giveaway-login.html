@@ -85,21 +85,16 @@
     });
 
     /* redirect if we came from somewhere */
-    var redir = null;
-    try { redir = localStorage.getItem('gwRedirect'); } catch(e) {}
-    if (redir) {
-      try { localStorage.removeItem('gwRedirect'); } catch(e) {}
-      window.location.href = redir;
-    }
+    var redir = window.gwTakeRedirect && window.gwTakeRedirect();
+    if (redir) window.location.href = redir;
   }
 
   function showSignOut() {
     document.getElementById('gs-loading').hidden = true;
     document.getElementById('gs-signed-out').hidden = false;
     document.getElementById('gs-signin-btn').addEventListener('click', function () {
-      var redir = null;
-      try { redir = localStorage.getItem('gwRedirect'); } catch(e) {}
-      window.gwSignIn(redir || (window.location.origin + '/tools/giveaway-login'));
+      /* the stored gwRedirect target is consumed after sign-in, in showUser() */
+      window.gwSignIn(window.location.origin + '/tools/giveaway-login');
     });
   }
 

@@ -199,13 +199,14 @@
   document.getElementById('gw-online-btn').addEventListener('click', function () {
     window.gwGetSession().then(function (session) {
       if (session && session.user) {
-        window.location.href = 'giveaway-create';
+        window.location.href = '/tools/giveaway-create';
       } else {
-        try { localStorage.setItem('gwRedirect', 'giveaway-create'); } catch(e) {}
-        window.location.href = '../login';
+        if (window.gwSetRedirect) window.gwSetRedirect('/tools/giveaway-create');
+        else { try { localStorage.setItem('gwRedirect', window.location.origin + '/tools/giveaway-create'); } catch(e) {} }
+        window.location.href = '/login';
       }
     }).catch(function () {
-      window.location.href = '../login';
+      window.location.href = '/login';
     });
   });
 })();

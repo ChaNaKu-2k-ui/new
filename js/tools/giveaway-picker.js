@@ -54,23 +54,28 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var wheelFrame = canvas.parentElement;
+  var appEl  = document.getElementById("gw-app");
+  var isFill = false;
 
+  /* Wheel sizing is CSS-only (see giveaway-picker.css). JS only has to
+     (a) tell CSS how tall the controls bar is and how wide the wheel is, and
+     (b) match the canvas pixel buffer to the size CSS gave it. */
+  var bottomBar = document.querySelector(".gw-wheel-bottom");
+  function setVar(name, value) {
+    if (appEl.style.getPropertyValue(name) !== value) appEl.style.setProperty(name, value);
+  }
   function sizeCanvas() {
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    /* In fullscreen: measure real viewport and size frame to fill it */
-    if (isFill || document.fullscreenElement) {
-      var vw = window.innerWidth;
-      var vh = window.innerHeight;
-      var avail = Math.min(vw * 0.94, (vh - 72) * 0.96, 760);
-      wheelFrame.style.width  = avail + "px";
-      wheelFrame.style.height = avail + "px";
-    } else {
-      wheelFrame.style.width  = "";
-      wheelFrame.style.height = "";
+    wheelFrame.style.width = ""; wheelFrame.style.height = "";   /* legacy inline sizes */
+    if ((isFill || document.fullscreenElement) && bottomBar) {
+      setVar("--fs-bar", Math.ceil(bottomBar.getBoundingClientRect().height) + "px");
     }
-    var px = Math.round((canvas.clientWidth || 400) * dpr);
-    canvas.width  = px; canvas.height  = px;
-    confCvs.width = px; confCvs.height = px;
+    setVar("--wheel", Math.round(wheelFrame.getBoundingClientRect().width) + "px");
+    var px = Math.max(2, Math.round((canvas.clientWidth || 400) * dpr));
+    if (canvas.width !== px || canvas.height !== px) {
+      canvas.width  = px; canvas.height  = px;
+      confCvs.width = px; confCvs.height = px;
+    }
   }
 
   /* ── Pool ───────────────────────────────────────────────────── */
@@ -967,7 +972,7 @@
 
     document.getElementById("gw-grand-name").textContent = p.name;
     document.getElementById("gw-grand-sub").textContent =
-      "Survived " + (participants.length - 1) + " rounds";
+      "Survived " + (participants.length - 1) + (participants.length - 1 === 1 ? " round" : " rounds");
 
     document.getElementById("gw-grand-overlay").hidden = false;
     spinBtn.disabled = true;
@@ -1155,9 +1160,7 @@
   }
 
   /* ── Fullscreen ─────────────────────────────────────────────── */
-  var appEl  = document.getElementById("gw-app");
   var fsBtn  = document.getElementById("gw-fs");
-  var isFill = false;
 
   fsBtn.addEventListener("click", function () {
     unlockAudio();
@@ -1169,16 +1172,23 @@
   document.addEventListener("fullscreenchange", function () {
     if (!document.fullscreenElement && !isFill) updateFsUI(false);
     else if (document.fullscreenElement) updateFsUI(true);
+    relayout();
   });
-  function goFill() { isFill = true; appEl.classList.add("is-fill"); updateFsUI(true); sizeCanvas(); draw(); }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && isFill) exitFs();
+  });
+  function relayout() { sizeCanvas(); draw(); requestAnimationFrame(function () { sizeCanvas(); draw(); }); }
+  function goFill() { isFill = true; appEl.classList.add("is-fill"); updateFsUI(true); relayout(); }
   function exitFs() {
     if (document.fullscreenElement) document.exitFullscreen();
     if (isFill) { isFill = false; appEl.classList.remove("is-fill"); }
     updateFsUI(false);
+    relayout();
   }
   function updateFsUI(on) {
-    fsBtn.querySelector(".ico-expand").hidden = on;
-    fsBtn.querySelector(".ico-shrink").hidden = !on;
+    /* SVG elements have no .hidden property, so toggle the attribute itself */
+    fsBtn.querySelector(".ico-expand").toggleAttribute("hidden", on);
+    fsBtn.querySelector(".ico-shrink").toggleAttribute("hidden", !on);
     fsBtn.querySelector(".fs-label").textContent = on ? "Exit" : "Full screen";
   }
 
@@ -1292,6 +1302,13 @@
   });
 
   window.addEventListener("resize", function () { sizeCanvas(); draw(); });
+  if (window.ResizeObserver) {
+    /* Catches everything window "resize" misses: browser zoom, the controls bar
+       wrapping onto two lines, layout changes after fullscreen switches, etc. */
+    var ro = new ResizeObserver(function () { sizeCanvas(); draw(); });
+    ro.observe(wheelFrame);
+    if (bottomBar) ro.observe(bottomBar);
+  }
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", function () { sizeCanvas(); draw(); });
   }

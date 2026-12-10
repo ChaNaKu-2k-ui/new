@@ -152,6 +152,8 @@ p { margin: 0 0 1em; }
 .panel label, .field-label { display: block; font-weight: 600; margin-bottom: 6px; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .stack { display: grid; gap: 14px; }
+/* The hidden attribute must always win over component display rules (.stack, .btn, flex/grid helpers …) */
+[hidden] { display: none !important; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 textarea, input[type="text"], input[type="url"], input[type="number"], select {
   width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 11px 13px;
