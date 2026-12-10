@@ -32,3 +32,11 @@ Cloudflare Pages: build command empty, output directory `/`.
 - `_headers`: security headers සහ caching. අලුත් external site එකකින් script/image load කරනවා නම් මෙතන CSP එකත් update කරන්න.
 - `_redirects`: පරණ `/referrals` link එක `/partners` එකට යවනවා.
 - `404.html`: Cloudflare Pages විසින් automatically පාවිච්චි කරනවා.
+
+## Pages පස්සේ add වුණ දේ
+
+- `privacy.html`: privacy සහ terms page එක (footer link එකත් එක්ක). අලුත් third-party service එකක් add කළොත් මේ page එකත් update කරන්න.
+- `supabase-hardening.sql`: Supabase SQL Editor එකේ **ඔබ විසින්ම** run කරන්න ඕන optional file එකක් (`admin-setup.sql` එකට පස්සේ). banned user ට self-unban වෙන්න බැරි කරනවා, ban එක giveaway create/enter වලටත් enforce කරනවා, closed giveaway වලට entries වැටීම නවත්තනවා. Deploy එකෙන් auto run වෙන්නේ නැහැ.
+- `_headers`: account / admin / giveaway-account pages වලට (ad networks නැති) tighter CSP එකක් තියෙනවා. ඒ pages වල අලුත් external script add කළොත් ඒ CSP එකත් update කරන්න.
+- `js/site-auth.js`: signed-in session එකක් (හෝ auth redirect එකක්) නැති visitor ට Supabase SDK එක download කරන්නේ නැහැ.
+- `build.sh`: දැන් කිසිම page එකක් `js/supabase.min.js` use කරන්නේ නැහැ (CDN use කරනවා). Cloudflare build command එක හිස් නම් මේ file එක අනවශ්‍යයි.

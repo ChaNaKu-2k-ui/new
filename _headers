@@ -3,7 +3,37 @@
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://fonts.googleapis.com https://quge5.com https://auqot.com https://ekhay.com https://b3mny.com https://n6wxm.com https://nap5k.com https://5gvci.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://image.pollinations.ai https://5gvci.com https://nap5k.com https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co https://6opo.com https://5gvci.com https://my.rtmark.net https://jhnwr.com https://ldrws.com https://auqot.com https://ekhay.com https://b3mny.com https://n6wxm.com https://nap5k.com https://quge5.com https://image.pollinations.ai https://wan-ai-wan2-1.hf.space wss://wan-ai-wan2-1.hf.space; media-src 'self' blob: https://wan-ai-wan2-1.hf.space; frame-src *; child-src blob: *; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# --- Account / admin / giveaway-account pages: tighter CSP (no ad networks, no frames) + never indexed ---
+/login
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/admin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/tools/giveaway-create
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/tools/giveaway-entry
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/tools/giveaway-live
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/tools/giveaway-login
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
+
+/tools/giveaway-manage
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://xfpdtybhpkwbxkzdabdi.supabase.co; connect-src 'self' https://xfpdtybhpkwbxkzdabdi.supabase.co wss://xfpdtybhpkwbxkzdabdi.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Robots-Tag: noindex, nofollow
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

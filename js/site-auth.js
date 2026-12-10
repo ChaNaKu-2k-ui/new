@@ -59,8 +59,40 @@
     _cbs.push(cb);
   };
 
+  /* Most visitors are signed out. For them the ~120 KB Supabase SDK is dead weight on
+     every page, so only download it when there is something for it to do:
+       - a stored Supabase session (localStorage key  sb-<project>-auth-token), or
+       - an auth redirect that the SDK has to read (#access_token, ?code=, ...).
+     If storage is blocked we cannot tell, so we load the SDK to stay on the safe side. */
+  function needsSdk() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('sb-') === 0 && k.indexOf('-auth-token') !== -1) return true;
+      }
+    } catch (e) { return true; }
+    return /[#&?](access_token|refresh_token|code|token_hash|type|error_description)=/.test(
+      String(location.hash) + String(location.search));
+  }
+
+  function signedOutMode() {
+    window.siteAuth = {
+      user:   null,
+      client: null,
+      signIn: function () { window.location.href = '/login'; return Promise.resolve(); },
+      signOut: function () { return Promise.resolve(); },
+      updateName: function () { return Promise.resolve({ error: { message: 'Not signed in' } }); }
+    };
+    _ready = true;
+    fire(null);
+    _cbs.forEach(function (cb) { try { cb(null); } catch (e) {} });
+    _cbs = [];
+  }
+
   if (window.supabase) {
     init();
+  } else if (!needsSdk()) {
+    signedOutMode();
   } else {
     var s = document.createElement('script');
     s.src = CDN;

@@ -44,13 +44,13 @@
   align-items: flex-end;
 }
 .vg-options .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px; }
-.vg-options label { font-size: .8rem; font-weight: 600; color: var(--c-muted); text-transform: uppercase; letter-spacing: .04em; }
+.vg-options label { font-size: .8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .vg-options select {
   padding: 8px 10px;
   border-radius: 8px;
-  border: 1px solid var(--c-border);
-  background: var(--c-surface);
-  color: var(--c-text);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
   font-size: .95rem;
   cursor: pointer;
 }
@@ -88,7 +88,7 @@
 .vg-progress-bar {
   height: 6px;
   border-radius: 99px;
-  background: var(--c-border);
+  background: var(--line);
   overflow: hidden;
 }
 .vg-progress-fill {
@@ -101,14 +101,14 @@
 
 .vg-status-text {
   font-size: .9rem;
-  color: var(--c-muted);
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .vg-spinner {
   width: 14px; height: 14px;
-  border: 2px solid var(--c-border);
+  border: 2px solid var(--line);
   border-top-color: #38bdf8;
   border-radius: 50%;
   animation: spin .7s linear infinite;
@@ -124,7 +124,7 @@
   max-width: 700px;
   border-radius: 12px;
   background: #000;
-  border: 1px solid var(--c-border);
+  border: 1px solid var(--line);
 }
 .vg-result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -150,20 +150,23 @@
 .chip {
   padding: 5px 12px;
   border-radius: 99px;
-  border: 1px solid var(--c-border);
-  background: var(--c-surface);
+  border: 1px solid var(--line);
+  background: var(--surface);
   font-size: .8rem;
   cursor: pointer;
-  color: var(--c-muted);
+  color: var(--muted);
   transition: border-color .15s, color .15s;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .chip:hover { border-color: #38bdf8; color: #38bdf8; }
 
 /* info note */
 .vg-note {
   font-size: .82rem;
-  color: var(--c-muted);
+  color: var(--muted);
   display: flex;
   align-items: flex-start;
   gap: 7px;
@@ -171,6 +174,7 @@
 }
 .vg-note svg { width: 14px; height: 14px; margin-top: 2px; flex-shrink: 0; color: #38bdf8; }
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI video generator","url":"https://chanaku.pages.dev/tools/video-gen","description":"Describe a scene and generate a free AI video — no account needed. Powered by Wan 2.1.","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ChaNaKu","url":"https://chanaku.pages.dev/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

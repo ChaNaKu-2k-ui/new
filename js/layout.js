@@ -188,19 +188,34 @@
     footer.innerHTML =
       '<div class="wrap foot"><div><div class="foot-brand"><img src="' + root + 'assets/logo.webp" alt="" width="28" height="28">ChaNaKu</div>' +
       "&copy; " + new Date().getFullYear() + " ChaNaKu. Text, passwords and images you use in the tools stay in your browser.</div>" +
-      '<nav aria-label="Footer"><a href="' + root + 'index.html#tools">Tools</a><a href="' + root + 'games.html">Games</a><a href="' + root + 'socials.html">Socials</a><a href="' + root + 'partners.html">Partners</a><a href="' + root + 'about.html">About</a></nav></div>';
+      '<nav aria-label="Footer"><a href="' + root + 'index.html#tools">Tools</a><a href="' + root + 'games.html">Games</a><a href="' + root + 'socials.html">Socials</a><a href="' + root + 'partners.html">Partners</a><a href="' + root + 'about.html">About</a><a href="' + root + 'privacy.html">Privacy</a></nav></div>';
   }
 
-  /* ── "More tools" block on tool pages ─────────────────────── */
+  /* ── "More tools" / "More games" block ────────────────────── */
   var related = document.getElementById("related");
-  if (related && window.TOOLS) {
-    var cur = page;
-    var me = window.TOOLS.filter(function (t) { return t.slug === cur; })[0];
-    var others = window.TOOLS.filter(function (t) { return t.slug !== cur; });
-    others.sort(function (a, b) { return (b.cat === (me && me.cat)) - (a.cat === (me && me.cat)); });
-    related.innerHTML = "<h2>More tools</h2><ul class=\"tool-grid\">" + others.slice(0, 3).map(function (t) {
-      return '<li><a class="tool cat-' + t.cat + '" href="' + t.slug + '.html"><span class="ico">' + window.svg(t.icon) + "</span><h3>" + t.name + "</h3><p>" + t.desc + "</p></a></li>";
-    }).join("") + "</ul>";
+  if (related) {
+    var cur = page, heading = "", items = [];
+    if (inGames && window.GAMES) {
+      /* Game pages suggest other games. Links are built from `root` so they
+         resolve correctly no matter which folder the current page lives in. */
+      heading = "More games";
+      items = window.GAMES.filter(function (g) { return g.slug !== cur; }).slice(0, 3).map(function (g) {
+        return { href: root + "games/" + g.slug + ".html", cls: "cat-game", icon: g.icon, name: g.name, desc: g.desc };
+      });
+    } else if (window.TOOLS) {
+      heading = "More tools";
+      var me = window.TOOLS.filter(function (t) { return t.slug === cur; })[0];
+      var others = window.TOOLS.filter(function (t) { return t.slug !== cur; });
+      others.sort(function (a, b) { return (b.cat === (me && me.cat)) - (a.cat === (me && me.cat)); });
+      items = others.slice(0, 3).map(function (t) {
+        return { href: root + "tools/" + t.slug + ".html", cls: "cat-" + t.cat, icon: t.icon, name: t.name, desc: t.desc };
+      });
+    }
+    if (items.length) {
+      related.innerHTML = "<h2>" + heading + "</h2><ul class=\"tool-grid\">" + items.map(function (it) {
+        return '<li><a class="tool ' + it.cls + '" href="' + it.href + '"><span class="ico">' + window.svg(it.icon) + "</span><h3>" + it.name + "</h3><p>" + it.desc + "</p></a></li>";
+      }).join("") + "</ul>";
+    }
   }
 
   /* ── Helpers shared by tools ─────────────────────────────── */

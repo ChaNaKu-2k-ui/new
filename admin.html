@@ -626,7 +626,7 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
       return '<tr data-uid="' + esc(u.id) + '" style="cursor:pointer">' +
         '<td><div class="avatar">' + esc(ini(name)) + '</div></td>' +
         '<td><b>' + esc(name) + '</b></td>' +
-        '<td style="color:var(--muted);font-size:12px">' + esc(u.email || '&#8212;') + '</td>' +
+        '<td style="color:var(--muted);font-size:12px">' + (u.email ? esc(u.email) : '&#8212;') + '</td>' +
         '<td style="color:var(--muted);font-size:12px">' + fmtDate(u.created_at) + '</td>' +
         '<td><b style="color:var(--blue)">' + cnt + '</b></td>' +
         '<td><b style="color:var(--accent)">' + gwCnt + '</b></td>' +
@@ -682,7 +682,7 @@ tbody td{padding:11px 14px;font-size:13px;vertical-align:middle}
         '<div class="um-av">' + esc(ini(name)) + '</div>' +
         '<div>' +
           '<div class="um-name">' + esc(name) + '</div>' +
-          '<div class="um-email">' + esc(u.email || '&#8212;') + '</div>' +
+          '<div class="um-email">' + (u.email ? esc(u.email) : '&#8212;') + '</div>' +
           '<div class="um-joined">Joined ' + fmtDate(u.created_at) + '</div>' +
         '</div>' +
       '</div>' +

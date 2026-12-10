@@ -5,6 +5,8 @@
   --surface: #2d3237;
   --surface-2: #363c42;
   --line: #444c54;
+  --card: var(--surface);   /* aliases used by login / giveaway pages */
+  --border: var(--line);
   --text: #f2efe8;
   --muted: #b3bac1;
   --gold: #e3a72f;

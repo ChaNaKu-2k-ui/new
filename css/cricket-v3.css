@@ -184,8 +184,7 @@
   .ck-stats .stat { padding: 4px 8px; }
   .ck-stats .stat b { font-size: 15px; }
   .ck-stats .stat span { font-size: 8px; }
-  .ck-sound-top { font-size: 0; padding: 0 8px; }
-  .ck-sound-top::before { content: "🔊"; font-size: 14px; }
+  .ck-sound-top { padding: 0 8px; }
   .ck-dpad { width: 116px; height: 116px; }
   .ck-dpad .btn { width: 36px; height: 36px; font-size: 13px; }
   .ck-pad .btn.primary { width: 100px; height: 100px; font-size: 18px; }
