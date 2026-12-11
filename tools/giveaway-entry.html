@@ -100,11 +100,19 @@
   try { alreadyEntered = !!localStorage.getItem(LS_KEY); } catch(e) {}
 
   async function loadGiveaway() {
-    var r = await window.gwDb.from('giveaways').select('*')
-      .eq('id', giveawayId).eq('status', 'active').maybeSingle();
+    var r;
+    try {
+      r = await window.gwDb.from('giveaways').select('*')
+        .eq('id', giveawayId).eq('status', 'active').maybeSingle();
+    } catch (err) { r = { error: err }; }
 
     document.getElementById('gs-loading').hidden = true;
 
+    if (r.error) {
+      var nf = document.getElementById('gs-not-found');
+      nf.querySelector('div:last-child').textContent = 'Could not load this giveaway. Check your connection and refresh the page.';
+      nf.hidden = false; return;
+    }
     if (!r.data) { document.getElementById('gs-not-found').hidden = false; return; }
     giveaway = r.data;
     document.getElementById('gs-main').hidden = false;
@@ -148,16 +156,26 @@
         fieldData[f.label] = val;
       });
       if (!valid) { showAlert('Please fill in all required fields.'); return; }
+      /* browser-level format checks (email / number …) for filled-in fields */
+      var bad = (giveaway.fields || []).map(function (f, i) {
+        var inp = document.getElementById('gcf-' + i);
+        return inp && inp.value.trim() && !inp.checkValidity() ? { f: f, inp: inp } : null;
+      }).filter(Boolean)[0];
+      if (bad) { bad.inp.focus(); showAlert('Please enter a valid ' + (bad.inp.type === 'email' ? 'email address' : bad.inp.type === 'number' ? 'number' : 'value') + ' for "' + bad.f.label + '".'); return; }
 
       var btn = document.getElementById('gs-enter-btn');
+      if (btn.disabled) return;
       btn.disabled = true; btn.textContent = 'Entering…';
 
       /* Insert without user_id — anonymous entry */
-      var r = await window.gwDb.from('giveaway_entries').insert({
-        giveaway_id: giveawayId,
-        display_name: displayName,
-        field_data: fieldData
-      });
+      var r;
+      try {
+        r = await window.gwDb.from('giveaway_entries').insert({
+          giveaway_id: giveawayId,
+          display_name: displayName,
+          field_data: fieldData
+        });
+      } catch (err) { r = { error: { message: 'Network problem. Please try again.' } }; }
 
       btn.disabled = false; btn.textContent = '🎯 Enter Giveaway';
 

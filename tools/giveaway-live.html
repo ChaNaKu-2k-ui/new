@@ -151,7 +151,7 @@
 <header id="site-header"></header>
 <main id="main" class="wrap">
 <div class="page-head cat-creator">
-  <a class="back" href="giveaway-create">← My Giveaways</a>
+  <a class="back" href="/tools/giveaway-create">← My Giveaways</a>
   <div class="title-row">
     <span class="ico big">🎡</span>
     <h1 id="glv-page-title">Live Wheel</h1>
@@ -340,11 +340,18 @@
 
   var giveawayId = new URLSearchParams(window.location.search).get('id');
 
-  if (!giveawayId) {
-    document.getElementById('glv-loading').innerHTML =
-      '<div style="text-align:center;color:var(--muted)">No giveaway ID in URL.</div>';
-    return;
+  /* Full-screen message (the overlay hides the page, so always offer a way out) */
+  function liveMessage(text, withSignIn) {
+    var box = document.getElementById('glv-loading');
+    box.innerHTML = '<div style="text-align:center;max-width:380px;padding:0 20px"><div style="font-size:40px;margin-bottom:10px">&#128274;</div>' +
+      '<div style="color:var(--text);font-weight:700;margin-bottom:6px" id="glv-msg-text"></div>' +
+      '<div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
+      (withSignIn ? '<a class="btn primary" href="/login">Sign in</a>' : '') +
+      '<a class="btn" href="/tools/giveaway-create">My giveaways</a><a class="btn" href="/">Home</a></div></div>';
+    document.getElementById('glv-msg-text').textContent = text;
   }
+
+  if (!giveawayId) { liveMessage('No giveaway was selected. Open one from My Giveaways.'); return; }
 
   var entryUrl    = location.origin + '/tools/giveaway-entry?id=' + giveawayId;
   var joinedCount = 0;
@@ -362,7 +369,7 @@
   /* ── Push a name into the wheel ── */
   function pushName(name, fieldData) {
     if (!name) return;
-    var key = name.trim().toLowerCase();
+    var key = name.replace(/\s+/g, ' ').trim().toLowerCase();
     if (addedNames[key]) {
       if (fieldData !== undefined) entryDataMap[key] = fieldData || {};
       return;
@@ -371,9 +378,12 @@
     entryDataMap[key] = fieldData || {};
     joinedCount++;
     updateCountPill(joinedCount);
-    var ta  = document.getElementById('gw-bulk');
-    var btn = document.getElementById('gw-add-bulk');
-    if (ta && btn) { ta.value = name.trim(); btn.click(); }
+    if (window.gwAddParticipantExact) window.gwAddParticipantExact(name);
+    else {
+      var ta  = document.getElementById('gw-bulk');
+      var btn = document.getElementById('gw-add-bulk');
+      if (ta && btn) { ta.value = name.trim(); btn.click(); }
+    }
   }
 
   /* ── Copy button ── */
@@ -514,16 +524,26 @@
     var linkBox = document.getElementById('glv-entry-link');
     if (linkBox) linkBox.textContent = entryUrl;
 
-    /* Load giveaway info (now includes fields + status) */
-    var gv = await window.gwDb.from('giveaways')
-      .select('title,description,status,fields,creator_id')
-      .eq('id', giveawayId).maybeSingle();
-
-    if (!gv.data) {
-      document.getElementById('glv-loading').innerHTML =
-        '<div style="text-align:center;color:var(--muted)">Giveaway not found.</div>';
+    /* Only the creator runs the live wheel (it lists every participant's details) */
+    var session = null;
+    try { session = await window.gwGetSession(); } catch (e) {}
+    if (!session || !session.user) {
+      if (window.gwSetRedirect) window.gwSetRedirect(window.location.pathname + window.location.search);
+      liveMessage('Sign in to open the live wheel.', true);
       return;
     }
+
+    /* Load giveaway info (now includes fields + status) */
+    var gv;
+    try {
+      gv = await window.gwDb.from('giveaways')
+        .select('title,description,status,fields,creator_id')
+        .eq('id', giveawayId).maybeSingle();
+    } catch (e) { gv = { error: e }; }
+
+    if (gv.error) { liveMessage('Could not load this giveaway. Check your connection and refresh.'); return; }
+    if (!gv.data) { liveMessage('Giveaway not found. The link may be wrong or the giveaway was deleted.'); return; }
+    if (gv.data.creator_id !== session.user.id) { liveMessage('Only the giveaway creator can open the live wheel.'); return; }
 
     giveawayFields = Array.isArray(gv.data.fields) ? gv.data.fields : [];
     applyStatus(gv.data.status || 'active');

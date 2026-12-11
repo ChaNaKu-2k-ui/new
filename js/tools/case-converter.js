@@ -1,7 +1,7 @@
 (function () {
   var $ = CNK.$, input = $("text"), out = $("out"), st = $("status");
   function words(s) {
-    return s.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    return s.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   }
   var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); };
   var modes = {

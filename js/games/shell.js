@@ -39,12 +39,53 @@
       btn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
       btn.title = on ? "Exit full screen" : "Full screen";
       var expand = btn.querySelector(".ico-expand"), shrink = btn.querySelector(".ico-shrink");
-      if (expand) expand.hidden = on;
-      if (shrink) shrink.hidden = !on;
+      /* SVG elements have no .hidden property, so toggle the attribute itself */
+      if (expand) expand.toggleAttribute("hidden", on);
+      if (shrink) shrink.toggleAttribute("hidden", !on);
+      schedule();
     }
 
     function fillOn() { filled = true; el.classList.add("is-fill"); paint(); }
     function fillOff() { filled = false; el.classList.remove("is-fill"); paint(); }
+
+    /* While full screen, work out the biggest board that still leaves room for the score row, status line
+       and buttons, and publish it as --fs-board (a width). The CSS centres everything at that width, so the
+       board fills the window at any screen size, browser zoom level or window resize. */
+    var raf = 0;
+    function schedule() {
+      if (!raf) raf = requestAnimationFrame(function () { raf = 0; fit(); });
+    }
+    function used(node) {
+      var cs = getComputedStyle(node);
+      return node.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+    }
+    function fit() {
+      var board = el.querySelector(".gm-board, .snake-screen");
+      if (!isOn() || !board) { el.style.removeProperty("--fs-board"); return; }
+      var cs = getComputedStyle(el);
+      var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      var side = cs.display === "grid";          /* wide, short window: controls sit beside the board */
+      var maxW = Math.min(el.clientWidth - padX - (side ? 340 + 32 : 0), 1100), w = Math.max(160, maxW);
+      for (var i = 0; i < 6; i++) {
+        el.style.setProperty("--fs-board", Math.floor(w) + "px");
+        var others = 0, mine = 0;
+        for (var k = 0; k < el.children.length; k++) {
+          var c = el.children[k];
+          if (c.hidden || getComputedStyle(c).display === "none") continue;
+          if (c === board || c.contains(board)) mine += used(c); else others += used(c);
+        }
+        var free = el.clientHeight - padY - (side ? 0 : others) - 2;
+        if (mine <= free + 0.5 || w <= 160) break;
+        w = Math.max(160, w * free / mine);
+      }
+    }
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(schedule);
+      ro.observe(el);
+      for (var ci = 0; ci < el.children.length; ci++) ro.observe(el.children[ci]);
+    }
+    window.addEventListener("resize", schedule);
 
     function enter() {
       if (native) {

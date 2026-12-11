@@ -1049,6 +1049,20 @@
     renderEntryList(); updateCountUI(); draw();
   }
 
+  /* Add exactly one participant, keeping commas/newlines inside the name (used by the live page,
+     where names come from the database and must not be split into several entries). */
+  window.gwAddParticipantExact = function (name) {
+    name = String(name == null ? "" : name).replace(/\s+/g, " ").trim();
+    if (!name) return false;
+    if (settings.deduplicate) {
+      var lower = name.toLowerCase();
+      if (participants.some(function (p) { return p.name.toLowerCase() === lower; })) return false;
+    }
+    participants.push({ id: nextId++, name: name, eliminated: false });
+    renderEntryList(); updateCountUI(); draw();
+    return true;
+  };
+
   function removeParticipant(id) {
     participants = participants.filter(function (p) { return p.id !== id; });
     delete images[id]; delete photoDatas[id];

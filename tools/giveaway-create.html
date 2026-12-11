@@ -126,7 +126,7 @@
   /* Safety: if Supabase hangs, redirect to login after 6s */
   var _safetyTimer = setTimeout(function () {
     var l = document.getElementById('gs-loading');
-    if (l && !l.hidden) window.location.href = '../login';
+    if (l && !l.hidden) window.location.href = '/login';
   }, 6000);
 
   window.gwGetSession().then(function (session) {
@@ -134,7 +134,7 @@
     document.getElementById('gs-loading').hidden = true;
     if (!session) {
       try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}
-      window.location.href = '../login';
+      window.location.href = '/login';
       return;
     }
     currentUser = session.user;
@@ -209,23 +209,31 @@
     var btn = document.getElementById('gs-create-btn');
     btn.disabled = true; btn.textContent = 'Creating…';
 
+    /* answers are stored per label, so every label has to be unique */
+    var seenLabels = {};
     var cleanFields = fields.map(function (f) {
-      return { label: f.label.trim() || 'Field', type: f.type, required: f.required };
+      var base = f.label.trim() || 'Field', label = base, n = 1;
+      while (seenLabels[label.toLowerCase()]) label = base + ' (' + (++n) + ')';
+      seenLabels[label.toLowerCase()] = true;
+      return { label: label, type: f.type, required: f.required };
     });
 
-    var r = await window.gwDb.from('giveaways').insert({
-      creator_id: currentUser.id,
-      title: title,
-      description: document.getElementById('gs-desc').value.trim(),
-      fields: cleanFields
-    }).select().single();
+    var r;
+    try {
+      r = await window.gwDb.from('giveaways').insert({
+        creator_id: currentUser.id,
+        title: title,
+        description: document.getElementById('gs-desc').value.trim(),
+        fields: cleanFields
+      }).select().single();
+    } catch (err) { r = { error: { message: 'Network problem. Please try again.' } }; }
 
     btn.disabled = false; btn.textContent = 'Create Giveaway';
 
     if (r.error) { showAlert('error', 'Error: ' + r.error.message); return; }
 
     createdGiveaway = r.data;
-    window.location.href = 'giveaway-live?id=' + createdGiveaway.id;
+    window.location.href = '/tools/giveaway-live?id=' + createdGiveaway.id;
 
     document.getElementById('gs-copy-entry').addEventListener('click', function () {
       navigator.clipboard.writeText(entryUrl).catch(function () {});
@@ -269,7 +277,7 @@
       var loadBtn = e.target.closest('[data-load]');
       var delBtn  = e.target.closest('[data-del]');
       if (loadBtn) {
-        window.location.href = 'giveaway-live?id=' + loadBtn.dataset.load;
+        window.location.href = '/tools/giveaway-live?id=' + loadBtn.dataset.load;
         return;
       }
       if (delBtn) {
@@ -302,7 +310,7 @@
       '<div class="gs-user-email">' + esc(user.email || '') + '</div></div>' +
       '<button class="btn-signout" id="gs-signout" type="button">Sign out</button>';
     document.getElementById('gs-signout').addEventListener('click', function () {
-      window.gwSignOut().then(function () { window.location.href = '../login'; });
+      window.gwSignOut().then(function () { window.location.href = '/login'; });
     });
   }
 })();

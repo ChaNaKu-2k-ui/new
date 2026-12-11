@@ -21,8 +21,8 @@
         var on = !!document.fullscreenElement || filled;
         fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
         fsBtn.title = on ? "Exit full screen" : "Full screen";
-        if (expandIco) expandIco.hidden = on;
-        if (shrinkIco) shrinkIco.hidden = !on;
+        if (expandIco) expandIco.toggleAttribute("hidden", on);
+        if (shrinkIco) shrinkIco.toggleAttribute("hidden", !on);
       }
 
       fsBtn.addEventListener("click", function () {

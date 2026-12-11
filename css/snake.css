@@ -111,8 +111,24 @@
 }
 .snake-set .snake-choices { justify-content: flex-start; }
 
-/* Full screen (native, or the fill fallback on phones): the panel covers the screen and the board fits above the arrows. */
-.snake-game:fullscreen, .snake-game.is-fill { margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: auto; }
-.snake-game.is-fill { position: fixed; inset: 0; z-index: 2000; height: 100vh; height: 100dvh; box-sizing: border-box; }
-.snake-game:fullscreen .snake-screen, .snake-game.is-fill .snake-screen { max-width: min(560px, max(200px, calc(100dvh - 330px))); }
+/* Full screen (native, or the fill fallback on phones). shell.js publishes --fs-board, the biggest board width
+   that fits the window; everything is centred at that width. */
+.snake-game:fullscreen, .snake-game.is-fill {
+  margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: auto; box-sizing: border-box;
+  padding: clamp(8px, 2vmin, 24px);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; justify-content: safe center;
+}
+.snake-game.is-fill { position: fixed; inset: 0; z-index: 2000; height: 100vh; height: 100dvh; }
+.snake-game:fullscreen > *, .snake-game.is-fill > * { width: min(100%, max(var(--fs-board, 440px), 340px)); max-width: none; flex: none; margin-inline: 0; }
+.snake-game:fullscreen > .snake-screen, .snake-game.is-fill > .snake-screen { width: min(100%, var(--fs-board, 440px)); }
+@media (max-height: 640px) and (min-aspect-ratio: 5/4) {
+  .snake-game:fullscreen, .snake-game.is-fill {
+    display: grid; grid-template-columns: auto minmax(0, 340px); grid-template-rows: 1fr repeat(7, min-content) 1fr;
+    column-gap: clamp(16px, 3vw, 32px); justify-content: center; align-content: stretch;
+  }
+  .snake-game:fullscreen::before, .snake-game.is-fill::before { content: ""; grid-column: 2; grid-row: 1; }
+  .snake-game:fullscreen > *, .snake-game.is-fill > * { grid-column: 2; width: auto; }
+  .snake-game:fullscreen > .snake-screen, .snake-game.is-fill > .snake-screen { grid-column: 1; grid-row: 1 / -1; align-self: center; width: var(--fs-board, 440px); }
+}
 .snake-game:fullscreen .snake-pad .btn, .snake-game.is-fill .snake-pad .btn { height: 60px; }

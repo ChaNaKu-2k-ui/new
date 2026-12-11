@@ -150,11 +150,42 @@
 .gm-pad [data-dir="left"] { grid-area: left; }
 .gm-pad [data-dir="right"] { grid-area: right; }
 
-/* Full screen: the native API where the browser has it, otherwise the game fills the window. */
-.gm-game:fullscreen, .gm-game.is-fill { margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: auto; }
-.gm-game.is-fill { position: fixed; inset: 0; z-index: 2000; height: 100vh; height: 100dvh; box-sizing: border-box; }
-.gm-game:fullscreen .gm-board, .gm-game.is-fill .gm-board { max-width: min(420px, max(200px, calc(100dvh - 330px))); }
+/* Full screen: the native API where the browser has it, otherwise the game fills the window.
+   shell.js publishes --fs-board (the biggest board width that fits the window); everything is centred
+   at that width, so the board is large and centred at any screen size or browser zoom. */
+.gm-game:fullscreen, .gm-game.is-fill {
+  margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: auto; box-sizing: border-box;
+  padding: clamp(8px, 2vmin, 24px);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; justify-content: safe center;
+}
+.gm-game.is-fill { position: fixed; inset: 0; z-index: 2000; height: 100vh; height: 100dvh; }
+.gm-game:fullscreen > *, .gm-game.is-fill > * {
+  /* the rows are never narrower than 340px, even when the board is small */
+  width: min(100%, max(var(--fs-board, 420px), 340px)); max-width: none; flex: none; margin-inline: 0;
+}
+.gm-game:fullscreen > .gm-board, .gm-game.is-fill > .gm-board { width: min(100%, var(--fs-board, 420px)); }
+/* Short, wide window (e.g. 200% browser zoom, phone sideways): board on the left, controls on the right */
+@media (max-height: 640px) and (min-aspect-ratio: 5/4) {
+  .gm-game:fullscreen, .gm-game.is-fill {
+    display: grid; grid-template-columns: auto minmax(0, 340px); grid-template-rows: 1fr repeat(7, min-content) 1fr;
+    column-gap: clamp(16px, 3vw, 32px); justify-content: center; align-content: stretch;
+  }
+  .gm-game:fullscreen::before, .gm-game.is-fill::before { content: ""; grid-column: 2; grid-row: 1; }
+  .gm-game:fullscreen > *, .gm-game.is-fill > * { grid-column: 2; width: auto; }
+  .gm-game:fullscreen > .gm-board, .gm-game.is-fill > .gm-board { grid-column: 1; grid-row: 1 / -1; align-self: center; width: var(--fs-board, 420px); }
+}
 .gm-game:fullscreen .gm-pad .btn, .gm-game.is-fill .gm-pad .btn { height: 60px; }
+/* text and symbols grow with the board */
+.gm-game:fullscreen .ttt-cell, .gm-game.is-fill .ttt-cell { font-size: calc(var(--fs-board, 340px) * 0.2); }
+.gm-game:fullscreen .mm-card, .gm-game.is-fill .mm-card { font-size: calc(var(--fs-board, 420px) * 0.07); }
+.gm-game:fullscreen .t2048-cell, .gm-game.is-fill .t2048-cell { font-size: calc(var(--fs-board, 420px) * 0.095); }
+.gm-game:fullscreen .t2048-cell.v128, .gm-game.is-fill .t2048-cell.v128,
+.gm-game:fullscreen .t2048-cell.v256, .gm-game.is-fill .t2048-cell.v256,
+.gm-game:fullscreen .t2048-cell.v512, .gm-game.is-fill .t2048-cell.v512 { font-size: calc(var(--fs-board, 420px) * 0.078); }
+.gm-game:fullscreen .t2048-cell.v1024, .gm-game.is-fill .t2048-cell.v1024,
+.gm-game:fullscreen .t2048-cell.v2048, .gm-game.is-fill .t2048-cell.v2048 { font-size: calc(var(--fs-board, 420px) * 0.062); }
+.gm-game:fullscreen .t2048-cell.vbig, .gm-game.is-fill .t2048-cell.vbig { font-size: calc(var(--fs-board, 420px) * 0.052); }
 
 /* Taps on the cards should not wait for the double-tap zoom. */
 .mm-card, .ttt-cell { touch-action: manipulation; }
