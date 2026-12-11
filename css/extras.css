@@ -1,39 +1,49 @@
 /* Extras: home banner, hero buttons and stats, and the giveaway wheel. Loads after site.css and uses its colour tokens. */
 
-/* Home banner */
+/* Home banner: a glowing "orbit" panel with the logo and floating tool tiles */
+.hero2-art { min-width: 0; }
 .hero-banner {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 16 / 7;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid var(--line);
+  border-radius: 32px;
+  border: 1px solid var(--glass-line);
   background:
-    radial-gradient(55% 90% at 50% 0%, color-mix(in srgb, var(--gold) 26%, transparent), transparent 70%),
-    radial-gradient(50% 80% at 100% 100%, color-mix(in srgb, var(--link) 22%, transparent), transparent 70%),
-    linear-gradient(160deg, var(--surface), var(--bg));
-  box-shadow: var(--shadow);
+    radial-gradient(60% 50% at 50% 50%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 90% 100%, color-mix(in srgb, var(--violet) 26%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 0% 0%, color-mix(in srgb, var(--cyan) 18%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--surface-2) 80%, transparent), var(--surface));
+  box-shadow: var(--hi), 0 40px 80px -40px rgba(0, 0, 0, .9), 0 0 0 1px color-mix(in srgb, var(--gold) 8%, transparent);
 }
 .hb-grid {
   position: absolute;
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: radial-gradient(75% 75% at 50% 50%, #000 30%, transparent);
-          mask-image: radial-gradient(75% 75% at 50% 50%, #000 30%, transparent);
+    linear-gradient(color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px);
+  background-size: 34px 34px;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 25%, transparent);
+          mask-image: radial-gradient(70% 70% at 50% 50%, #000 25%, transparent);
 }
+.hero-banner::before, .hero-banner::after {
+  content: ""; position: absolute; left: 50%; top: 50%; border-radius: 50%; z-index: -1;
+  border: 1px dashed color-mix(in srgb, var(--text) 18%, transparent);
+  transform: translate(-50%, -50%);
+}
+.hero-banner::before { width: 58%; aspect-ratio: 1; animation: hb-spin 40s linear infinite; }
+.hero-banner::after { width: 88%; aspect-ratio: 1; border-style: solid; border-color: color-mix(in srgb, var(--text) 9%, transparent); animation: hb-spin 70s linear infinite reverse; }
+@keyframes hb-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 .hb-logo {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(64px, 14vw, 96px);
+  width: clamp(84px, 24%, 128px);
   height: auto;
   transform: translate(-50%, -50%);
-  border-radius: 24px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent), 0 20px 44px -14px rgba(0, 0, 0, .7);
+  border-radius: 30px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 50%, transparent), 0 0 60px -6px color-mix(in srgb, var(--gold) 55%, transparent), 0 24px 50px -14px rgba(0, 0, 0, .75);
 }
 .hb-tile {
   position: absolute;
@@ -41,35 +51,37 @@
   top: var(--y);
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 15px;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
   color: var(--cat, var(--gold));
-  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid color-mix(in srgb, var(--cat, var(--gold)) 35%, var(--glass-line));
+  box-shadow: var(--hi), 0 16px 30px -14px color-mix(in srgb, var(--cat, var(--gold)) 70%, transparent);
   animation: hb-float 6s ease-in-out infinite;
   animation-delay: var(--d, 0s);
 }
-.hb-tile svg { width: 26px; height: 26px; }
+.hb-tile svg { width: 28px; height: 28px; }
 .hb-tile.c-text { --cat: var(--c-text); }
 .hb-tile.c-creator { --cat: var(--c-creator); }
 .hb-tile.c-image { --cat: var(--c-image); }
 .hb-tile.c-game { --cat: var(--c-game); }
 @keyframes hb-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-12px); }
 }
 @media (max-width: 560px) {
-  .hero-banner { aspect-ratio: 4 / 3; }
-  .hb-tile { width: 40px; height: 40px; border-radius: 12px; }
-  .hb-tile svg { width: 20px; height: 20px; }
+  .hb-tile { width: 46px; height: 46px; border-radius: 14px; }
+  .hb-tile svg { width: 22px; height: 22px; }
 }
 
 /* Hero buttons and live counts */
-.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-.hero-stats { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 4px 0 0; color: var(--muted); font-size: 15px; }
-.hero-stats b { font-family: var(--font-head); font-size: 24px; color: var(--text); margin-right: 6px; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.hero-cta .btn { padding: 13px 24px; font-size: 17px; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.hero-stats span { display: inline-flex; align-items: baseline; gap: 7px; }
+.hero-stats b { font-family: var(--font-head); font-size: 30px; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* Giveaway wheel */
 .wheel-wrap { display: grid; justify-items: center; gap: 14px; }

@@ -21,10 +21,12 @@
     header.innerHTML =
       '<div class="wrap nav"><a class="brand" href="' + root + 'index.html">' +
       '<img src="' + root + 'assets/logo.webp" alt="" width="38" height="38"><span>ChaNaKu</span></a>' +
-      '<div class="nav-right"><nav class="nav-links" aria-label="Main">' +
+      '<div class="nav-right"><nav class="nav-links" id="nav-links" aria-label="Main">' +
       links.map(function (l) {
         return '<a href="' + l[1] + '"' + (l[2] ? ' aria-current="page"' : "") + ">" + l[0] + "</a>";
       }).join("") + '</nav>' +
+      '<button class="nav-search" type="button" id="nav-search" aria-label="Search tools and games" aria-keyshortcuts="Control+K Meta+K">' +
+        window.svg(window.UI_ICONS.search) + '<span class="ns-label">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>' +
       /* Auth button placeholder — filled by initAuthBtn() */
       '<div class="cnk-auth-wrap" id="cnk-auth-wrap">' +
         '<button class="cnk-auth-btn" id="cnk-auth-btn" type="button" aria-label="Sign in">' +
@@ -32,7 +34,48 @@
         '</button>' +
         '<div class="cnk-auth-dropdown" id="cnk-auth-dropdown" hidden role="menu"></div>' +
       '</div>' +
-      '<button class="theme-btn" type="button" id="theme-btn"></button></div></div>';
+      '<button class="theme-btn" type="button" id="theme-btn"></button>' +
+      '<button class="nav-toggle" type="button" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">' +
+        window.svg("<path d='M4 7h16M4 12h16M4 17h16'/>") + '</button></div></div>';
+
+    /* Mobile menu + header shadow once the page scrolls */
+    var navToggle = document.getElementById("nav-toggle");
+    function setMenu(open) {
+      header.classList.toggle("menu-open", open);
+      navToggle.setAttribute("aria-expanded", String(open));
+      navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      navToggle.innerHTML = window.svg(open ? "<path d='M6 6l12 12M18 6L6 18'/>" : "<path d='M4 7h16M4 12h16M4 17h16'/>");
+    }
+    navToggle.addEventListener("click", function (e) { e.stopPropagation(); setMenu(!header.classList.contains("menu-open")); });
+    document.addEventListener("click", function (e) {
+      if (header.classList.contains("menu-open") && !header.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && header.classList.contains("menu-open")) { setMenu(false); navToggle.focus(); }
+    });
+    window.addEventListener("resize", function () { if (window.innerWidth > 760) setMenu(false); });
+    var onScroll = function () { header.classList.toggle("scrolled", window.scrollY > 6); };
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+    /* Search / command palette (Ctrl+K, or "/" on pages without their own search box) */
+    var palLoading = null;
+    window.CNK_ROOT = root;
+    function openPalette() {
+      if (window.CNK_PALETTE) { window.CNK_PALETTE.open(); return; }
+      if (palLoading) return;
+      palLoading = document.createElement("script");
+      palLoading.src = root + "js/palette.js";
+      palLoading.onload = function () { if (window.CNK_PALETTE) window.CNK_PALETTE.open(); };
+      palLoading.onerror = function () { palLoading = null; };
+      document.head.appendChild(palLoading);
+    }
+    document.getElementById("nav-search").addEventListener("click", openPalette);
+    document.addEventListener("keydown", function (e) {
+      var tag = (document.activeElement && document.activeElement.tagName) || "";
+      var typing = /INPUT|TEXTAREA|SELECT/.test(tag) || (document.activeElement && document.activeElement.isContentEditable);
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+      else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !document.getElementById("tool-search")) { e.preventDefault(); openPalette(); }
+    });
 
     /* Theme toggle */
     var themeBtn = document.getElementById("theme-btn");
@@ -186,10 +229,42 @@
   var footer = document.getElementById("site-footer");
   if (footer) {
     footer.innerHTML =
-      '<div class="wrap foot"><div><div class="foot-brand"><img src="' + root + 'assets/logo.webp" alt="" width="28" height="28">ChaNaKu</div>' +
-      "&copy; " + new Date().getFullYear() + " ChaNaKu. Text, passwords and images you use in the tools stay in your browser.</div>" +
-      '<nav aria-label="Footer"><a href="' + root + 'index.html#tools">Tools</a><a href="' + root + 'games.html">Games</a><a href="' + root + 'socials.html">Socials</a><a href="' + root + 'partners.html">Partners</a><a href="' + root + 'about.html">About</a><a href="' + root + 'privacy.html">Privacy</a></nav></div>';
+      '<div class="wrap foot"><div><div class="foot-brand"><img src="' + root + 'assets/logo.webp" alt="" width="30" height="30">ChaNaKu</div>' +
+      '<p class="foot-note">Free browser tools and games for creators and gamers. Your text, passwords and images stay on your device.</p></div>' +
+      '<nav aria-label="Explore"><h4>Explore</h4><a href="' + root + 'index.html#tools">Tools</a><a href="' + root + 'games.html">Games</a></nav>' +
+      '<nav aria-label="Community"><h4>Community</h4><a href="' + root + 'socials.html">Socials</a><a href="' + root + 'partners.html">Partners</a></nav>' +
+      '<nav aria-label="Info"><h4>Info</h4><a href="' + root + 'about.html">About</a><a href="' + root + 'privacy.html">Privacy</a></nav>' +
+      '<div class="foot-copy"><span>&copy; ' + new Date().getFullYear() + ' ChaNaKu</span><span>Made with care in Sri Lanka</span></div></div>';
   }
+
+  /* ── Remember recently used tools and games (shown on the home page) ── */
+  (function () {
+    var list = (inTools && window.TOOLS) ? window.TOOLS : (inGames && window.GAMES) ? window.GAMES : null;
+    if (!list || !list.some(function (x) { return x.slug === page; })) return;
+    try {
+      var kind = inTools ? "tool" : "game", key = kind + ":" + page;
+      var cur = JSON.parse(localStorage.getItem("cnk-recent") || "[]");
+      if (!Array.isArray(cur)) cur = [];
+      cur = [key].concat(cur.filter(function (k) { return k !== key; })).slice(0, 8);
+      localStorage.setItem("cnk-recent", JSON.stringify(cur));
+    } catch (e) {}
+  })();
+
+  /* ── Card spotlight: the glow follows the pointer ──────────── */
+  (function () {
+    var raf = 0, ev = null;
+    document.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      var card = e.target.closest && e.target.closest(".tool");
+      if (!card) return;
+      ev = { card: card, x: e.clientX, y: e.clientY };
+      if (!raf) raf = requestAnimationFrame(function () {
+        raf = 0; var r = ev.card.getBoundingClientRect();
+        ev.card.style.setProperty("--mx", (ev.x - r.left) + "px");
+        ev.card.style.setProperty("--my", (ev.y - r.top) + "px");
+      });
+    }, { passive: true });
+  })();
 
   /* ── "More tools" / "More games" block ────────────────────── */
   var related = document.getElementById("related");
