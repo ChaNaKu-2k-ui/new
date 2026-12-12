@@ -199,7 +199,7 @@ p { margin: 0 0 1em; }
 .section { padding-block: 44px 8px; }
 .section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; }
 .section-head p { margin: 0; color: var(--muted); }
-.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 22px; padding: 0; list-style: none; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 16px; margin-top: 22px; padding: 0; list-style: none; }
 .tool {
   position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; align-items: start; height: 100%;
   text-decoration: none; color: var(--text); border: 1px solid var(--glass-line); border-radius: 20px; padding: 20px;
@@ -300,14 +300,14 @@ pre.out { white-space: pre-wrap; margin: 0; }
 .status.err { color: var(--danger); }
 .status.ok { color: var(--ok); }
 .note { color: var(--muted); font-size: 15.5px; }
-.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 14px; }
 .thumbs figure { margin: 0; background: var(--bg-2); border: 1px solid var(--glass-line); border-radius: 14px; overflow: hidden; }
 .thumbs figcaption { padding: 10px 12px; display: grid; gap: 8px; font-size: 14.5px; }
 .thumbs img { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: var(--surface-2); }
 .winners { counter-reset: w; list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .winners li { background: var(--bg-2); border: 1px solid var(--line); border-left: 6px solid var(--gold); border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 19px; }
 .related { margin-top: 40px; }
-.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 14px; }
 .cmp img { border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); max-height: 260px; width: 100%; object-fit: contain; }
 
 /* About / partners */
@@ -477,9 +477,24 @@ footer { margin-top: 80px; border-top: 1px solid var(--glass-line); padding-bloc
 
 .cnk-drop-sep { border: none; border-top: 1px solid var(--line); margin: 10px 0 8px; }
 
+/* Very narrow phones (and a folded foldable): keep the header on one line */
+@media (max-width: 380px) {
+  .nav { gap: 8px; }
+  .nav-right { gap: 6px; }
+  .nav-search, .theme-btn, .nav-toggle, .cnk-auth-btn, .cnk-auth-avatar, .cnk-auth-initials { width: 38px; height: 38px; }
+  .brand img { width: 34px; height: 34px; }
+  .brand span { font-size: 21px; }
+}
+@media (max-width: 340px) {
+  .nav-right { gap: 4px; }
+  .nav-search, .theme-btn, .nav-toggle, .cnk-auth-btn, .cnk-auth-avatar, .cnk-auth-initials { width: 36px; height: 36px; }
+  .brand span { font-size: 19px; }
+}
+@media (max-width: 300px) { .brand span { display: none; } }
 @media (max-width: 560px) {
   .cnk-auth-wrap { order: 1; }
-  .cnk-auth-dropdown { right: auto; left: 0; min-width: 220px; }
+  /* The account button is the right-most item in the header, so the card must grow leftwards and never exceed the screen */
+  .cnk-auth-dropdown { right: 0; left: auto; width: min(320px, calc(100vw - 32px)); min-width: 0; }
 }
 
 /* ── SEO copy: how-to steps, about text and FAQ shown under each tool and game ─────────── */

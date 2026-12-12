@@ -117,7 +117,12 @@
 
       authBtn.setAttribute("aria-label", name);
       if (avatar) {
-        authBtn.innerHTML = '<img src="' + esc(avatar) + '" class="cnk-auth-avatar" alt="" loading="lazy">';
+        authBtn.innerHTML = '<img src="' + esc(avatar) + '" class="cnk-auth-avatar" alt="" loading="lazy" referrerpolicy="no-referrer">';
+        /* If the picture cannot load (blocked host, expired link, offline) fall back to the initials badge instead of a broken-image icon */
+        var pic = authBtn.querySelector("img");
+        if (pic) pic.addEventListener("error", function () {
+          authBtn.innerHTML = '<span class="cnk-auth-initials">' + esc(ini) + '</span>';
+        });
       } else {
         authBtn.innerHTML = '<span class="cnk-auth-initials">' + esc(ini) + '</span>';
       }
