@@ -12,7 +12,7 @@
   Object.keys(window.CATEGORIES).forEach(function (k) {
     if (catCount[k]) chipHtml += '<button class="chip" type="button" data-cat="' + k + '" aria-pressed="false" style="--dot:var(--c-' + k + ')"><i></i>' + window.CATEGORIES[k] + "</button>";
   });
-  chips.innerHTML = chipHtml;
+  if (!chips.children.length) chips.innerHTML = chipHtml;
 
   function render() {
     var q = input.value.trim().toLowerCase();
@@ -21,7 +21,7 @@
       return hit && (active === "all" || t.cat === active);
     });
     grid.innerHTML = shown.map(function (t, i) {
-      return '<li style="--i:' + i + '"><a class="tool cat-' + t.cat + '" href="tools/' + t.slug + '.html"><span class="ico">' + window.svg(t.icon) + "</span><h3>" + t.name + "</h3><p>" + t.desc +
+      return '<li style="--i:' + i + '"><a class="tool cat-' + t.cat + '" href="/tools/' + t.slug + '"><span class="ico">' + window.svg(t.icon) + "</span><h3>" + t.name + "</h3><p>" + t.desc +
         '</p><span class="cat">' + window.CATEGORIES[t.cat] + " " + window.svg(window.UI_ICONS.arrow) + "</span></a></li>";
     }).join("");
     empty.hidden = shown.length > 0;
@@ -37,7 +37,8 @@
   input.addEventListener("input", render);
   var q = new URLSearchParams(location.search).get("q");
   if (q) input.value = q;
-  render();
+  /* The full grid is pre-rendered into index.html (scripts/prerender.js); only redraw when a search is given or it is missing */
+  if (q || grid.children.length !== window.TOOLS.length) render();
   /* Numbers count up once; people who prefer less motion just see the final value */
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function countUp(el, to) {
@@ -67,7 +68,7 @@
       if (!it) return "";
       var cls = kind === "tool" ? "cat-" + it.cat : "cat-game";
       var label = kind === "tool" ? window.CATEGORIES[it.cat] : (it.tag || "Game");
-      return '<li><a class="tool ' + cls + '" href="' + (kind === "tool" ? "tools/" : "games/") + slug + '.html"><span class="ico">' + window.svg(it.icon) + "</span><h3>" + it.name + "</h3><p>" + it.desc +
+      return '<li><a class="tool ' + cls + '" href="' + (kind === "tool" ? "/tools/" : "/games/") + slug + '"><span class="ico">' + window.svg(it.icon) + "</span><h3>" + it.name + "</h3><p>" + it.desc +
         '</p><span class="cat">' + label + " " + window.svg(window.UI_ICONS.arrow) + "</span></a></li>";
     }).filter(Boolean).slice(0, 3);
     if (cards.length) { box.innerHTML = cards.join(""); wrap.hidden = false; }

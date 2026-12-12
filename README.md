@@ -16,21 +16,35 @@ Cloudflare Pages: build command empty, output directory `/`.
 ## අලුත් tool එකක් add කරන හැටි
 
 1. `js/tools-data.js` එකට අලුත් line එකක් දාන්න (`slug`, `name`, `cat`, `desc`).
-2. `tools/word-counter.html` copy කරලා `tools/<slug>.html` කරන්න. Title, description, canonical link, ඇතුළේ තියෙන tool එකේ HTML සහ අන්තිමේ `<script src="../js/tools/<slug>.js">` වෙනස් කරන්න.
+2. `tools/word-counter.html` copy කරලා `tools/<slug>.html` කරන්න. ඇතුළේ තියෙන tool එකේ HTML සහ අන්තිමේ `<script src="../js/tools/<slug>.js">` වෙනස් කරන්න. (Title, description, canonical, social tags, FAQ ඔක්කොම පස්සේ 5 වෙනි පියවරෙන් auto හැදෙනවා.)
 3. `js/tools/<slug>.js` ලියන්න. `CNK.copy`, `CNK.status`, `CNK.randInt` වගේ helpers `js/layout.js` එකේ තියෙනවා.
-4. `sitemap.xml` එකට URL එක (`.html` නැතුව) add කරන්න.
+4. `scripts/seo_data.py` එකේ `TOOLS` එකට අලුත් entry එකක් add කරන්න (`title`, `desc`, `features`, `about`, `steps`, `faq`). පරණ entry එකක් බලලා copy කරන්න.
+5. `python3 scripts/seo.py apply` run කරන්න. (SEO section එක බලන්න.)
 
 ## අලුත් game එකක් add කරන හැටි
 
 1. `js/games-data.js` එකට අලුත් line එකක් දාන්න (`slug`, `name`, `tag`, `desc`, `icon`).
-2. `games/snake.html` copy කරලා `games/<slug>.html` කරන්න. Title, canonical link, script path (`js/games/<slug>.js`) වෙනස් කරන්න.
+2. `games/snake.html` copy කරලා `games/<slug>.html` කරන්න. Script path (`js/games/<slug>.js`) වෙනස් කරන්න. (Title, description, canonical, social tags auto හැදෙනවා.)
 3. `js/games/<slug>.js` ලියන්න. Settings, full screen, sound සහ phone arrow buttons වලට `js/games/shell.js` (`window.CNKGame`) use කරන්න. ඒ script එක game script එකට කලින් `<script defer>` කරලා load කරන්න. Settings සහ best scores `localStorage` වල `cnk-<slug>-…` keys යටතේ තියාගන්න.
-4. `sitemap.xml` එකට URL එක add කරන්න.
+4. `scripts/seo_data.py` එකේ `GAMES` එකට entry එකක් add කරලා (`title`, `desc`, `genre`, `about`, `steps`, `faq`) `python3 scripts/seo.py apply` run කරන්න.
+
+## SEO
+
+සියලුම SEO text `scripts/seo_data.py` එකේ තියෙනවා. HTML files වල `<!-- seo:start -->…<!-- seo:end -->` සහ `<!-- seo:content -->…<!-- /seo:content -->` කොටස් **අතින් edit කරන්න එපා**: ඊළඟ run එකේදී ඒවා overwrite වෙනවා.
+
+- `python3 scripts/seo.py apply`: හැම page එකකම title, description, canonical, Open Graph/Twitter tags, JSON-LD (Organization, WebSite, BreadcrumbList, WebApplication/VideoGame, FAQPage), tool/game page වල "How to use" + FAQ, `sitemap.xml` (lastmod git එකෙන්), `robots.txt`, `manifest.webmanifest`, `llms.txt` ආයෙත් හදනවා. ඊට පස්සේ `node scripts/prerender.js` සහ `node scripts/og-images.js` run කරනවා (Playwright + Chromium ඕන; නැත්නම් ඒ පියවර skip කරලා warning එකක් දෙනවා).
+- `python3 scripts/seo.py check`: title/description දිග, duplicate, canonical, sitemap, JSON-LD, FAQ visible ද, `.html` internal links, broken links, noindex pages පරීක්ෂා කරනවා. Problem තියෙනවා නම් exit code 1.
+- `node scripts/prerender.js`: Header, footer, "More tools" සහ tool/game grids JS නැතුව (Googlebot වගේ crawlers ට) HTML එකේම තියෙන්න ලියනවා. `js/layout.js`, `js/tools-data.js`, `js/games-data.js` වෙනස් කළොත් ආයෙත් run කරන්න (`--check` දැම්මොත් out-of-date ද කියලා විතරක් බලනවා).
+- `node scripts/og-images.js`: `assets/og/<slug>.jpg` (1200x630) social share images හදනවා. `python3 scripts/make_icons.py`: `favicon.ico`, `assets/icon-192.png`, `assets/icon-512.png`.
+- Internal links හැමතිස්සෙම `.html` නැති clean URL වලින් (`/tools/word-counter`) දාන්න. `.html` link එකක් Cloudflare redirect එකක් හරහා යනවා.
+- Login / admin / giveaway account pages `noindex` (`seo_data.py` එකේ `NOINDEX` list එක) සහ `_headers` වල `X-Robots-Tag` තියෙනවා.
+- Search Console: `https://chanaku.pages.dev/sitemap.xml` submit කරන්න (මේක ඔබ විසින්ම කරන්න ඕන).
 
 ## Cloudflare files
 
 - `_headers`: security headers සහ caching. අලුත් external site එකකින් script/image load කරනවා නම් මෙතන CSP එකත් update කරන්න.
 - `_redirects`: පරණ `/referrals` link එක `/partners` එකට යවනවා.
+- `_headers` වල `/assets/*` cache එක දවස් 7යි (file names hash කරලා නැති නිසා). `README.md`, `scripts/*`, `*.sql` වලට noindex header එකක් තියෙනවා.
 - `404.html`: Cloudflare Pages විසින් automatically පාවිච්චි කරනවා.
 
 ## Pages පස්සේ add වුණ දේ

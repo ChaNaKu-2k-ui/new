@@ -16,18 +16,18 @@
     var out = [];
     (window.TOOLS || []).forEach(function (t) {
       out.push({ id: "tool:" + t.slug, group: "Tools", name: t.name, desc: t.desc, tag: (window.CATEGORIES || {})[t.cat] || "Tool",
-        href: root + "tools/" + t.slug + ".html", cls: "cat-" + t.cat, icon: t.icon });
+        href: "/tools/" + t.slug, cls: "cat-" + t.cat, icon: t.icon });
     });
     (window.GAMES || []).forEach(function (g) {
       out.push({ id: "game:" + g.slug, group: "Games", name: g.name, desc: g.desc, tag: g.tag || "Game",
-        href: root + "games/" + g.slug + ".html", cls: "cat-game", icon: g.icon });
+        href: "/games/" + g.slug, cls: "cat-game", icon: g.icon });
     });
     var arrow = window.UI_ICONS ? window.UI_ICONS.arrow : "";
-    [["Home", "Start page", "index.html"], ["All tools", "Browse every tool", "index.html#tools"], ["All games", "Play in your browser", "games.html"],
-     ["Online giveaway", "Create a giveaway people can join", "tools/giveaway-create.html"], ["Socials", "YouTube, Discord, Telegram and more", "socials.html"],
-     ["Partners", "Friends of the site", "partners.html"], ["About", "Who makes this and why", "about.html"],
-     ["Privacy and terms", "What is (not) stored", "privacy.html"], ["Sign in", "Use your ChaNaKu account", "login"]]
-      .forEach(function (p) { out.push({ id: "page:" + p[2], group: "Pages", name: p[0], desc: p[1], tag: "Page", href: root + p[2], cls: "", icon: arrow }); });
+    [["Home", "Start page", "/"], ["All tools", "Browse every tool", "/tools"], ["All games", "Play in your browser", "/games"],
+     ["Online giveaway", "Create a giveaway people can join", "/tools/giveaway-create"], ["Socials", "YouTube, Discord, Telegram and more", "/socials"],
+     ["Partners", "Friends of the site", "/partners"], ["About", "Who makes this and why", "/about"],
+     ["Privacy and terms", "What is (not) stored", "/privacy"], ["Sign in", "Use your ChaNaKu account", "/login"]]
+      .forEach(function (p) { out.push({ id: "page:" + p[2], group: "Pages", name: p[0], desc: p[1], tag: "Page", href: p[2], cls: "", icon: arrow }); });
     return out;
   }
 
@@ -62,7 +62,7 @@
     var rec = recent().map(function (k) { return byId[k]; }).filter(Boolean).slice(0, 4)
       .map(function (it) { var c = Object.assign({}, it); c.group = "Recent"; c.dupe = true; return c; });
     var recIds = {}; rec.forEach(function (r) { recIds[r.id] = 1; });
-    return rec.concat(items.filter(function (it) { return it.group !== "Pages" || ["page:index.html", "page:games.html", "page:login"].indexOf(it.id) !== -1; }));
+    return rec.concat(items.filter(function (it) { return it.group !== "Pages" || ["page:/", "page:/games", "page:/login"].indexOf(it.id) !== -1; }));
   }
 
   function render() {

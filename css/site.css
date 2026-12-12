@@ -481,3 +481,21 @@ footer { margin-top: 80px; border-top: 1px solid var(--glass-line); padding-bloc
   .cnk-auth-wrap { order: 1; }
   .cnk-auth-dropdown { right: auto; left: 0; min-width: 220px; }
 }
+
+/* ── SEO copy: how-to steps, about text and FAQ shown under each tool and game ─────────── */
+.seo-copy { margin-top: 48px; max-width: 78ch; }
+.seo-copy.wrap { max-width: var(--wrap); }
+.seo-copy.wrap > * { max-width: 78ch; }
+.seo-copy h2 { font-size: clamp(26px, 3.2vw, 32px); margin: 40px 0 12px; }
+.seo-copy > h2:first-child { margin-top: 0; }
+.seo-copy p, .seo-copy li { color: var(--muted); font-size: 17px; line-height: 1.7; }
+.seo-copy p { margin: 0 0 14px; }
+.seo-copy a { color: var(--link); }
+.seo-copy ol { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.seo-copy ol li::marker { color: var(--gold-text); font-weight: 700; }
+.faq { display: grid; gap: 12px; margin-top: 14px; }
+.faq-item { background: var(--glass); border: 1px solid var(--glass-line); border-radius: 14px; padding: 16px 18px 6px; box-shadow: var(--hi); }
+.faq-item h3 { font-size: 21px; margin: 0 0 8px; color: var(--text); }
+.hub { display: grid; gap: 8px; }
+.hub-cat { padding-top: 24px; }
+.hub-cat h2 { font-size: clamp(26px, 3vw, 32px); }

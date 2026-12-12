@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# Private account pages are kept out of search with a noindex header (see _headers).
 Sitemap: https://chanaku.pages.dev/sitemap.xml

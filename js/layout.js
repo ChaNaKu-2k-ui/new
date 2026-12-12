@@ -3,15 +3,15 @@
   var script  = document.currentScript;
   var root    = (script && script.dataset.root) || "";
   var page    = location.pathname.split("/").pop().replace(/\.html$/, "") || "index";
-  var inTools = location.pathname.indexOf("/tools/") !== -1;
+  var inTools = location.pathname.indexOf("/tools/") !== -1 || page === "tools";
   var inGames = location.pathname.indexOf("/games")  !== -1;
 
   var links = [
-    ["Tools",    root + "index.html#tools",  inTools],
-    ["Games",    root + "games.html",        inGames],
-    ["Socials",  root + "socials.html",      page === "socials"],
-    ["Partners", root + "partners.html",     page === "partners"],
-    ["About",    root + "about.html",        page === "about"]
+    ["Tools",    "/tools",    inTools],
+    ["Games",    "/games",    inGames],
+    ["Socials",  "/socials",  page === "socials"],
+    ["Partners", "/partners", page === "partners"],
+    ["About",    "/about",    page === "about"]
   ];
 
   /* ── Header ───────────────────────────────────────────────── */
@@ -19,7 +19,7 @@
   if (header) {
     var theme = document.documentElement.getAttribute("data-theme") || "dark";
     header.innerHTML =
-      '<div class="wrap nav"><a class="brand" href="' + root + 'index.html">' +
+      '<div class="wrap nav"><a class="brand" href="/">' +
       '<img src="' + root + 'assets/logo.webp" alt="" width="38" height="38"><span>ChaNaKu</span></a>' +
       '<div class="nav-right"><nav class="nav-links" id="nav-links" aria-label="Main">' +
       links.map(function (l) {
@@ -87,6 +87,7 @@
     themeBtn.addEventListener("click", function () {
       var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
+      if (window.cnkThemeColor) window.cnkThemeColor(next);
       try { localStorage.setItem("cnk-theme", next); } catch (e) {}
       paintTheme();
     });
@@ -231,9 +232,9 @@
     footer.innerHTML =
       '<div class="wrap foot"><div><div class="foot-brand"><img src="' + root + 'assets/logo.webp" alt="" width="30" height="30">ChaNaKu</div>' +
       '<p class="foot-note">Free browser tools and games for creators and gamers. Your text, passwords and images stay on your device.</p></div>' +
-      '<nav aria-label="Explore"><h4>Explore</h4><a href="' + root + 'index.html#tools">Tools</a><a href="' + root + 'games.html">Games</a></nav>' +
-      '<nav aria-label="Community"><h4>Community</h4><a href="' + root + 'socials.html">Socials</a><a href="' + root + 'partners.html">Partners</a></nav>' +
-      '<nav aria-label="Info"><h4>Info</h4><a href="' + root + 'about.html">About</a><a href="' + root + 'privacy.html">Privacy</a></nav>' +
+      '<nav aria-label="Explore"><h4>Explore</h4><a href="/tools">Tools</a><a href="/games">Games</a></nav>' +
+      '<nav aria-label="Community"><h4>Community</h4><a href="/socials">Socials</a><a href="/partners">Partners</a></nav>' +
+      '<nav aria-label="Info"><h4>Info</h4><a href="/about">About</a><a href="/privacy">Privacy</a></nav>' +
       '<div class="foot-copy"><span>&copy; ' + new Date().getFullYear() + ' ChaNaKu</span><span>Made with care in Sri Lanka</span></div></div>';
   }
 
@@ -275,7 +276,7 @@
          resolve correctly no matter which folder the current page lives in. */
       heading = "More games";
       items = window.GAMES.filter(function (g) { return g.slug !== cur; }).slice(0, 3).map(function (g) {
-        return { href: root + "games/" + g.slug + ".html", cls: "cat-game", icon: g.icon, name: g.name, desc: g.desc };
+        return { href: "/games/" + g.slug, cls: "cat-game", icon: g.icon, name: g.name, desc: g.desc };
       });
     } else if (window.TOOLS) {
       heading = "More tools";
@@ -283,7 +284,7 @@
       var others = window.TOOLS.filter(function (t) { return t.slug !== cur; });
       others.sort(function (a, b) { return (b.cat === (me && me.cat)) - (a.cat === (me && me.cat)); });
       items = others.slice(0, 3).map(function (t) {
-        return { href: root + "tools/" + t.slug + ".html", cls: "cat-" + t.cat, icon: t.icon, name: t.name, desc: t.desc };
+        return { href: "/tools/" + t.slug, cls: "cat-" + t.cat, icon: t.icon, name: t.name, desc: t.desc };
       });
     }
     if (items.length) {

@@ -36,4 +36,26 @@
   X-Robots-Tag: noindex, nofollow
 
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800
+
+/favicon.ico
+  Cache-Control: public, max-age=604800
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=86400
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+# --- Project files that are deployed with the site but are not pages: keep them out of search ---
+/scripts/*
+  X-Robots-Tag: noindex, nofollow
+/README.md
+  X-Robots-Tag: noindex, nofollow
+/build.sh
+  X-Robots-Tag: noindex, nofollow
+/admin-setup.sql
+  X-Robots-Tag: noindex, nofollow
+/supabase-hardening.sql
+  X-Robots-Tag: noindex, nofollow

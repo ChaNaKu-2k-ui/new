@@ -1,0 +1,58 @@
+{
+  "id": "/",
+  "name": "ChaNaKu: free tools and games",
+  "short_name": "ChaNaKu",
+  "description": "Free online tools for creators and gamers: word counter, password generator, giveaway picker, image compressor, YouTube helpers and browser games. No sign-up.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0e14",
+  "theme_color": "#0a0e14",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "utilities",
+    "productivity",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "All tools",
+      "url": "/tools"
+    },
+    {
+      "name": "Games",
+      "url": "/games"
+    },
+    {
+      "name": "Giveaway picker",
+      "url": "/tools/giveaway-picker",
+      "short_name": "Giveaway"
+    },
+    {
+      "name": "Password generator",
+      "url": "/tools/password-generator",
+      "short_name": "Passwords"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# ChaNaKu
+
+> Free online tools for creators and gamers: word counter, password generator, giveaway picker, image compressor, YouTube helpers and browser games. No sign-up.
+
+ChaNaKu is a set of free browser tools and games for creators, gamers and developers. Most tools run entirely in the browser, so text, passwords and images are not uploaded. No sign-up is needed.
+
+## Tools
+
+- [Word counter](https://chanaku.pages.dev/tools/word-counter): Count words, characters, sentences and reading time as you type.
+- [Case converter](https://chanaku.pages.dev/tools/case-converter): Switch text between upper, lower, title, sentence, camel, snake and kebab case.
+- [Password generator](https://chanaku.pages.dev/tools/password-generator): Make strong random passwords with a strength check. Nothing is stored.
+- [YouTube thumbnail grabber](https://chanaku.pages.dev/tools/youtube-thumbnail): Paste a video link and open its thumbnail in every available size.
+- [YouTube tag cleaner](https://chanaku.pages.dev/tools/youtube-tags): Clean up tags, remove duplicates and stay inside the 500 character limit.
+- [Giveaway winner picker](https://chanaku.pages.dev/tools/giveaway-picker): Paste entries and draw fair random winners.
+- [Image compressor](https://chanaku.pages.dev/tools/image-compressor): Shrink JPG, PNG and WebP images on your device. Nothing is uploaded.
+- [AI image generator](https://chanaku.pages.dev/tools/image-gen): Type a description and generate AI art — anime, fantasy, portraits and more.
+- [AI video generator](https://chanaku.pages.dev/tools/video-gen): Describe a scene and generate a free AI video — no account needed. Powered by Wan 2.1.
+- [JSON formatter](https://chanaku.pages.dev/tools/json-formatter): Format, minify and check JSON, with the error location when it is invalid.
+- [Base64 encoder](https://chanaku.pages.dev/tools/base64): Encode or decode text as Base64, with proper UTF-8 and URL-safe options.
+
+## Games
+
+- [Snake game](https://chanaku.pages.dev/games/snake): Classic snake on a retro LCD screen. Steer with arrows, WASD or a swipe.
+- [Memory match](https://chanaku.pages.dev/games/memory-match): Flip the cards and find every pair in as few moves as you can.
+- [2048](https://chanaku.pages.dev/games/2048): Slide and merge number tiles until you reach 2048.
+- [Tic-tac-toe](https://chanaku.pages.dev/games/tic-tac-toe): Play against the computer, on easy or hard.
+- [Cricket game](https://chanaku.pages.dev/games/cricket): Modern browser cricket. 9 modes, 5 difficulties, 12 teams. Bat, bowl and field with real ball physics.
+
+## Site
+
+- [All tools](https://chanaku.pages.dev/tools)
+- [All games](https://chanaku.pages.dev/games)
+- [About](https://chanaku.pages.dev/about)
+- [Socials](https://chanaku.pages.dev/socials)
+- [Privacy and terms](https://chanaku.pages.dev/privacy)
