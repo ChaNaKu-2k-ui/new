@@ -65,17 +65,7 @@
         <form id="gs-create-form" novalidate autocomplete="off">
 
           <div class="gs-card">
-            <div class="gs-card-head"><span class="gs-step">1</span><div><div class="gs-card-title">Start from a template</div><p class="gs-card-sub">Pick a starting point. You can change everything below.</p></div></div>
-            <div class="gs-tpls" id="gs-tpls">
-              <button class="gs-tpl" type="button" data-tpl="simple" aria-pressed="false"><span class="gs-tpl-ico">🎁</span><b>Simple</b><small>Just a display name</small></button>
-              <button class="gs-tpl" type="button" data-tpl="gaming" aria-pressed="false"><span class="gs-tpl-ico">🎮</span><b>Gaming</b><small>Game ID + Discord</small></button>
-              <button class="gs-tpl" type="button" data-tpl="social" aria-pressed="false"><span class="gs-tpl-ico">📣</span><b>Social media</b><small>Handle + follow check</small></button>
-              <button class="gs-tpl" type="button" data-tpl="contact" aria-pressed="false"><span class="gs-tpl-ico">📦</span><b>Prize delivery</b><small>WhatsApp, email, city</small></button>
-            </div>
-          </div>
-
-          <div class="gs-card">
-            <div class="gs-card-head"><span class="gs-step">2</span><div><div class="gs-card-title">Giveaway details</div><p class="gs-card-sub">What people see at the top of the join page.</p></div></div>
+            <div class="gs-card-head"><span class="gs-step">1</span><div><div class="gs-card-title">Giveaway details</div><p class="gs-card-sub">What people see at the top of the join page.</p></div></div>
             <div class="gs-field">
               <label class="gs-label" for="gs-title"><span>Giveaway name<span class="gs-req">*</span></span><small id="gs-title-count">0/120</small></label>
               <input class="gs-input" type="text" id="gs-title" placeholder="e.g. PUBG UC Giveaway #3" required maxlength="120" aria-describedby="gs-title-err">
@@ -93,48 +83,14 @@
               <label class="gs-label" for="gs-desc"><span>Description</span><small id="gs-desc-count">0/600</small></label>
               <textarea class="gs-textarea" id="gs-desc" placeholder="What are you giving away, and who can join?" rows="3" maxlength="600"></textarea>
             </div>
-          </div>
-
-          <div class="gs-card">
-            <div class="gs-card-head"><span class="gs-step">3</span><div><div class="gs-card-title">Rules &amp; timing</div><p class="gs-card-sub">Optional, but they make the join page look trustworthy.</p></div></div>
-            <div class="gs-row2">
-              <div class="gs-field">
-                <div class="gs-label"><span id="gs-winners-label">Number of winners</span></div>
-                <div class="gs-stepper" role="group" aria-labelledby="gs-winners-label">
-                  <button type="button" id="gs-winners-minus" aria-label="Fewer winners">−</button>
-                  <input type="number" id="gs-winners" value="1" min="1" max="50" inputmode="numeric" aria-label="Number of winners">
-                  <button type="button" id="gs-winners-plus" aria-label="More winners">+</button>
-                </div>
-                <div class="gs-hint">The live wheel draws this many winners in a row.</div>
-              </div>
-              <div class="gs-field">
-                <label class="gs-label" for="gs-ends"><span>Entries close</span><small>optional</small></label>
-                <input class="gs-input" type="datetime-local" id="gs-ends" aria-describedby="gs-ends-err">
-                <div class="gs-quicks" style="margin:8px 0 0" id="gs-ends-quick">
-                  <button class="gs-quick" type="button" data-ends="1">+1 day</button>
-                  <button class="gs-quick" type="button" data-ends="3">+3 days</button>
-                  <button class="gs-quick" type="button" data-ends="7">+7 days</button>
-                  <button class="gs-quick" type="button" data-ends="0" id="gs-ends-clear">Clear</button>
-                </div>
-                <div class="gs-err" id="gs-ends-err" hidden></div>
-              </div>
-            </div>
-            <div class="gs-field" style="margin-top:16px">
-              <label class="gs-label" for="gs-rules"><span>Rules / how to enter</span><small id="gs-rules-count">one per line · max 8</small></label>
-              <textarea class="gs-textarea" id="gs-rules" rows="4" placeholder="Follow our channel&#10;Join the Discord&#10;One entry per person"></textarea>
-            </div>
             <div class="gs-field">
               <label class="gs-label" for="gs-thanks"><span>Thank-you message</span><small>shown after joining</small></label>
               <input class="gs-input" type="text" id="gs-thanks" maxlength="300" placeholder="e.g. You're in! Winner is picked live on Sunday 8 PM.">
             </div>
-            <label class="gs-switch" for="gs-oneper">
-              <span class="gs-switch-txt"><b>One entry per device</b><small>Stops repeat entries from the same browser. It is a soft limit, not a security lock.</small></span>
-              <input type="checkbox" id="gs-oneper" checked>
-            </label>
           </div>
 
           <div class="gs-card">
-            <div class="gs-card-head"><span class="gs-step">4</span><div><div class="gs-card-title">Entry form fields</div><p class="gs-card-sub">Everyone enters a display name. Add anything else you need to contact or verify the winner.</p></div></div>
+            <div class="gs-card-head"><span class="gs-step">2</span><div><div class="gs-card-title">Entry form fields</div><p class="gs-card-sub">Everyone enters a display name. Add anything else you need to contact or verify the winner.</p></div></div>
             <div class="gs-quicks" id="gs-quicks">
               <span>Quick add:</span>
               <button class="gs-quick" type="button" data-label="Game ID" data-type="text"><i data-ico="plus"></i>Game ID</button>
@@ -198,18 +154,8 @@
   var MAX_FIELDS = 12, DAY = 86400000;
   var EMOJIS = ['🎁', '🎮', '🏆', '💎', '🎉', '📱', '🎧', '💰', '🍀', '🔥', '⭐', '🎟️'];
   var TYPES = [['text', 'Short text'], ['textarea', 'Long text'], ['tel', 'Phone'], ['number', 'Number'], ['email', 'Email'], ['url', 'Link'], ['select', 'Dropdown'], ['checkbox', 'Checkbox']];
-  var TEMPLATES = {
-    simple: { emoji: '🎁', fields: [], rules: [] },
-    gaming: { emoji: '🎮', fields: [{ label: 'Game ID', type: 'text', required: true, help: 'Your in-game player ID' }, { label: 'Discord username', type: 'text', required: false }],
-              rules: ['One entry per person', 'Double-check your Game ID', 'The winner is picked live on the wheel'] },
-    social: { emoji: '📣', fields: [{ label: 'Instagram or TikTok handle', type: 'text', required: true, help: 'For example @yourname' }, { label: 'I follow the account', type: 'checkbox', required: true }],
-              rules: ['Follow our page', 'One entry per person', 'The winner is picked live on the wheel'] },
-    contact: { emoji: '📦', fields: [{ label: 'WhatsApp number', type: 'tel', required: true, help: 'Include your country code' }, { label: 'Email', type: 'email', required: false }, { label: 'City', type: 'text', required: false }],
-               rules: ['We only use your details to contact the winner', 'The winner is picked live on the wheel'] }
-  };
-
   var user = null, draftKey = 'gwCreateDraft_v1';
-  var fields = [], fidCounter = 0, emoji = '🎁', submitting = false, draftTimer = 0, tpl = '';
+  var fields = [], fidCounter = 0, emoji = '🎁', submitting = false, draftTimer = 0;
 
   document.querySelectorAll('[data-ico]').forEach(function (el) { el.innerHTML = icon(el.dataset.ico); });
 
@@ -285,57 +231,12 @@
 
   function counter(inputId, countId, max) { $(countId).textContent = $(inputId).value.length + '/' + max; }
 
-  function parseRules() { return $('gs-rules').value.split(/\r?\n/).map(function (r) { return r.trim(); }).filter(Boolean); }
-  function updateRulesCount() {
-    var n = parseRules().length, el = $('gs-rules-count');
-    el.textContent = n > 8 ? 'only the first 8 are used' : (n ? n + ' of 8' : 'one per line · max 8');
-    el.style.color = n > 8 ? 'var(--gold-text)' : '';
-  }
-
-  function winnersVal() { var n = parseInt($('gs-winners').value, 10); return isFinite(n) ? Math.max(1, Math.min(50, n)) : 1; }
-  function setWinners(n) { $('gs-winners').value = Math.max(1, Math.min(50, n)); changed(); }
-  $('gs-winners-minus').addEventListener('click', function () { setWinners(winnersVal() - 1); });
-  $('gs-winners-plus').addEventListener('click', function () { setWinners(winnersVal() + 1); });
-  $('gs-winners').addEventListener('change', function () { $('gs-winners').value = winnersVal(); changed(); });
-
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-  function toLocalInput(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-  function refreshEndsMin() { $('gs-ends').min = toLocalInput(new Date()); }
-  refreshEndsMin();
-  $('gs-ends-quick').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-ends]'); if (!b) return;
-    var days = parseInt(b.dataset.ends, 10);
-    if (!days) $('gs-ends').value = '';
-    else { var d = new Date(Date.now() + days * DAY); d.setSeconds(0, 0); $('gs-ends').value = toLocalInput(d); }
-    clearErr('gs-ends'); changed();
-  });
-
-  function endsISO() {
-    var v = $('gs-ends').value; if (!v) return '';
-    var t = new Date(v).getTime(); return isFinite(t) ? new Date(t).toISOString() : '';
-  }
-
+  /* Winners, end time, rules and one-entry-per-device are no longer asked here: new giveaways use the defaults
+     (1 winner, no end time, no rules, one entry per device). The manage page can still edit them. */
   function readSettings() {
-    return { emoji: emoji, prize: $('gs-prize').value.trim(), winners: winnersVal(), ends_at: endsISO(), rules: parseRules().slice(0, 8),
-             thanks: $('gs-thanks').value.trim(), one_per_device: $('gs-oneper').checked };
+    return { emoji: emoji, prize: $('gs-prize').value.trim(), winners: 1, ends_at: '', rules: [],
+             thanks: $('gs-thanks').value.trim(), one_per_device: true };
   }
-
-  /* ── Templates ── */
-  $('gs-tpls').addEventListener('click', async function (e) {
-    var b = e.target.closest('[data-tpl]'); if (!b) return;
-    var t = TEMPLATES[b.dataset.tpl]; if (!t) return;
-    if (fields.length || parseRules().length) {
-      var ok = await U.confirm({ title: 'Replace your fields and rules?', text: 'The "' + b.querySelector('b').textContent + '" template swaps in its own entry fields and rules. Your name, description and prize stay.', ok: 'Apply template' });
-      if (!ok) return;
-    }
-    tpl = b.dataset.tpl;
-    document.querySelectorAll('#gs-tpls .gs-tpl').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    fields = t.fields.map(function (f) { return { id: 'f' + (++fidCounter), label: f.label, type: f.type, required: !!f.required, help: f.help || '', options: '' }; });
-    $('gs-rules').value = t.rules.join('\n');
-    setEmoji(t.emoji);
-    updateRulesCount(); renderFields(); changed();
-    U.toast('Template applied');
-  });
 
   /* ── Fields builder ── */
   document.querySelectorAll('#gs-quicks .gs-quick').forEach(function (btn) {
@@ -440,12 +341,12 @@
   }
 
   /* ── Draft autosave ── */
-  function hasContent() { return !!($('gs-title').value.trim() || $('gs-desc').value.trim() || $('gs-prize').value.trim() || $('gs-rules').value.trim() || $('gs-thanks').value.trim() || fields.length); }
+  function hasContent() { return !!($('gs-title').value.trim() || $('gs-desc').value.trim() || $('gs-prize').value.trim() || $('gs-thanks').value.trim() || fields.length); }
   function saveDraft() {
     try {
       if (!hasContent()) { localStorage.removeItem(draftKey); return; }
-      localStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), title: $('gs-title').value, desc: $('gs-desc').value, prize: $('gs-prize').value, emoji: emoji, winners: winnersVal(),
-        ends: $('gs-ends').value, rules: $('gs-rules').value, thanks: $('gs-thanks').value, oneper: $('gs-oneper').checked, tpl: tpl,
+      localStorage.setItem(draftKey, JSON.stringify({ t: Date.now(), title: $('gs-title').value, desc: $('gs-desc').value, prize: $('gs-prize').value, emoji: emoji,
+        thanks: $('gs-thanks').value,
         fields: fields.map(function (f) { return { label: f.label, type: f.type, required: f.required, help: f.help, options: f.options }; }) }));
     } catch (e) {}
   }
@@ -456,18 +357,12 @@
     $('gs-title').value = String(d.title || '').slice(0, 120);
     $('gs-desc').value = String(d.desc || '').slice(0, 600);
     $('gs-prize').value = String(d.prize || '').slice(0, 120);
-    $('gs-rules').value = String(d.rules || '');
     $('gs-thanks').value = String(d.thanks || '').slice(0, 300);
-    $('gs-oneper').checked = d.oneper !== false;
-    $('gs-winners').value = Math.max(1, Math.min(50, parseInt(d.winners, 10) || 1));
-    if (d.ends && new Date(d.ends).getTime() > Date.now()) $('gs-ends').value = d.ends;
     if (EMOJIS.indexOf(d.emoji) >= 0) setEmoji(d.emoji);
-    tpl = d.tpl || '';
-    if (tpl) { var tb = document.querySelector('[data-tpl="' + tpl + '"]'); if (tb) tb.setAttribute('aria-pressed', 'true'); }
     fields = (Array.isArray(d.fields) ? d.fields : []).slice(0, MAX_FIELDS).map(function (f) {
       return { id: 'f' + (++fidCounter), label: String(f.label || ''), type: TYPES.some(function (t) { return t[0] === f.type; }) ? f.type : 'text', required: !!f.required, help: String(f.help || ''), options: String(f.options || '') };
     });
-    counter('gs-title', 'gs-title-count', 120); counter('gs-desc', 'gs-desc-count', 600); updateRulesCount();
+    counter('gs-title', 'gs-title-count', 120); counter('gs-desc', 'gs-desc-count', 600);
     if (!hasContent()) return;
     var mins = Math.round((Date.now() - d.t) / 60000);
     $('gs-draft-text').textContent = 'Your unfinished draft was restored (' + (mins < 1 ? 'just now' : mins < 60 ? mins + ' min ago' : mins < 1440 ? Math.round(mins / 60) + ' h ago' : Math.round(mins / 1440) + ' d ago') + ').';
@@ -479,20 +374,17 @@
   });
 
   function resetForm() {
-    ['gs-title', 'gs-desc', 'gs-prize', 'gs-rules', 'gs-thanks', 'gs-ends'].forEach(function (id) { $(id).value = ''; });
-    $('gs-winners').value = 1; $('gs-oneper').checked = true; fields = []; tpl = '';
-    document.querySelectorAll('#gs-tpls .gs-tpl').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-    setEmoji('🎁'); counter('gs-title', 'gs-title-count', 120); counter('gs-desc', 'gs-desc-count', 600); updateRulesCount();
-    ['gs-title', 'gs-ends'].forEach(clearErr); hideAlert(); renderFields(); renderPreview();
+    ['gs-title', 'gs-desc', 'gs-prize', 'gs-thanks'].forEach(function (id) { $(id).value = ''; });
+    fields = [];
+    setEmoji('🎁'); counter('gs-title', 'gs-title-count', 120); counter('gs-desc', 'gs-desc-count', 600);
+    clearErr('gs-title'); hideAlert(); renderFields(); renderPreview();
   }
 
   function changed() { renderPreview(); clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 400); }
-  ['gs-title', 'gs-desc', 'gs-prize', 'gs-rules', 'gs-thanks', 'gs-ends', 'gs-oneper'].forEach(function (id) {
+  ['gs-title', 'gs-desc', 'gs-prize', 'gs-thanks'].forEach(function (id) {
     $(id).addEventListener('input', function () {
       if (id === 'gs-title') { counter('gs-title', 'gs-title-count', 120); clearErr('gs-title'); }
       if (id === 'gs-desc') counter('gs-desc', 'gs-desc-count', 600);
-      if (id === 'gs-rules') updateRulesCount();
-      if (id === 'gs-ends') clearErr('gs-ends');
       changed();
     });
   });
@@ -518,15 +410,13 @@
     hideAlert();
     var title = $('gs-title').value.trim(), bad = null;
     if (!title) { setErr('gs-title', 'Please enter a giveaway name.'); bad = bad || $('gs-title'); }
-    var ends = endsISO();
-    if (ends && new Date(ends).getTime() <= Date.now() + 30000) { setErr('gs-ends', 'Pick a time in the future.'); bad = bad || $('gs-ends'); }
     var selectBad = fields.find(function (f) { return f.type === 'select' && optionsOf(f).length < 2; });
     if (selectBad) {
       var inp = document.querySelector('[data-id="' + selectBad.id + '"] [data-fo]');
       if (inp) { inp.setAttribute('aria-invalid', 'true'); bad = bad || inp; }
     }
     if (bad) {
-      showAlert('error', selectBad && bad !== $('gs-title') && bad !== $('gs-ends') ? 'A dropdown field needs at least two options.' : 'Please fix the highlighted fields.');
+      showAlert('error', selectBad && bad !== $('gs-title') ? 'A dropdown field needs at least two options.' : 'Please fix the highlighted fields.');
       bad.focus(); try { bad.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
       return;
     }
