@@ -20,6 +20,7 @@ NOINDEX = [
     "login.html", "admin.html", "404.html",
     "tools/giveaway-create.html", "tools/giveaway-entry.html", "tools/giveaway-live.html",
     "tools/giveaway-login.html", "tools/giveaway-manage.html",
+    "gazta-live.html",
 ]
 
 # ---------------------------------------------------------------------------------------------
