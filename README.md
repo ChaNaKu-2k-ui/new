@@ -54,3 +54,9 @@ Cloudflare Pages: build command empty, output directory `/`.
 - `_headers`: account / admin / giveaway-account pages වලට (ad networks නැති) tighter CSP එකක් තියෙනවා. ඒ pages වල අලුත් external script add කළොත් ඒ CSP එකත් update කරන්න.
 - `js/site-auth.js`: signed-in session එකක් (හෝ auth redirect එකක්) නැති visitor ට Supabase SDK එක download කරන්නේ නැහැ.
 - `build.sh`: දැන් කිසිම page එකක් `js/supabase.min.js` use කරන්නේ නැහැ (CDN use කරනවා). Cloudflare build command එක හිස් නම් මේ file එක අනවශ්‍යයි.
+
+## Giveaway picker (offline + online)
+
+- Wheel app එක (Entries / Game / Options tabs, winners log, Spin / Go buttons) `tools/giveaway-picker.html` සහ `tools/giveaway-live.html` දෙකටම **එකම markup එකකින්** එනවා. ඒක `scripts/giveaway_ui.py` එකෙන් `<!-- gw:app:start -->…<!-- gw:app:end -->` අතරට ලියනවා. අතින් edit කරන්න එපා: `python3 scripts/giveaway_ui.py` run කරන්න (`--check` දැම්මොත් out-of-date ද කියලා විතරක් බලනවා). Logic `js/tools/giveaway-picker.js` එකේ, style `css/giveaway-picker.css` එකේ.
+- Online pages: `giveaway-create` (templates, prize, winners, end time, rules, field builder, live preview, draft autosave, My giveaways), `giveaway-entry` (join page: rules, countdown, validation, success + share), `giveaway-live` (creator-only live wheel: QR / share link, CSV export, open/close, auto-close, details), `giveaway-manage` (stats, search, edit, delete). ඒවායේ style `css/giveaway-system.css` එකේ, shared helpers (`gwUtil`, `gwPack`/`gwUnpack`) `js/giveaway-supabase.js` එකේ, QR code එක `js/qr.js` (library නැතුව, offline) එකෙන්.
+- අලුත් settings (emoji, prize, winners, end time, rules, thank-you, one-entry-per-device) database schema එක වෙනස් නොකර `giveaways.fields` jsonb array එකේ අන්තිමට `{type:'_settings', …}` element එකක් විදියට save වෙනවා. පරණ giveaways ඒ වගේම වැඩ කරනවා. End time සහ "one entry per device" client-side soft limits (join page එක හංගනවා, live/manage pages auto-close කරනවා); database එකෙන් enforce කරන්නේ නැහැ.

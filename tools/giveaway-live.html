@@ -22,137 +22,12 @@
 <link rel="stylesheet" href="../css/extras.css">
 <link rel="stylesheet" href="../css/giveaway-picker.css">
 <script src="../js/theme.js"></script>
-<style>
-/* Entry link panel */
-.glv-link-panel {
-  background: var(--card); border: 1px solid var(--border);
-  border-radius: 12px; padding: 12px 14px; margin-bottom: 4px;
-}
-.glv-link-top {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 8px; gap: 8px; flex-wrap: wrap;
-}
-.glv-title {
-  font-weight: 700; font-size: 13px;
-  display: flex; align-items: center; gap: 6px;
-}
-.glv-live-dot {
-  width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
-  box-shadow: 0 0 0 0 #22c55e88;
-  animation: glv-pulse 1.4s infinite;
-  display: inline-block;
-}
-@keyframes glv-pulse {
-  0%   { box-shadow: 0 0 0 0 #22c55e88; }
-  70%  { box-shadow: 0 0 0 7px #22c55e00; }
-  100% { box-shadow: 0 0 0 0 #22c55e00; }
-}
-.glv-count-pill {
-  background: #22c55e22; color: #22c55e; border: 1px solid #22c55e44;
-  border-radius: 20px; font-size: 11px; font-weight: 700;
-  padding: 2px 9px; white-space: nowrap;
-}
-.glv-link-row {
-  display: flex; gap: 6px; align-items: stretch;
-}
-.glv-link-box {
-  flex: 1; background: var(--bg); border: 1px solid var(--border);
-  border-radius: 8px; padding: 7px 10px; font-size: 11px;
-  color: var(--muted); overflow: hidden; text-overflow: ellipsis;
-  white-space: nowrap; min-width: 0;
-  font-family: monospace;
-}
-.glv-copy-btn {
-  background: var(--accent,#c9a227); color: #000; border: none;
-  border-radius: 8px; padding: 7px 12px; font-size: 12px;
-  font-weight: 700; font-family: inherit; cursor: pointer;
-  white-space: nowrap; transition: opacity .15s;
-}
-.glv-copy-btn:hover { opacity: .85; }
-
-/* Loading overlay */
-#glv-loading {
-  position: fixed; inset: 0; background: var(--bg);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 999; font-size: 15px; color: var(--muted);
-}
-#glv-loading .glv-spinner {
-  width: 36px; height: 36px; border: 3px solid var(--border);
-  border-top-color: var(--accent,#c9a227); border-radius: 50%;
-  animation: glv-spin .7s linear infinite; margin-bottom: 14px;
-}
-@keyframes glv-spin { to { transform: rotate(360deg); } }
-
-/* Entry status toggle */
-.glv-status-btn {
-  border-radius: 20px; font-size: 11px; font-weight: 700;
-  padding: 2px 10px; border: 1px solid; cursor: pointer;
-  font-family: inherit; transition: .15s; white-space: nowrap;
-}
-.glv-status-btn.open   { background:#22c55e22;color:#22c55e;border-color:#22c55e44; }
-.glv-status-btn.closed { background:#ef444422;color:#ef4444;border-color:#ef444444; }
-.glv-status-btn:disabled { opacity: .6; cursor: default; }
-
-/* Refresh button */
-.glv-refresh-btn {
-  background: none; border: 1px solid var(--border); border-radius: 8px;
-  padding: 7px 10px; font-size: 13px; color: var(--muted);
-  cursor: pointer; font-family: inherit; transition: .15s;
-  display: flex; align-items: center;
-}
-.glv-refresh-btn:hover { color: var(--fg); border-color: var(--muted); }
-.glv-refresh-btn:disabled { opacity: .5; cursor: default; }
-.glv-refresh-btn.spinning span { display: inline-block; animation: glv-spin .6s linear infinite; }
-
-/* Winner details button */
-.glv-details-btn {
-  margin-top: 8px; width: 100%; padding: 8px 14px; font-size: 13px;
-  background: var(--bg); border: 1px solid var(--border);
-  border-radius: 8px; cursor: pointer; font-family: inherit;
-  color: var(--fg); transition: .15s;
-}
-.glv-details-btn:hover { border-color: var(--muted); }
-
-/* Details modal */
-#glv-details-modal {
-  position: fixed; inset: 0; z-index: 10000;
-  background: rgba(0,0,0,.55); display: flex;
-  align-items: center; justify-content: center; padding: 20px;
-}
-#glv-details-modal[hidden] { display: none; }
-.glv-modal-box {
-  background: var(--card); border-radius: 16px; padding: 24px;
-  max-width: 400px; width: 100%; max-height: 80vh;
-  overflow-y: auto; position: relative;
-}
-.glv-modal-title {
-  font-family: 'Barlow Condensed',sans-serif;
-  font-size: 22px; font-weight: 800; margin-bottom: 16px; padding-right: 32px;
-}
-.glv-modal-row { margin-bottom: 12px; }
-.glv-modal-label {
-  font-size: 11px; color: var(--muted); margin-bottom: 2px;
-  font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
-}
-.glv-modal-value { font-size: 14px; word-break: break-word; }
-.glv-modal-close {
-  position: absolute; top: 14px; right: 14px;
-  background: none; border: none; font-size: 20px;
-  cursor: pointer; color: var(--muted); line-height: 1;
-  padding: 4px 8px; border-radius: 6px;
-}
-.glv-modal-close:hover { color: var(--fg); background: var(--border); }
-</style>
+<link rel="stylesheet" href="../css/giveaway-system.css">
 </head>
 <body>
 
-<!-- Loading overlay — hidden once giveaway loads -->
-<div id="glv-loading">
-  <div style="text-align:center">
-    <div class="glv-spinner"></div>
-    <div>Loading live wheel…</div>
-  </div>
-</div>
+<!-- Loading overlay: hidden once the giveaway has loaded -->
+<div id="glv-loading" role="status"><div class="glv-load-in"><div class="glv-spinner"></div><div>Loading live wheel…</div></div></div>
 
 <a class="skip" href="#main">Skip to content</a>
 <header id="site-header">
@@ -160,182 +35,221 @@
 </header>
 <main id="main" class="wrap">
 <div class="page-head cat-creator">
-  <a class="back" href="/tools/giveaway-create">← My Giveaways</a>
+  <a class="back" href="/tools/giveaway-create#mine">← My giveaways</a>
   <div class="title-row">
-    <span class="ico big">🎡</span>
-    <h1 id="glv-page-title">Live Wheel</h1>
+    <span class="ico big" id="glv-page-emoji" aria-hidden="true" style="font-size:32px">🎡</span>
+    <h1 id="glv-page-title">Live wheel</h1>
   </div>
-  <span class="catchip" style="background:#22c55e22;color:#22c55e;border-color:#22c55e44">
-    <span class="glv-live-dot"></span> Live
-  </span>
-  <p class="lede" id="glv-page-desc">Entries update in real time as participants join via the entry link.</p>
+  <p class="lede" id="glv-page-desc">Names appear on the wheel as people join through the entry link.</p>
 </div>
 
-<div class="gw-app" id="gw-app" data-theme="festive" data-mode="classic">
+<!-- gw:app:start (generated by scripts/giveaway_ui.py: edit the script, not this block) -->
+<div class="gw-app" id="gw-app" data-theme="festive" data-mode="classic" data-live="1">
 
-  <!-- ── LEFT: Wheel (identical to picker) ── -->
+  <!-- ── LEFT: wheel, controls, winners log ── -->
   <div class="gw-left">
     <div class="gw-wheel-frame">
       <canvas id="gw-canvas" aria-label="Spin wheel showing all participants" role="img"></canvas>
       <canvas id="gw-confetti" aria-hidden="true"></canvas>
-      <div class="gw-winner-overlay" id="gw-winner-overlay" hidden>
+      <div class="gw-winner-overlay" id="gw-winner-overlay" role="dialog" aria-live="polite" aria-label="Winner" hidden>
         <div class="gw-winner-card">
           <div class="gw-winner-label" id="gw-winner-label">&#127881; Winner!</div>
           <div id="gw-winner-photo-wrap"></div>
           <div class="gw-winner-name-big" id="gw-winner-name"></div>
+          <div class="gw-winner-prize" id="gw-winner-prize" hidden></div>
           <div class="gw-winner-actions" id="gw-winner-actions">
             <button class="btn primary" type="button" id="gw-winner-next">Remove &amp; spin again</button>
             <button class="btn" type="button" id="gw-winner-keep">Keep &amp; spin again</button>
           </div>
-          <!-- Outside gw-winner-actions — picker.js rewrites that div's innerHTML -->
-          <button class="glv-details-btn" type="button" id="glv-winner-details-btn" hidden>👁 View Entry Details</button>
+          <!-- Outside gw-winner-actions: the picker script rewrites that div's innerHTML -->
+          <button class="glv-details-btn" type="button" id="glv-winner-details-btn" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View entry details</button>
         </div>
       </div>
-      <div class="gw-grand-overlay" id="gw-grand-overlay" hidden>
+      <!-- Grand winner overlay (Last Standing final) -->
+      <div class="gw-grand-overlay" id="gw-grand-overlay" role="dialog" aria-live="polite" aria-label="Grand winner" hidden>
         <div class="gw-grand-card">
           <div class="gw-grand-crown">&#128081;</div>
           <div class="gw-grand-label">Grand Winner!</div>
           <div id="gw-grand-photo-wrap"></div>
           <div class="gw-grand-name" id="gw-grand-name"></div>
           <div class="gw-grand-sub" id="gw-grand-sub"></div>
-          <button class="glv-details-btn" type="button" id="glv-grand-details-btn" style="margin-top:0;margin-bottom:10px" hidden>👁 View Grand Winner Details</button>
+          <button class="glv-details-btn" type="button" id="glv-grand-details-btn" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> View grand winner details</button>
           <button class="btn primary gw-grand-action" type="button" id="gw-grand-close">&#127881; New game</button>
         </div>
       </div>
     </div>
 
     <div class="gw-wheel-bottom">
-      <button class="btn primary gw-spin-btn" type="button" id="gw-spin">&#9889; Spin</button>
-      <button class="btn gw-stop-btn" type="button" id="gw-stop" hidden>&#9632; Stop</button>
-      <button class="btn gw-fs" type="button" id="gw-fs" aria-label="Full screen" title="Full screen">
-        <svg class="ico-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-        <svg class="ico-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+      <button class="btn primary gw-spin-btn" type="button" id="gw-spin" aria-keyshortcuts="Space"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="gw-spin-label">Spin</span></button>
+      <button class="btn gw-stop-btn" type="button" id="gw-stop" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop</span></button>
+      <button class="btn gw-fs" type="button" id="gw-fs" aria-label="Full screen" title="Full screen (F)" aria-keyshortcuts="F">
+        <svg class="i ico-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <svg class="i ico-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
         <span class="fs-label">Full screen</span>
       </button>
-      <div class="gw-round-badge">Round <b id="gw-round">1</b> &nbsp;·&nbsp; <b id="gw-left-count">0</b> left</div>
+      <div class="gw-round-badge" aria-live="polite"><span>Round <b id="gw-round">1</b></span><i class="gw-sep" aria-hidden="true"></i><span><b id="gw-left-count">0</b> left</span></div>
     </div>
+
+    <!-- Winners log: lives under the wheel so the settings column stays short -->
+    <section class="gw-log-wrap" id="gw-log-wrap" aria-label="Winners" hidden>
+      <div class="gw-log-head">
+        <h2 class="gw-log-title"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-1.97 1.64C7.15 19.02 6 20.24 6 22M14 14.66V17c0 .55.47.98 1.97 1.64C16.85 19.02 18 20.24 18 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg> Winners <span class="gw-log-count" id="gw-log-count">0</span></h2>
+        <div class="gw-log-actions">
+          <button class="gw-icon-btn" type="button" id="gw-copy-log" title="Copy winners" aria-label="Copy winners"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          <button class="gw-icon-btn" type="button" id="gw-dl-log" title="Download winners (CSV)" aria-label="Download winners as CSV"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>
+          <button class="gw-icon-btn" type="button" id="gw-clear-log" title="Clear winners" aria-label="Clear winners"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        </div>
+      </div>
+      <div class="gw-log" id="gw-log"></div>
+    </section>
   </div>
 
-  <!-- ── RIGHT: Controls ── -->
+  <!-- ── RIGHT: controls ── -->
   <div class="gw-right">
 
-    <!-- Entry link panel (replaces "Online Mode CTA") -->
-    <div class="glv-link-panel">
-      <div class="glv-link-top">
-        <div class="glv-title">
-          <span class="glv-live-dot" id="glv-live-dot"></span>
-          Entry link — share this
-        </div>
-        <span class="glv-count-pill" id="glv-count-pill">0 joined</span>
+    <!-- Entry link / live status -->
+    <section class="glv-panel" aria-label="Entry link">
+      <div class="glv-head">
+        <span class="glv-live"><i class="glv-dot" id="glv-live-dot"></i><span id="glv-live-text">Live</span></span>
+        <span class="glv-pill" id="glv-count-pill">0 joined</span>
       </div>
       <div class="glv-link-row">
         <div class="glv-link-box" id="glv-entry-link">loading…</div>
-        <button class="glv-copy-btn" id="glv-copy-btn" type="button">📋 Copy</button>
+        <button class="btn primary glv-copy-btn" id="glv-copy-btn" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span></button>
       </div>
-    </div>
+      <div class="glv-actions">
+        <button class="gw-tbtn" type="button" id="glv-share-btn" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg> Share</button>
+        <button class="gw-tbtn" type="button" id="glv-qr-btn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 17v4"/></svg> QR code</button>
+        <a class="gw-tbtn" id="glv-entry-open" href="#" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg> Entry page</a>
+        <a class="gw-tbtn" id="glv-manage-link" href="#"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg> Entries</a>
+      </div>
+      <div class="glv-meta" id="glv-meta" hidden></div>
+    </section>
 
-    <!-- Participants -->
-    <div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-        <div style="display:flex;align-items:center">
-          <span style="font-weight:700;font-size:15px">Participants</span>
-          <span class="gw-count-badge" id="gw-count">0</span>
+    <section class="gw-panel" aria-label="Wheel settings">
+      <div class="gw-tabs" role="tablist" aria-label="Wheel panels">
+        <button class="gw-tab" type="button" role="tab" id="gw-tab-entries" data-tab="entries" aria-controls="gw-pane-entries" aria-selected="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Entries</span><span class="gw-count-badge" id="gw-count">0</span></button>
+        <button class="gw-tab" type="button" role="tab" id="gw-tab-game" data-tab="game" aria-controls="gw-pane-game" aria-selected="false" tabindex="-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Game</span></button>
+        <button class="gw-tab" type="button" role="tab" id="gw-tab-options" data-tab="options" aria-controls="gw-pane-options" aria-selected="false" tabindex="-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>Options</span></button>
+      </div>
+
+      <div class="gw-pane" role="tabpanel" id="gw-pane-entries" data-pane="entries" aria-labelledby="gw-tab-entries" tabindex="0">
+        <div class="gw-tools">
+          <label class="gw-search" id="gw-search-wrap" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="gw-search" placeholder="Search names" aria-label="Search names" autocomplete="off"></label>
+          <div class="gw-tools-btns">
+            <button class="gw-tbtn glv-status-btn open" type="button" id="glv-status-btn" title="Entries open: click to close"><i class="glv-sdot"></i><span>Open</span></button>
+            <button class="gw-tbtn" type="button" id="glv-refresh-btn" title="Refresh entries"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>Refresh</span></button>
+            <button class="gw-tbtn" type="button" id="gw-shuffle" title="Shuffle order"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span></button>
+            <button class="gw-tbtn" type="button" id="gw-reset-elim" title="Bring back eliminated"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg><span>Reset</span></button>
+          </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-          <button class="btn glv-status-btn open" type="button" id="glv-status-btn" title="Open / Close entries">🟢</button>
-          <button class="btn" type="button" id="glv-refresh-btn" title="Refresh entries">🔄</button>
-          <button class="btn" type="button" id="gw-shuffle" title="Shuffle order">&#128256;</button>
-          <button class="btn" type="button" id="gw-reset-elim" title="Bring back eliminated">&#8635;</button>
+
+        <div class="gw-entry-list" id="gw-entry-list">
+          <div class="gw-empty" id="gw-empty"><b>Waiting for people to join…</b><span>Entries appear here the moment someone uses your link.</span></div>
+        </div>
+
+        <!-- Kept (hidden) because the shared picker script looks these elements up -->
+        <div class="gw-add" hidden aria-hidden="true">
+          <textarea id="gw-bulk" tabindex="-1"></textarea>
+          <button type="button" id="gw-add-bulk" tabindex="-1">Add names</button>
+          <button type="button" id="gw-clear-all" tabindex="-1">Clear all</button>
+        </div>
+        <p class="gw-hint">Names arrive live from the entry link. Removing a name here only takes it off this wheel.</p>
+      </div>
+
+      <div class="gw-pane" role="tabpanel" id="gw-pane-game" data-pane="game" aria-labelledby="gw-tab-game" tabindex="0" hidden>
+        <div class="gw-group">
+          <div class="gw-section-label">Mode</div>
+          <div class="gw-modes" id="gw-modes" role="group" aria-label="Mode">
+            <button class="gw-mode-btn" type="button" data-mode="classic" aria-pressed="true"><span class="gw-mode-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="gw-mode-txt"><b>Classic</b><small>One winner per spin. Spin again for more.</small></span></button>
+            <button class="gw-mode-btn" type="button" data-mode="laststanding" aria-pressed="false"><span class="gw-mode-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M3 7l4.5 5L12 4l4.5 8L21 7l-2 12H5L3 7z"/></svg></span><span class="gw-mode-txt"><b>Last Standing</b><small>Eliminates a name each spin until one is left.</small></span></button>
+            <button class="gw-mode-btn" type="button" data-mode="topn" aria-pressed="false"><span class="gw-mode-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-1.97 1.64C7.15 19.02 6 20.24 6 22M14 14.66V17c0 .55.47.98 1.97 1.64C16.85 19.02 18 20.24 18 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span class="gw-mode-txt"><b>Top N</b><small>Draw several winners one after another.</small></span></button>
+          </div>
+          <div class="gw-topn-row" id="gw-topn-row" hidden>
+            <label for="gw-topn-count">Pick top</label>
+            <input type="number" id="gw-topn-count" value="3" min="1" max="50" inputmode="numeric">
+            <span>winners</span>
+            <span class="gw-topn-progress" id="gw-topn-progress" hidden></span>
+          </div>
+        </div>
+
+        <div class="gw-group">
+          <label class="gw-section-label" for="gw-prize">Prize <em>(optional)</em></label>
+          <input type="text" id="gw-prize" class="gw-prize" maxlength="80" placeholder="e.g. 600 UC, Nitro, T-shirt" autocomplete="off">
+          <p class="gw-hint">Shown under the winner&#8217;s name and saved in the winners list.</p>
+        </div>
+
+        <div class="gw-group">
+          <div class="gw-section-label">Wheel colors</div>
+          <div class="gw-themes" id="gw-moods" role="group" aria-label="Wheel colors">
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="festive" aria-pressed="true"><span class="gw-sw" style="--c1:#FF6B6B;--c2:#FFD43B;--c3:#51CF66;--c4:#4DABF7"></span><span class="gw-theme-name">Festive</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="cool" aria-pressed="false"><span class="gw-sw" style="--c1:#0EA5E9;--c2:#818CF8;--c3:#8B5CF6;--c4:#2DD4BF"></span><span class="gw-theme-name">Cool</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="pastel" aria-pressed="false"><span class="gw-sw" style="--c1:#FFB3BA;--c2:#FFFFBA;--c3:#BAFFC9;--c4:#BAE1FF"></span><span class="gw-theme-name">Pastel</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="fire" aria-pressed="false"><span class="gw-sw" style="--c1:#FF0000;--c2:#FF6B00;--c3:#FFA500;--c4:#FFD700"></span><span class="gw-theme-name">Fire</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="dark" aria-pressed="false"><span class="gw-sw" style="--c1:#4B0082;--c2:#191970;--c3:#006400;--c4:#8B0000"></span><span class="gw-theme-name">Dark</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="neon" aria-pressed="false"><span class="gw-sw" style="--c1:#FF00FF;--c2:#00FFFF;--c3:#ADFF2F;--c4:#1E90FF"></span><span class="gw-theme-name">Neon</span></button>
+          </div>
+          <div class="gw-section-label gw-sub">Game themes</div>
+          <div class="gw-themes gw-themes-4" id="gw-game-moods" role="group" aria-label="Game themes">
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="pubg" aria-pressed="false"><span class="gw-sw" style="--c1:#4A5C3A;--c2:#8B9A5A;--c3:#C4A44F;--c4:#5C4A2A"></span><span class="gw-theme-name">PUBG</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="coc" aria-pressed="false"><span class="gw-sw" style="--c1:#C41E3A;--c2:#DAA520;--c3:#4169E1;--c4:#228B22"></span><span class="gw-theme-name">Clash</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="minecraft" aria-pressed="false"><span class="gw-sw" style="--c1:#5D9B1E;--c2:#8B6914;--c3:#62B3D1;--c4:#FF6B2B"></span><span class="gw-theme-name">Minecraft</span></button>
+            <button class="gw-mood-btn gw-theme" type="button" data-mood="amogus" aria-pressed="false"><span class="gw-sw" style="--c1:#C51111;--c2:#132ED2;--c3:#F9F904;--c4:#10802C"></span><span class="gw-theme-name">Among Us</span></button>
+          </div>
         </div>
       </div>
 
-      <div class="gw-entry-list" id="gw-entry-list">
-        <div class="gw-empty" id="gw-empty">Waiting for participants to join…</div>
-      </div>
-
-      <!-- Bulk add — hidden; picker.js uses these elements internally -->
-      <div class="gw-bulk-row" style="margin-top:10px;display:none" aria-hidden="true">
-        <textarea id="gw-bulk" tabindex="-1"></textarea>
-        <div style="display:flex;gap:8px">
-          <button class="btn primary" type="button" id="gw-add-bulk" style="flex:1">Add names</button>
-          <button class="btn" type="button" id="gw-clear-all">Clear all</button>
+      <div class="gw-pane" role="tabpanel" id="gw-pane-options" data-pane="options" aria-labelledby="gw-tab-options" tabindex="0" hidden>
+        <div class="gw-switches">
+          <label class="gw-switch" for="gw-sound"><span class="gw-switch-txt"><b>Sound</b><small>Tick, cheer and fanfare</small></span><input type="checkbox" role="switch" id="gw-sound" checked></label>
+          <label class="gw-switch" for="gw-confetti-opt"><span class="gw-switch-txt"><b>Confetti</b><small>Celebration burst on every win</small></span><input type="checkbox" role="switch" id="gw-confetti-opt" checked></label>
+          <label class="gw-switch" for="gw-remove"><span class="gw-switch-txt"><b>Remove winner from wheel</b><small>Off = the winner stays and can win again</small></span><input type="checkbox" role="switch" id="gw-remove" checked></label>
+          <label class="gw-switch" for="gw-dedup"><span class="gw-switch-txt"><b>Remove duplicates</b><small>Skip names that are already on the wheel</small></span><input type="checkbox" role="switch" id="gw-dedup" checked></label>
         </div>
-      </div>
-    </div>
-
-    <!-- Mode -->
-    <div>
-      <div class="gw-section-label">Mode</div>
-      <div class="gw-moods" id="gw-modes">
-        <button class="gw-mode-btn" type="button" data-mode="classic" aria-pressed="true">&#127919; Classic</button>
-        <button class="gw-mode-btn" type="button" data-mode="laststanding" aria-pressed="false">&#128081; Last Standing</button>
-        <button class="gw-mode-btn" type="button" data-mode="topn" aria-pressed="false">&#127942; Top N</button>
-      </div>
-      <div class="gw-topn-row" id="gw-topn-row" hidden>
-        <label>Pick top <input type="number" id="gw-topn-count" value="3" min="1" max="50"> winners</label>
-        <span class="gw-topn-progress" id="gw-topn-progress" hidden></span>
-      </div>
-    </div>
-
-    <!-- Theme/Mood -->
-    <div>
-      <div class="gw-section-label">Theme</div>
-      <div class="gw-moods" id="gw-moods">
-        <button class="gw-mood-btn" type="button" data-mood="festive" aria-pressed="true">&#127881; Festive</button>
-        <button class="gw-mood-btn" type="button" data-mood="cool" aria-pressed="false">&#10052; Cool</button>
-        <button class="gw-mood-btn" type="button" data-mood="pastel" aria-pressed="false">&#127800; Pastel</button>
-        <button class="gw-mood-btn" type="button" data-mood="fire" aria-pressed="false">&#128293; Fire</button>
-        <button class="gw-mood-btn" type="button" data-mood="dark" aria-pressed="false">&#127761; Dark</button>
-        <button class="gw-mood-btn" type="button" data-mood="neon" aria-pressed="false">&#9889; Neon</button>
-      </div>
-      <div class="gw-section-label" style="margin-top:10px">Game Themes</div>
-      <div class="gw-moods" id="gw-game-moods">
-        <button class="gw-mood-btn" type="button" data-mood="pubg" aria-pressed="false">&#128299; PUBG</button>
-        <button class="gw-mood-btn" type="button" data-mood="coc" aria-pressed="false">&#9876;&#65039; CoC</button>
-        <button class="gw-mood-btn" type="button" data-mood="minecraft" aria-pressed="false">&#129683; Minecraft</button>
-        <button class="gw-mood-btn" type="button" data-mood="amogus" aria-pressed="false">&#128125; Among Us</button>
-      </div>
-    </div>
-
-    <!-- Settings -->
-    <div>
-      <div class="gw-section-label">Settings</div>
-      <div style="display:flex;flex-direction:column;gap:10px">
-        <div class="gw-settings-strip">
-          <label><input type="checkbox" id="gw-sound" checked> Sound</label>
-          <label><input type="checkbox" id="gw-remove" checked> Remove winner from wheel</label>
-          <label><input type="checkbox" id="gw-dedup" checked> Remove duplicates</label>
+        <div class="gw-group">
+          <div class="gw-section-label">Spin speed</div>
+          <div class="gw-seg gw-seg-3" role="group" aria-label="Spin speed">
+            <button class="gw-seg-btn" type="button" data-speed="slow" aria-pressed="false">Slow</button>
+            <button class="gw-seg-btn" type="button" data-speed="normal" aria-pressed="true">Normal</button>
+            <button class="gw-seg-btn" type="button" data-speed="fast" aria-pressed="false">Fast</button>
+          </div>
         </div>
-        <div class="gw-speed-row">
-          <span>Speed:</span>
-          <button class="chip" type="button" data-speed="slow" aria-pressed="false">Slow</button>
-          <button class="chip" type="button" data-speed="normal" aria-pressed="true">Normal</button>
-          <button class="chip" type="button" data-speed="fast" aria-pressed="false">Fast</button>
+        <div class="gw-group">
+          <div class="gw-section-label">Entries</div>
+          <button class="btn gw-wide" type="button" id="glv-export-btn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg><span>Download entries (CSV)</span></button>
         </div>
+        <div class="gw-keys" aria-label="Keyboard shortcuts"><span><kbd>Space</kbd> Spin</span><span><kbd>F</kbd> Full screen</span><span><kbd>Esc</kbd> Exit</span></div>
       </div>
-    </div>
+    </section>
+  </div>
+  <div class="gw-toast" id="gw-toast" role="status" aria-live="polite" hidden></div>
+</div>
+<!-- gw:app:end -->
 
-    <!-- Winners log -->
-    <div id="gw-log-wrap" hidden>
-      <div class="gw-log-head">
-        <span>Winners</span>
-        <button class="btn" type="button" id="gw-clear-log" style="font-size:12px;padding:4px 10px">Clear</button>
-      </div>
-      <div class="gw-log" id="gw-log"></div>
-    </div>
+<p class="note prose">Names appear on the wheel as people join through the entry link. Press Spin (or the space bar) to draw. The winner is chosen with a secure random generator before the animation starts. Use the Entries tab to close or reopen entries, and download everything as CSV from Options.</p>
+</main>
 
+<!-- QR code modal (outside main so it overlays everything) -->
+<div class="gs-modal" id="glv-qr-modal" role="dialog" aria-modal="true" aria-labelledby="glv-qr-title" hidden>
+  <div class="gs-modal-box">
+    <button class="gs-icon-btn gs-modal-close" type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h2 class="gs-modal-title" id="glv-qr-title">Scan to enter</h2>
+    <p class="gs-modal-sub">Show this on screen or print it. Anyone who scans it lands on the entry page.</p>
+    <div class="gs-qr" id="glv-qr-box"></div>
+    <div class="gs-modal-actions">
+      <button class="gs-btn primary" type="button" id="glv-qr-png"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Download PNG</button>
+      <button class="gs-btn" type="button" id="glv-qr-copy"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy link</button>
+    </div>
   </div>
 </div>
 
-<p class="note prose">The wheel updates live as participants join using the entry link. Click ⚡ Spin to draw a winner. The winner is chosen with a secure random generator before the animation starts.</p>
-</main>
-
-<!-- Details modal outside main so it overlays everything including full screen -->
-<div id="glv-details-modal" hidden>
-  <div class="glv-modal-box">
-    <button class="glv-modal-close" id="glv-modal-close" type="button">✕</button>
-    <div class="glv-modal-title">🏆 <span id="glv-modal-winner-name"></span></div>
-    <div id="glv-modal-fields"></div>
+<!-- Winner details modal -->
+<div class="gs-modal" id="glv-details-modal" role="dialog" aria-modal="true" aria-labelledby="glv-modal-winner-name" hidden>
+  <div class="gs-modal-box">
+    <button class="gs-icon-btn gs-modal-close" id="glv-modal-close" type="button" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h2 class="gs-modal-title glv-modal-name"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-1.97 1.64C7.15 19.02 6 20.24 6 22M14 14.66V17c0 .55.47.98 1.97 1.64C16.85 19.02 18 20.24 18 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span id="glv-modal-winner-name"></span></h2>
+    <p class="gs-modal-sub">What this participant submitted</p>
+    <div class="glv-modal-rows" id="glv-modal-fields"></div>
   </div>
 </div>
 <footer id="site-footer">
@@ -345,258 +259,324 @@
 <script src="../js/layout.js" data-root="../" defer></script>
 <script src="../js/tools/giveaway-picker.js" defer></script>
 <script src="../js/giveaway-supabase.js"></script>
+<script src="../js/qr.js"></script>
 <script>
 (function () {
   'use strict';
-
-  var giveawayId = new URLSearchParams(window.location.search).get('id');
+  var U = window.gwUtil, esc = U.esc, icon = U.icon;
+  var giveawayId = new URLSearchParams(location.search).get('id');
+  var $ = function (id) { return document.getElementById(id); };
 
   /* Full-screen message (the overlay hides the page, so always offer a way out) */
-  function liveMessage(text, withSignIn) {
-    var box = document.getElementById('glv-loading');
-    box.innerHTML = '<div style="text-align:center;max-width:380px;padding:0 20px"><div style="font-size:40px;margin-bottom:10px">&#128274;</div>' +
-      '<div style="color:var(--text);font-weight:700;margin-bottom:6px" id="glv-msg-text"></div>' +
-      '<div style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
-      (withSignIn ? '<a class="btn primary" href="/login">Sign in</a>' : '') +
-      '<a class="btn" href="/tools/giveaway-create">My giveaways</a><a class="btn" href="/">Home</a></div></div>';
-    document.getElementById('glv-msg-text').textContent = text;
+  function liveMessage(title, text, withSignIn) {
+    var box = $('glv-loading');
+    box.hidden = false; box.style.display = '';
+    box.innerHTML = '<div class="glv-load-in"><div class="gs-wall-ico">' + icon('lock') + '</div>' +
+      '<div class="gs-wall-title">' + esc(title) + '</div><div class="gs-wall-text">' + esc(text) + '</div>' +
+      '<div class="glv-msg-actions">' + (withSignIn ? '<a class="gs-btn primary" href="/login">Sign in</a>' : '') +
+      '<a class="gs-btn" href="/tools/giveaway-create#mine">My giveaways</a><a class="gs-btn ghost" href="/">Home</a></div></div>';
   }
 
-  if (!giveawayId) { liveMessage('No giveaway was selected. Open one from My Giveaways.'); return; }
+  if (!giveawayId) { liveMessage('Missing giveaway', 'No giveaway was selected. Open one from My giveaways.'); return; }
 
-  var entryUrl    = location.origin + '/tools/giveaway-entry?id=' + giveawayId;
-  var joinedCount = 0;
-  var addedNames  = {};          // key → true
-  var entryDataMap = {};         // key → field_data object
-  var giveawayFields = [];       // [{id, label, type}, …] from giveaway record
-  var entryStatus = 'active';
+  var entryUrl = window.gwEntryUrl(giveawayId);
+  var seen = {};              /* name key → true */
+  var dataMap = {};           /* name key → { data, at } (first entry with that name wins) */
+  var uniqueCount = 0, rowCount = 0;
+  var rows = [];              /* every entry row from the last full fetch (for CSV) */
+  var raw = [], fields = [], settings = window.gwDefaultSettings();
+  var title = 'Giveaway', status = 'active', autoClosing = false;
 
-  /* ── Count pill ── */
-  function updateCountPill(n) {
-    var el = document.getElementById('glv-count-pill');
-    if (el) el.textContent = n + ' joined';
+  function keyOf(name) { return String(name).replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+  /* ── Header numbers ── */
+  function updateCount() {
+    var el = $('glv-count-pill');
+    if (el) el.textContent = uniqueCount + ' joined';
+    renderMeta();
   }
 
   /* ── Push a name into the wheel ── */
-  function pushName(name, fieldData) {
+  function pushName(name, fieldData, at) {
     if (!name) return;
-    var key = name.replace(/\s+/g, ' ').trim().toLowerCase();
-    if (addedNames[key]) {
-      if (fieldData !== undefined) entryDataMap[key] = fieldData || {};
+    var key = keyOf(name);
+    if (!key) return;
+    if (seen[key]) {
+      var cur = dataMap[key];
+      if (cur && (!cur.data || !Object.keys(cur.data).length) && fieldData) cur.data = fieldData;
       return;
     }
-    addedNames[key] = true;
-    entryDataMap[key] = fieldData || {};
-    joinedCount++;
-    updateCountPill(joinedCount);
+    seen[key] = true;
+    dataMap[key] = { data: fieldData || {}, at: at || '' };
+    uniqueCount++;
+    updateCount();
     if (window.gwAddParticipantExact) window.gwAddParticipantExact(name);
     else {
-      var ta  = document.getElementById('gw-bulk');
-      var btn = document.getElementById('gw-add-bulk');
-      if (ta && btn) { ta.value = name.trim(); btn.click(); }
+      var ta = $('gw-bulk'), btn = $('gw-add-bulk');
+      if (ta && btn) { ta.value = String(name).trim(); btn.click(); }
     }
   }
 
-  /* ── Copy button ── */
-  document.getElementById('glv-copy-btn').addEventListener('click', function () {
-    navigator.clipboard.writeText(entryUrl).catch(function () {});
-    this.textContent = '✓ Copied!';
-    var self = this;
-    setTimeout(function () { self.textContent = '📋 Copy'; }, 2000);
-  });
-
-  /* ── Refresh entries from DB ── */
-  async function refreshEntries(silent) {
-    var btn = document.getElementById('glv-refresh-btn');
-    if (!silent && btn) { btn.classList.add('spinning'); btn.disabled = true; }
-    try {
-      var entries = await window.gwDb.from('giveaway_entries')
-        .select('display_name, field_data').eq('giveaway_id', giveawayId)
-        .order('created_at', { ascending: true });
-      if (entries.data) {
-        entries.data.forEach(function (e) { pushName(e.display_name, e.field_data); });
-      }
-    } catch (e) {}
-    if (!silent && btn) { btn.classList.remove('spinning'); btn.disabled = false; }
+  /* ── Meta line: prize · winners · end time · duplicates ── */
+  function renderMeta() {
+    var el = $('glv-meta'); if (!el) return;
+    var parts = [];
+    if (settings.prize) parts.push('<span>Prize <b>' + esc(settings.prize) + '</b></span>');
+    if (settings.winners > 1) parts.push('<span>Winners <b>' + settings.winners + '</b></span>');
+    if (settings.ends_at) {
+      var cd = U.countdown(settings.ends_at);
+      parts.push(cd ? '<span>Entries close in <b>' + esc(cd) + '</b></span>'
+                    : '<span>Ended <b>' + esc(U.fmtDate(settings.ends_at)) + '</b></span>');
+    }
+    var dupes = rowCount - uniqueCount;
+    if (dupes > 0) parts.push('<span title="Entries with the same name share one slice on the wheel">' + dupes + ' duplicate name' + (dupes === 1 ? '' : 's') + ' merged</span>');
+    el.innerHTML = parts.join('');
+    el.hidden = !parts.length;
   }
-  document.getElementById('glv-refresh-btn').addEventListener('click', function () { refreshEntries(false); });
 
-  /* ── Status toggle (Open / Close entries) ── */
+  /* ── Status (Open / Closed) ── */
   function applyStatus(s) {
-    entryStatus = s;
-    var btn = document.getElementById('glv-status-btn');
-    var dot = document.getElementById('glv-live-dot');
+    status = s;
+    var btn = $('glv-status-btn'), dot = $('glv-live-dot'), txt = $('glv-live-text');
     if (btn) {
-      btn.className = 'btn glv-status-btn ' + (s === 'active' ? 'open' : 'closed');
-      btn.textContent = s === 'active' ? '🟢' : '🔴';
-      btn.title = s === 'active' ? 'Entries open — click to close' : 'Entries closed — click to open';
+      btn.className = 'gw-tbtn glv-status-btn ' + (s === 'active' ? 'open' : 'closed');
+      btn.innerHTML = '<i class="glv-sdot"></i><span>' + (s === 'active' ? 'Open' : 'Closed') + '</span>';
+      btn.title = s === 'active' ? 'Entries are open: click to close' : 'Entries are closed: click to reopen';
+      btn.setAttribute('aria-label', btn.title);
     }
-    if (dot) {
-      dot.style.background    = s === 'active' ? '#22c55e' : '#ef4444';
-      dot.style.boxShadow     = s === 'active' ? '' : 'none';
-      dot.style.animation     = s === 'active' ? '' : 'none';
+    if (dot) dot.classList.toggle('off', s !== 'active');
+    if (txt) txt.textContent = s === 'active' ? 'Live' : 'Entries closed';
+  }
+
+  async function setStatus(next, extra) {
+    var patch = { status: next };
+    if (extra) for (var k in extra) patch[k] = extra[k];
+    var r = await window.gwDb.from('giveaways').update(patch).eq('id', giveawayId).select('status').maybeSingle();
+    if (r.error || !r.data || r.data.status !== next) throw new Error((r.error && r.error.message) || 'Not saved');
+    applyStatus(next);
+  }
+
+  $('glv-status-btn').addEventListener('click', async function () {
+    var btn = this, next = status === 'active' ? 'closed' : 'active', extra = null;
+    if (next === 'active' && settings.ends_at && new Date(settings.ends_at).getTime() <= Date.now()) {
+      if (!(await U.confirm({ title: 'Reopen entries?', text: 'The end time has already passed. Reopening removes the end time so the giveaway stays open until you close it.', ok: 'Reopen' }))) return;
+      settings.ends_at = '';
+      extra = { fields: window.gwPack(fields, settings) };
+    }
+    btn.disabled = true;
+    try { await setStatus(next, extra); U.toast(next === 'active' ? 'Entries reopened' : 'Entries closed'); renderMeta(); }
+    catch (e) { U.toast('Could not change the status. Try again.'); }
+    btn.disabled = false;
+  });
+
+  /* ── Auto-close when the end time passes ── */
+  async function tick() {
+    renderMeta();
+    if (settings.ends_at && status === 'active' && !autoClosing && new Date(settings.ends_at).getTime() <= Date.now()) {
+      autoClosing = true;
+      try { await setStatus('closed'); U.toast('End time reached: entries closed'); } catch (e) { autoClosing = false; }
     }
   }
 
-  document.getElementById('glv-status-btn').addEventListener('click', async function () {
-    var newStatus = entryStatus === 'active' ? 'closed' : 'active';
-    this.disabled = true;
+  /* ── Copy / share / QR ── */
+  $('glv-copy-btn').addEventListener('click', function () {
+    var btn = this;
+    U.copy(entryUrl).then(function (ok) {
+      U.flash(btn, icon(ok ? 'check' : 'alert') + '<span>' + (ok ? 'Copied' : 'Press Ctrl+C') + '</span>');
+      U.toast(ok ? 'Entry link copied' : 'Copy failed: select the link and copy it');
+    });
+  });
+  var shareBtn = $('glv-share-btn');
+  if (shareBtn && navigator.share) {
+    shareBtn.hidden = false;
+    shareBtn.addEventListener('click', function () {
+      navigator.share({ title: title, text: 'Enter the giveaway: ' + title, url: entryUrl }).catch(function () {});
+    });
+  }
+  $('glv-entry-open').href = entryUrl;
+  $('glv-manage-link').href = window.gwManageUrl(giveawayId);
+  $('glv-entry-link').textContent = entryUrl;
+
+  var qrModal = $('glv-qr-modal');
+  function openQR() {
+    var svg;
+    try { svg = window.cnkQR.svg(entryUrl, { margin: 0 }); } catch (e) { U.toast('Could not draw the QR code'); return; }
+    $('glv-qr-box').innerHTML = svg;
+    $('glv-qr-title').textContent = title;
+    openModal(qrModal);
+  }
+  $('glv-qr-btn').addEventListener('click', openQR);
+  $('glv-qr-png').addEventListener('click', function () {
     try {
-      var r = await window.gwDb.from('giveaways')
-        .update({ status: newStatus })
-        .eq('id', giveawayId)
-        .select('status').maybeSingle();
-      if (r.data && r.data.status === newStatus) {
-        applyStatus(newStatus);
+      var a = document.createElement('a');
+      a.href = window.cnkQR.png(entryUrl, 1024, { margin: 4 });
+      a.download = 'giveaway-qr-' + U.safeName(title) + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { U.toast('Could not create the image'); }
+  });
+  $('glv-qr-copy').addEventListener('click', function () {
+    var btn = this;
+    U.copy(entryUrl).then(function (ok) { U.flash(btn, icon('check') + '<span>' + (ok ? 'Copied' : 'Failed') + '</span>'); });
+  });
+
+  /* ── Modals ── */
+  var lastFocus = null;
+  function openModal(m) {
+    lastFocus = document.activeElement;
+    var target = document.fullscreenElement || document.body;   /* inside full screen only that element shows */
+    if (m.parentNode !== target) target.appendChild(m);
+    m.hidden = false;
+    var c = m.querySelector('.gs-modal-close'); if (c) try { c.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeModal(m) {
+    m.hidden = true;
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+  }
+  [qrModal, $('glv-details-modal')].forEach(function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
+    m.querySelector('.gs-modal-close').addEventListener('click', function () { closeModal(m); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    [qrModal, $('glv-details-modal')].forEach(function (m) { if (!m.hidden) { closeModal(m); e.stopPropagation(); } });
+  }, true);
+
+  /* ── Winner details ── */
+  function showDetails(winnerName) {
+    var entry = dataMap[keyOf(winnerName)] || { data: {}, at: '' }, data = entry.data || {};
+    $('glv-modal-winner-name').textContent = winnerName;
+    var box = $('glv-modal-fields'), html = '';
+    fields.forEach(function (f) {
+      var val = data[f.label];
+      if (val === undefined || val === null || val === '') return;
+      html += '<div class="glv-modal-row"><div class="glv-modal-label">' + esc(f.label) + '</div><div class="glv-modal-value">' + esc(val) + '</div></div>';
+    });
+    if (entry.at) html += '<div class="glv-modal-row"><div class="glv-modal-label">Joined</div><div class="glv-modal-value">' + esc(U.fmtDate(entry.at)) + '</div></div>';
+    if (!html) html = '<p class="gs-hint">No extra details were submitted by this participant.</p>';
+    box.innerHTML = html;
+    openModal($('glv-details-modal'));
+  }
+  $('glv-winner-details-btn').addEventListener('click', function () { var n = ($('gw-winner-name') || {}).textContent; if (n) showDetails(n); });
+  $('glv-grand-details-btn').addEventListener('click', function () { var n = ($('gw-grand-name') || {}).textContent; if (n) showDetails(n); });
+
+  /* Show "View details" only while the matching winner overlay is open */
+  [['gw-winner-overlay', 'glv-winner-details-btn'], ['gw-grand-overlay', 'glv-grand-details-btn']].forEach(function (p) {
+    var overlay = $(p[0]), btn = $(p[1]);
+    if (!overlay || !btn) return;
+    function sync() { btn.hidden = overlay.hidden; }
+    new MutationObserver(sync).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+    sync();
+  });
+
+  /* ── CSV export ── */
+  $('glv-export-btn').addEventListener('click', function () {
+    if (!rows.length) { U.toast('No entries to export yet'); return; }
+    var head = ['#', 'Name'].concat(fields.map(function (f) { return f.label; })).concat(['Joined']);
+    var out = [head].concat(rows.map(function (r, i) {
+      var d = r.field_data || {};
+      return [i + 1, r.display_name].concat(fields.map(function (f) { return d[f.label] == null ? '' : d[f.label]; })).concat([r.created_at || '']);
+    }));
+    U.csv('entries-' + U.safeName(title) + '.csv', out);
+    U.toast('Downloaded ' + rows.length + ' entries');
+  });
+
+  /* ── Entries from the database ── */
+  var refreshing = false;
+  async function refreshEntries(manual) {
+    if (refreshing) return;
+    refreshing = true;
+    var btn = $('glv-refresh-btn');
+    if (manual && btn) { btn.classList.add('spinning'); btn.disabled = true; }
+    var ok = false;
+    try {
+      var r = await window.gwDb.from('giveaway_entries').select('display_name, field_data, created_at')
+        .eq('giveaway_id', giveawayId).order('created_at', { ascending: true });
+      if (r.data) {
+        ok = true;
+        rows = r.data; rowCount = r.data.length;
+        r.data.forEach(function (e) { pushName(e.display_name, e.field_data, e.created_at); });
+        renderMeta();
       }
     } catch (e) {}
-    this.disabled = false;
-  });
+    if (manual && btn) { btn.classList.remove('spinning'); btn.disabled = false; U.toast(ok ? 'Up to date · ' + uniqueCount + ' joined' : 'Could not refresh. Check your connection.'); }
+    refreshing = false;
+  }
+  $('glv-refresh-btn').addEventListener('click', function () { refreshEntries(true); });
 
-  /* ── Details modal ── */
-  function showDetails(winnerName) {
-    var key  = winnerName.trim().toLowerCase();
-    var data = entryDataMap[key] || {};
-    document.getElementById('glv-modal-winner-name').textContent = winnerName;
-    var fieldsEl = document.getElementById('glv-modal-fields');
-    fieldsEl.innerHTML = '';
-    var hasData = false;
-    giveawayFields.forEach(function (f) {
-      var val = data[f.label] !== undefined ? data[f.label] : data[f.id];
-      if (val === undefined || val === null || val === '') return;
-      hasData = true;
-      var row = document.createElement('div');
-      row.className = 'glv-modal-row';
-      row.innerHTML =
-        '<div class="glv-modal-label">' + String(f.label).replace(/</g,'&lt;') + '</div>' +
-        '<div class="glv-modal-value">'  + String(val).replace(/</g,'&lt;').replace(/\n/g,'<br>') + '</div>';
-      fieldsEl.appendChild(row);
-    });
-    if (!hasData) {
-      fieldsEl.innerHTML = '<div style="color:var(--muted);font-size:13px;margin-top:4px">No extra details were submitted by this participant.</div>';
-    }
-    var modal = document.getElementById('glv-details-modal');
-    /* Move modal inside fullscreen element so it shows in full screen mode */
-    var fsEl = document.fullscreenElement;
-    var target = fsEl || document.body;
-    if (modal.parentNode !== target) target.appendChild(modal);
-    modal.hidden = false;
+  async function refreshStatus() {
+    try {
+      var r = await window.gwDb.from('giveaways').select('status').eq('id', giveawayId).maybeSingle();
+      if (r.data && r.data.status && r.data.status !== status) applyStatus(r.data.status);
+    } catch (e) {}
   }
 
-  document.getElementById('glv-modal-close').addEventListener('click', function () {
-    document.getElementById('glv-details-modal').hidden = true;
-  });
-  document.getElementById('glv-details-modal').addEventListener('click', function (e) {
-    if (e.target === this) this.hidden = true;
-  });
-
-  document.getElementById('glv-winner-details-btn').addEventListener('click', function () {
-    var n = (document.getElementById('gw-winner-name') || {}).textContent;
-    if (n) showDetails(n);
-  });
-  document.getElementById('glv-grand-details-btn').addEventListener('click', function () {
-    var n = (document.getElementById('gw-grand-name') || {}).textContent;
-    if (n) showDetails(n);
-  });
-
-  /* ── Watch winner overlays → show Details button ── */
-  (function startOverlayWatch() {
-    var pairs = [
-      ['gw-winner-overlay', 'glv-winner-details-btn'],
-      ['gw-grand-overlay',  'glv-grand-details-btn']
-    ];
-    function run() {
-      setInterval(function () {
-        pairs.forEach(function (p) {
-          var overlay = document.getElementById(p[0]);
-          var btn     = document.getElementById(p[1]);
-          if (!overlay || !btn) return;
-          var visible = !overlay.hidden && getComputedStyle(overlay).display !== 'none';
-          btn.hidden = !visible;
-        });
-      }, 150);
-    }
-    /* Fire immediately if already loaded, otherwise wait */
-    if (document.readyState === 'complete') run();
-    else window.addEventListener('load', run);
-  })();
-
-  /* ── Wait for picker.js deferred init ── */
-  function waitForPicker(cb) {
-    if (document.readyState === 'complete') {
-      setTimeout(cb, 50);
-    } else {
-      window.addEventListener('load', function () { setTimeout(cb, 50); });
-    }
+  function whenPickerReady(cb) {
+    var n = 0;
+    (function wait() {
+      if (window.gwPicker && window.gwAddParticipantExact) return cb();
+      if (++n > 60) return cb();
+      setTimeout(wait, 50);
+    })();
   }
 
-  waitForPicker(async function () {
-    /* Show entry link */
-    var linkBox = document.getElementById('glv-entry-link');
-    if (linkBox) linkBox.textContent = entryUrl;
-
+  /* ── Boot ── */
+  whenPickerReady(async function () {
     /* Only the creator runs the live wheel (it lists every participant's details) */
     var session = null;
     try { session = await window.gwGetSession(); } catch (e) {}
     if (!session || !session.user) {
-      if (window.gwSetRedirect) window.gwSetRedirect(window.location.pathname + window.location.search);
-      liveMessage('Sign in to open the live wheel.', true);
+      if (window.gwSetRedirect) window.gwSetRedirect(location.pathname + location.search);
+      liveMessage('Sign in to open the live wheel', 'Only the person who created this giveaway can open it.', true);
       return;
     }
 
-    /* Load giveaway info (now includes fields + status) */
     var gv;
     try {
-      gv = await window.gwDb.from('giveaways')
-        .select('title,description,status,fields,creator_id')
-        .eq('id', giveawayId).maybeSingle();
+      gv = await window.gwDb.from('giveaways').select('title,description,status,fields,creator_id').eq('id', giveawayId).maybeSingle();
     } catch (e) { gv = { error: e }; }
+    if (gv.error) { liveMessage('Could not load the giveaway', 'Check your connection and refresh the page.'); return; }
+    if (!gv.data) { liveMessage('Giveaway not found', 'The link may be wrong, or the giveaway was deleted.'); return; }
+    if (gv.data.creator_id !== session.user.id) { liveMessage('Creator only', 'Only the giveaway creator can open the live wheel.'); return; }
 
-    if (gv.error) { liveMessage('Could not load this giveaway. Check your connection and refresh.'); return; }
-    if (!gv.data) { liveMessage('Giveaway not found. The link may be wrong or the giveaway was deleted.'); return; }
-    if (gv.data.creator_id !== session.user.id) { liveMessage('Only the giveaway creator can open the live wheel.'); return; }
+    raw = gv.data.fields;
+    var u = window.gwUnpack(raw); fields = u.fields; settings = u.settings;
+    title = gv.data.title || 'Giveaway';
+    applyStatus(gv.data.status === 'closed' ? 'closed' : 'active');
 
-    giveawayFields = Array.isArray(gv.data.fields) ? gv.data.fields : [];
-    applyStatus(gv.data.status || 'active');
+    document.title = title + ' · Live wheel — ChaNaKu';
+    $('glv-page-title').textContent = title;
+    $('glv-page-emoji').textContent = settings.emoji;
+    var desc = $('glv-page-desc');
+    if (gv.data.description) desc.textContent = gv.data.description;
+    else desc.textContent = 'Names appear on the wheel as people join through the entry link.';
 
-    var title = gv.data.title || 'Live Wheel';
-    document.title = title + ' — Live | ChaNaKu';
-    var h1 = document.getElementById('glv-page-title');
-    if (h1) h1.textContent = title;
-    var desc = document.getElementById('glv-page-desc');
-    if (desc && gv.data.description) desc.textContent = gv.data.description;
-
-    /* Load existing entries (with field_data) */
-    var entries = await window.gwDb.from('giveaway_entries')
-      .select('display_name, field_data').eq('giveaway_id', giveawayId)
-      .order('created_at', { ascending: true });
-
-    if (entries.data && entries.data.length) {
-      entries.data.forEach(function (e) { pushName(e.display_name, e.field_data); });
+    if (window.gwPicker) {
+      if (settings.prize) window.gwPicker.setPrize(settings.prize);
+      if (settings.winners > 1) window.gwPicker.setMode('topn', settings.winners);
     }
 
-    /* Hide loading overlay */
-    var loader = document.getElementById('glv-loading');
-    if (loader) loader.style.display = 'none';
+    await refreshEntries(false);
+    renderMeta();
+    $('glv-loading').style.display = 'none';
+    tick();
 
-    /* Subscribe realtime */
     window.gwDb.channel('glv-' + giveawayId)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'giveaway_entries',
-        filter: 'giveaway_id=eq.' + giveawayId
-      }, function (payload) {
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'giveaway_entries', filter: 'giveaway_id=eq.' + giveawayId }, function (payload) {
         if (payload.new && payload.new.display_name) {
-          pushName(payload.new.display_name, payload.new.field_data);
+          rowCount++;
+          rows.push(payload.new);
+          pushName(payload.new.display_name, payload.new.field_data, payload.new.created_at);
+          renderMeta();
         }
       })
       .subscribe();
 
-    /* Auto-poll every 5s — fallback if Realtime drops (silent, no UI change) */
-    setInterval(function () { refreshEntries(true); }, 5000);
+    /* Fallback if realtime drops: poll entries every 5s, status every 15s, end-time check every second */
+    var polls = 0;
+    setInterval(function () { if (document.hidden) return; refreshEntries(false); if (++polls % 3 === 0) refreshStatus(); }, 5000);
+    setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshEntries(false); refreshStatus(); } });
   });
-
 })();
 </script>
 </body>

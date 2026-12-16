@@ -33,61 +33,82 @@
 <main id="main" class="wrap">
 <div class="gs-wrap">
 
-  <div id="gs-loading" class="gs-loading">Loading…</div>
+  <div id="gs-loading" class="gs-loading" role="status"><i class="gs-spin"></i><span>Loading giveaway…</span></div>
 
   <div id="gs-not-found" hidden class="gs-auth-wall">
-    <div style="font-size:40px;margin-bottom:12px">❌</div>
-    <div style="font-weight:700;margin-bottom:8px">Giveaway not found</div>
-    <div style="color:var(--muted);font-size:14px">This link may be invalid or the giveaway has ended.</div>
+    <div class="gs-wall-ico" id="gs-nf-ico"></div>
+    <div class="gs-wall-title" id="gs-nf-title">Giveaway not found</div>
+    <div class="gs-wall-text" id="gs-nf-text">This link may be invalid, or entries have closed.</div>
+    <div class="gs-wall-actions" id="gs-nf-actions"></div>
   </div>
 
   <div id="gs-main" hidden>
 
-    <!-- Header -->
-    <div style="text-align:center;margin-bottom:28px">
-      <div style="font-size:40px;margin-bottom:12px">🎁</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;line-height:1.1;margin-bottom:8px" id="gs-title"></div>
-      <div style="color:var(--muted);font-size:14px" id="gs-desc"></div>
+    <header class="ge-hero">
+      <div class="ge-emoji" id="ge-emoji" aria-hidden="true">🎁</div>
+      <div class="ge-meta" id="ge-meta"></div>
+      <h1 class="ge-title" id="gs-title"></h1>
+      <p class="ge-desc" id="gs-desc" hidden></p>
+      <div class="ge-prize" id="ge-prize" hidden></div>
+    </header>
+
+    <div class="gs-alert info" id="ge-host" hidden>
+      <span data-ico="eye"></span>
+      <span>This is your join page. <a id="ge-host-live" href="#">Open the live wheel</a> · <a id="ge-host-entries" href="#">See entries</a></span>
     </div>
 
+    <section class="ge-card" id="ge-rules-card" hidden>
+      <h2>How to enter</h2>
+      <ol class="ge-rules" id="ge-rules"></ol>
+    </section>
+
     <!-- Already entered -->
-    <div id="gs-already-entered" hidden class="gs-auth-wall">
-      <div style="font-size:48px;margin-bottom:12px">✅</div>
-      <div style="font-weight:700;font-size:18px;margin-bottom:8px">You're already entered!</div>
-      <div style="color:var(--muted);font-size:14px">Your entry has been registered. Good luck! 🍀</div>
+    <div id="gs-already-entered" hidden class="ge-card ge-done">
+      <div class="ge-done-ico" aria-hidden="true">✅</div>
+      <h2>You're already entered!</h2>
+      <div class="ge-name" id="ge-entered-name" hidden></div>
+      <p>Your entry has been registered. Good luck! 🍀</p>
+      <div class="ge-share" data-share></div>
+    </div>
+
+    <!-- Closed / ended -->
+    <div id="ge-closed" hidden class="ge-card ge-done">
+      <div class="ge-done-ico" aria-hidden="true" style="background:var(--bg-2);border-color:var(--line)" data-ico="lock"></div>
+      <h2>Entries are closed</h2>
+      <p id="ge-closed-text">This giveaway is no longer accepting entries. Thanks for your interest!</p>
     </div>
 
     <!-- Entry form — no login required -->
     <div id="gs-form-wrap" hidden>
-      <div class="gs-card">
-        <div class="gs-card-title">Your entry</div>
-        <form id="gs-entry-form" novalidate>
+      <div class="ge-card">
+        <h2>Your entry</h2>
+        <form id="gs-entry-form" novalidate autocomplete="on">
           <div class="gs-field">
-            <label class="gs-label" for="gs-display-name">Display name *</label>
-            <input class="gs-input" type="text" id="gs-display-name" placeholder="e.g. Kasun Gaming" required maxlength="80">
+            <label class="gs-label" for="gs-display-name"><span>Display name<span class="gs-req">*</span></span><small>shown on the wheel</small></label>
+            <input class="gs-input" type="text" id="gs-display-name" placeholder="e.g. Kasun Gaming" required maxlength="80" autocomplete="nickname" aria-describedby="gs-display-name-err">
+            <div class="gs-err" id="gs-display-name-err" hidden></div>
           </div>
           <div id="gs-custom-fields"></div>
-          <div id="gs-entry-alert" hidden style="margin-bottom:12px"></div>
-          <button class="gs-btn primary" type="submit" id="gs-enter-btn" style="width:100%;font-size:15px;padding:13px">
-            🎯 Enter Giveaway
-          </button>
+          <div id="gs-entry-alert" role="alert" hidden></div>
+          <button class="gs-btn primary lg block" type="submit" id="gs-enter-btn"><span data-ico="target"></span><span id="gs-enter-label">Enter giveaway</span></button>
         </form>
       </div>
-      <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--muted)">
-        No login required · Anyone with this link can enter
-      </div>
+      <div class="ge-foot"><span>No login required · Anyone with this link can enter</span></div>
     </div>
 
     <!-- Success -->
-    <div id="gs-success" hidden class="gs-card" style="text-align:center;padding:44px">
-      <div style="font-size:56px;margin-bottom:14px">🎉</div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px">You're in!</div>
-      <div style="color:var(--muted);font-size:15px">Entry registered. Good luck! 🍀</div>
+    <div id="gs-success" hidden class="ge-card ge-done">
+      <div class="ge-done-ico" aria-hidden="true">🎉</div>
+      <h2>You're in!</h2>
+      <div class="ge-name" id="ge-success-name"></div>
+      <p id="ge-success-text">Entry registered. Good luck! 🍀</p>
+      <div class="ge-share" data-share></div>
     </div>
 
   </div>
 </div>
 </main>
+
 <footer id="site-footer">
 <div class="wrap foot"><div><div class="foot-brand"><img src="../assets/logo.webp" alt="" width="30" height="30">ChaNaKu</div><p class="foot-note">Free browser tools and games for creators and gamers. Your text, passwords and images stay on your device.</p></div><nav aria-label="Explore"><h4>Explore</h4><a href="/tools">Tools</a><a href="/games">Games</a></nav><nav aria-label="Community"><h4>Community</h4><a href="/socials">Socials</a><a href="/partners">Partners</a></nav><nav aria-label="Info"><h4>Info</h4><a href="/about">About</a><a href="/privacy">Privacy</a></nav><div class="foot-copy"><span>© 2026 ChaNaKu</span><span>Made with care in Sri Lanka</span></div></div>
 </footer>
@@ -95,121 +116,253 @@
 <script>
 (function () {
   'use strict';
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  var U = window.gwUtil, esc = U.esc, icon = U.icon;
+  var $ = function (id) { return document.getElementById(id); };
+  document.querySelectorAll('[data-ico]').forEach(function (el) { el.innerHTML = icon(el.dataset.ico); });
 
-  var giveawayId = new URLSearchParams(window.location.search).get('id');
-  var giveaway = null;
+  var giveawayId = new URLSearchParams(location.search).get('id');
   var LS_KEY = giveawayId ? 'gw_entered_' + giveawayId : null;
+  var NAME_KEY = 'gw_last_name';
+  var giveaway = null, fields = [], settings = window.gwDefaultSettings();
+  var entryCount = null, state = '', submitting = false, timer = 0, formBuilt = false;
 
-  if (!giveawayId) {
-    document.getElementById('gs-loading').hidden = true;
-    document.getElementById('gs-not-found').hidden = false;
-    return;
+  function notFound(o) {
+    $('gs-loading').hidden = true; $('gs-main').hidden = true;
+    $('gs-nf-ico').innerHTML = icon(o.icon || 'search');
+    $('gs-nf-title').textContent = o.title; $('gs-nf-text').textContent = o.text;
+    $('gs-nf-actions').innerHTML = o.actions || '';
+    $('gs-not-found').hidden = false;
+    var retry = $('gs-nf-retry'); if (retry) retry.addEventListener('click', function () { location.reload(); });
+    var si = $('gs-nf-signin'); if (si) si.addEventListener('click', function () { window.gwSetRedirect(location.href); location.href = '/login'; });
   }
 
-  /* Check if already entered (localStorage) */
-  var alreadyEntered = false;
-  try { alreadyEntered = !!localStorage.getItem(LS_KEY); } catch(e) {}
+  if (!giveawayId) { notFound({ title: 'No giveaway selected', text: 'This link is missing its giveaway code. Ask the host for the full link.', actions: '<a class="gs-btn" href="/">Home</a>' }); return; }
 
-  async function loadGiveaway() {
-    var r;
+  /* what this browser entered before (name kept so we can show it) */
+  function enteredBefore() {
     try {
-      r = await window.gwDb.from('giveaways').select('*')
-        .eq('id', giveawayId).eq('status', 'active').maybeSingle();
-    } catch (err) { r = { error: err }; }
+      var v = localStorage.getItem(LS_KEY); if (!v) return null;
+      try { var o = JSON.parse(v); return o && typeof o === 'object' ? o : { n: '' }; } catch (e) { return { n: '' }; }
+    } catch (e) { return null; }
+  }
 
-    document.getElementById('gs-loading').hidden = true;
+  async function load() {
+    var r, session = null;
+    try { r = await window.gwDb.from('giveaways').select('*').eq('id', giveawayId).maybeSingle(); } catch (err) { r = { error: err }; }
+    try { session = await window.gwGetSession(); } catch (e) {}
 
     if (r.error) {
-      var nf = document.getElementById('gs-not-found');
-      nf.querySelector('div:last-child').textContent = 'Could not load this giveaway. Check your connection and refresh the page.';
-      nf.hidden = false; return;
+      notFound({ icon: 'alert', title: 'Could not load this giveaway', text: 'Check your connection and try again.', actions: '<button class="gs-btn primary" type="button" id="gs-nf-retry">' + icon('refresh') + 'Try again</button>' });
+      return;
     }
-    if (!r.data) { document.getElementById('gs-not-found').hidden = false; return; }
-    giveaway = r.data;
-    document.getElementById('gs-main').hidden = false;
-    document.getElementById('gs-title').textContent = giveaway.title;
-    document.getElementById('gs-desc').textContent = giveaway.description || '';
-    document.title = giveaway.title + ' — ChaNaKu';
-
-    if (alreadyEntered) {
-      document.getElementById('gs-already-entered').hidden = false;
+    if (!r.data) {
+      var signedOut = !session || !session.user;
+      notFound({
+        title: 'Giveaway not found',
+        text: signedOut ? 'This link may be wrong or the giveaway was removed. If the host asked you to sign in first, sign in and this page will open.' : 'This link may be invalid, or the giveaway was removed.',
+        actions: (signedOut ? '<button class="gs-btn primary" type="button" id="gs-nf-signin">Sign in</button>' : '') + '<a class="gs-btn" href="/">Home</a>'
+      });
       return;
     }
 
-    showForm();
+    giveaway = r.data;
+    var u = window.gwUnpack(giveaway.fields); fields = u.fields; settings = u.settings;
+    document.title = giveaway.title + ' · Giveaway — ChaNaKu';
+    $('gs-loading').hidden = true; $('gs-main').hidden = false;
+
+    $('ge-emoji').textContent = settings.emoji;
+    $('gs-title').textContent = giveaway.title;
+    var d = $('gs-desc'); d.textContent = giveaway.description || ''; d.hidden = !giveaway.description;
+    if (settings.prize) { var pz = $('ge-prize'); pz.innerHTML = icon('gift') + '<span><small>Prize</small>' + esc(settings.prize) + '</span>'; pz.hidden = false; }
+    if (settings.rules.length) { $('ge-rules').innerHTML = settings.rules.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); $('ge-rules-card').hidden = false; }
+
+    if (session && session.user && session.user.id === giveaway.creator_id) {
+      $('ge-host-live').href = window.gwLiveUrl(giveaway.id); $('ge-host-entries').href = window.gwManageUrl(giveaway.id); $('ge-host').hidden = false;
+    }
+    if (session && session.user && !$('gs-display-name').value) {
+      var m = session.user.user_metadata || {}; prefill = m.full_name || m.name || m.display_name || '';
+    }
+
+    refreshState();
+    timer = setInterval(tick, 1000);
+
+    /* social proof: how many have joined (silent if not allowed) */
+    window.gwDb.from('giveaway_entries').select('id', { count: 'exact', head: true }).eq('giveaway_id', giveaway.id).then(function (c) {
+      if (c && c.count != null) { entryCount = c.count; renderMeta(); }
+    }, function () {});
+  }
+  var prefill = '';
+
+  /* ── State: form | entered | closed | success ── */
+  function isClosed() { return giveaway.status === 'closed' || (settings.ends_at && new Date(settings.ends_at).getTime() <= Date.now()); }
+
+  function refreshState() {
+    var was = enteredBefore();
+    var next = state === 'success' ? 'success' : isClosed() ? 'closed' : (was && settings.one_per_device) ? 'entered' : 'form';
+    if (next === state) { renderMeta(); return; }
+    state = next;
+    $('gs-form-wrap').hidden = state !== 'form';
+    $('gs-already-entered').hidden = state !== 'entered';
+    $('ge-closed').hidden = state !== 'closed';
+    $('gs-success').hidden = state !== 'success';
+    if (state === 'closed') {
+      var ended = settings.ends_at && new Date(settings.ends_at).getTime() <= Date.now();
+      $('ge-closed-text').textContent = (ended ? 'This giveaway ended on ' + U.fmtDate(settings.ends_at) + '. ' : 'The host has closed entries. ') + 'Thanks for your interest!';
+    }
+    if (state === 'entered') {
+      var nm = $('ge-entered-name'); if (was && was.n) { nm.textContent = was.n; nm.hidden = false; }
+      buildShare();
+    }
+    if (state === 'form') buildForm();
+    renderMeta();
   }
 
-  function showForm() {
-    document.getElementById('gs-form-wrap').hidden = false;
+  function renderMeta() {
+    var html = '', closed = isClosed();
+    html += closed ? '<span class="gs-pill bad"><span class="gs-dot"></span>Closed</span>' : '<span class="gs-pill ok"><span class="gs-dot"></span>Open</span>';
+    if (settings.ends_at && !closed) { var cd = U.countdown(settings.ends_at); if (cd) html += '<span class="gs-pill warn">' + icon('clock') + 'Closes in ' + esc(cd) + '</span>'; }
+    if (settings.winners > 1) html += '<span class="gs-pill cool">' + icon('trophy') + settings.winners + ' winners</span>';
+    if (entryCount != null && entryCount > 0) html += '<span class="gs-pill">' + icon('users') + entryCount + (entryCount === 1 ? ' entry' : ' entries') + '</span>';
+    $('ge-meta').innerHTML = html;
+  }
+  function tick() { if (!giveaway) return; refreshState(); renderMeta(); }
 
-    /* render custom fields */
-    var gFields = giveaway.fields || [];
-    document.getElementById('gs-custom-fields').innerHTML = gFields.map(function (f, i) {
-      return '<div class="gs-field">' +
-        '<label class="gs-label" for="gcf-' + i + '">' + esc(f.label) + (f.required ? ' *' : '') + '</label>' +
-        '<input class="gs-input" type="' + esc(f.type || 'text') + '" id="gcf-' + i + '"' +
-          (f.required ? ' required' : '') + ' maxlength="200">' +
-      '</div>';
-    }).join('');
+  /* ── Form ── */
+  function fieldHTML(f, i) {
+    var id = 'gcf-' + i, req = f.required ? '<span class="gs-req">*</span>' : '', help = f.help ? '<div class="gs-hint" id="' + id + '-help">' + esc(f.help) + '</div>' : '';
+    var desc = ' aria-describedby="' + id + '-err' + (f.help ? ' ' + id + '-help' : '') + '"';
+    var err = '<div class="gs-err" id="' + id + '-err" hidden></div>';
+    if (f.type === 'checkbox') {
+      return '<div class="gs-field"><label class="gs-check" for="' + id + '"><input type="checkbox" id="' + id + '"' + (f.required ? ' required' : '') + desc + '><span>' + esc(f.label) + req + '</span></label>' + help + err + '</div>';
+    }
+    var ctl;
+    if (f.type === 'textarea') ctl = '<textarea class="gs-textarea" id="' + id + '" rows="3" maxlength="500"' + (f.required ? ' required' : '') + desc + '></textarea>';
+    else if (f.type === 'select') ctl = '<select class="gs-select" id="' + id + '"' + (f.required ? ' required' : '') + desc + '><option value="">Choose…</option>' + (f.options || []).map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>';
+    else {
+      var type = ['text', 'tel', 'number', 'email', 'url'].indexOf(f.type) >= 0 ? f.type : 'text';
+      var extra = type === 'tel' ? ' inputmode="tel" autocomplete="tel"' : type === 'email' ? ' autocomplete="email" inputmode="email"' : type === 'url' ? ' inputmode="url" autocomplete="url" placeholder="https://"' : type === 'number' ? ' inputmode="numeric"' : '';
+      ctl = '<input class="gs-input" type="' + type + '" id="' + id + '" maxlength="200"' + extra + (f.required ? ' required' : '') + desc + '>';
+    }
+    return '<div class="gs-field"><label class="gs-label" for="' + id + '"><span>' + esc(f.label) + req + '</span></label>' + ctl + help + err + '</div>';
+  }
 
-    /* submit */
-    document.getElementById('gs-entry-form').addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var displayName = document.getElementById('gs-display-name').value.trim();
-      if (!displayName) { showAlert('Please enter your display name.'); return; }
+  function buildForm() {
+    if (formBuilt) return; formBuilt = true;
+    $('gs-custom-fields').innerHTML = fields.map(fieldHTML).join('');
+    var nameInput = $('gs-display-name');
+    var saved = ''; try { saved = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+    if (!nameInput.value) nameInput.value = (saved || prefill || '').slice(0, 80);
 
-      var fieldData = {};
-      var valid = true;
-      (giveaway.fields || []).forEach(function (f, i) {
-        var inp = document.getElementById('gcf-' + i);
-        var val = inp ? inp.value.trim() : '';
-        if (f.required && !val) { valid = false; if (inp) inp.focus(); }
-        fieldData[f.label] = val;
+    var form = $('gs-entry-form');
+    form.addEventListener('input', function (e) { clearFieldErr(e.target); hideAlert(); });
+    form.addEventListener('change', function (e) { clearFieldErr(e.target); });
+    form.addEventListener('focusout', function (e) { var t = e.target; if (t && t.id && (t.value || t.type === 'checkbox') && t.id !== 'gs-enter-btn') validateOne(t, false); });
+    form.addEventListener('submit', onSubmit);
+  }
+
+  function ctlFor(i) { return $('gcf-' + i); }
+  function setFieldErr(el, msg) {
+    el.setAttribute('aria-invalid', 'true');
+    var err = $(el.id + '-err'); if (err) { err.textContent = msg; err.hidden = false; }
+  }
+  function clearFieldErr(el) {
+    if (!el || !el.id) return;
+    el.removeAttribute('aria-invalid');
+    var err = $(el.id + '-err'); if (err) err.hidden = true;
+  }
+  function typeMsg(t, label) {
+    return t === 'email' ? 'Enter a valid email address.' : t === 'number' ? 'Enter a number.' : t === 'url' ? 'Enter a full link starting with https://' : t === 'tel' ? 'Enter a valid phone number.' : 'Check "' + label + '".';
+  }
+  /* returns true when ok */
+  function validateOne(el, force) {
+    clearFieldErr(el);
+    if (el.id === 'gs-display-name') {
+      if (!el.value.trim()) { if (force) setFieldErr(el, 'Please enter your display name.'); return !force; }
+      return true;
+    }
+    var i = parseInt(el.id.replace('gcf-', ''), 10), f = fields[i]; if (!f) return true;
+    var val = f.type === 'checkbox' ? (el.checked ? 'Yes' : '') : el.value.trim();
+    if (f.required && !val) { if (force) setFieldErr(el, f.type === 'checkbox' ? 'Please tick this box to continue.' : f.type === 'select' ? 'Please choose an option.' : 'This field is required.'); return !force; }
+    if (val && (f.type === 'email' || f.type === 'number' || f.type === 'url') && !el.checkValidity()) { setFieldErr(el, typeMsg(f.type, f.label)); return false; }
+    if (val && f.type === 'tel' && (val.replace(/\D/g, '').length < 5 || /[^\d+\-\s().]/.test(val))) { setFieldErr(el, typeMsg('tel')); return false; }
+    return true;
+  }
+
+  function showAlert(msg) { var el = $('gs-entry-alert'); el.className = 'gs-alert error'; el.innerHTML = icon('alert') + '<span></span>'; el.lastChild.textContent = msg; el.hidden = false; }
+  function hideAlert() { $('gs-entry-alert').hidden = true; }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (submitting) return;
+    hideAlert();
+    var els = [$('gs-display-name')].concat(fields.map(function (f, i) { return ctlFor(i); }));
+    var firstBad = null;
+    els.forEach(function (el) { if (el && !validateOne(el, true) && !firstBad) firstBad = el; });
+    /* validateOne(force) clears first, so re-check which ones carry an error */
+    firstBad = els.filter(function (el) { return el && el.getAttribute('aria-invalid') === 'true'; })[0] || null;
+    if (firstBad) { firstBad.focus(); showAlert('Please fix the highlighted fields.'); try { firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} return; }
+    if (isClosed()) { refreshState(); return; }
+
+    var displayName = $('gs-display-name').value.replace(/\s+/g, ' ').trim();
+    var fieldData = {};
+    fields.forEach(function (f, i) {
+      var el = ctlFor(i);
+      fieldData[f.label] = f.type === 'checkbox' ? (el.checked ? 'Yes' : 'No') : el.value.trim();
+    });
+
+    submitting = true;
+    var btn = $('gs-enter-btn'); btn.disabled = true; $('gs-enter-label').textContent = 'Entering…';
+    var r;
+    try {
+      r = await window.gwDb.from('giveaway_entries').insert({ giveaway_id: giveawayId, display_name: displayName, field_data: fieldData });
+    } catch (err) { r = { error: { message: 'Network problem. Please try again.' } }; }
+    submitting = false; btn.disabled = false; $('gs-enter-label').textContent = 'Enter giveaway';
+
+    if (r.error) {
+      var m = String(r.error.message || '');
+      showAlert(/row-level security|violates|permission/i.test(m) ? 'Entries are not being accepted right now. The giveaway may have just closed.' : 'Could not enter: ' + m);
+      return;
+    }
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ n: displayName, t: Date.now() })); localStorage.setItem(NAME_KEY, displayName); } catch (x) {}
+    if (entryCount != null) entryCount++;
+    state = 'success';
+    $('gs-form-wrap').hidden = true; $('gs-success').hidden = false;
+    $('ge-success-name').textContent = displayName;
+    $('ge-success-text').textContent = settings.thanks || 'Entry registered. Good luck! 🍀';
+    buildShare(); renderMeta(); burst();
+    try { $('gs-success').scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {}
+  }
+
+  /* ── Share buttons ── */
+  function buildShare() {
+    var url = location.origin + '/tools/giveaway-entry?id=' + encodeURIComponent(giveawayId);
+    document.querySelectorAll('[data-share]').forEach(function (box) {
+      box.innerHTML = '<button class="gs-btn sm" type="button" data-copy>' + icon('copy') + 'Copy link</button>' + (navigator.share ? '<button class="gs-btn sm" type="button" data-native>' + icon('share') + 'Invite friends</button>' : '');
+      box.querySelector('[data-copy]').addEventListener('click', function () {
+        var b = this; U.copy(url).then(function (ok) { U.flash(b, icon('check') + (ok ? 'Copied' : 'Failed')); });
       });
-      if (!valid) { showAlert('Please fill in all required fields.'); return; }
-      /* browser-level format checks (email / number …) for filled-in fields */
-      var bad = (giveaway.fields || []).map(function (f, i) {
-        var inp = document.getElementById('gcf-' + i);
-        return inp && inp.value.trim() && !inp.checkValidity() ? { f: f, inp: inp } : null;
-      }).filter(Boolean)[0];
-      if (bad) { bad.inp.focus(); showAlert('Please enter a valid ' + (bad.inp.type === 'email' ? 'email address' : bad.inp.type === 'number' ? 'number' : 'value') + ' for "' + bad.f.label + '".'); return; }
-
-      var btn = document.getElementById('gs-enter-btn');
-      if (btn.disabled) return;
-      btn.disabled = true; btn.textContent = 'Entering…';
-
-      /* Insert without user_id — anonymous entry */
-      var r;
-      try {
-        r = await window.gwDb.from('giveaway_entries').insert({
-          giveaway_id: giveawayId,
-          display_name: displayName,
-          field_data: fieldData
-        });
-      } catch (err) { r = { error: { message: 'Network problem. Please try again.' } }; }
-
-      btn.disabled = false; btn.textContent = '🎯 Enter Giveaway';
-
-      if (r.error) {
-        showAlert('Error: ' + r.error.message);
-        return;
-      }
-
-      /* Mark entered in localStorage */
-      try { localStorage.setItem(LS_KEY, '1'); } catch(e) {}
-
-      document.getElementById('gs-form-wrap').hidden = true;
-      document.getElementById('gs-success').hidden = false;
+      var n = box.querySelector('[data-native]');
+      if (n) n.addEventListener('click', function () { navigator.share({ title: giveaway.title, text: 'Join this giveaway: ' + giveaway.title, url: url }).catch(function () {}); });
     });
   }
 
-  function showAlert(msg) {
-    var el = document.getElementById('gs-entry-alert');
-    el.className = 'gs-alert error'; el.textContent = msg; el.hidden = false;
+  /* ── A little confetti ── */
+  function burst() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var cv = document.createElement('canvas'); cv.className = 'ge-confetti'; cv.setAttribute('aria-hidden', 'true');
+    var w = cv.width = innerWidth, h = cv.height = innerHeight, c = cv.getContext('2d'); if (!c) return;
+    document.body.appendChild(cv);
+    var colors = ['#f5b53d', '#ff8f5a', '#ff5f9a', '#7cc5ff', '#9783ff', '#2dd4c4'], ps = [], i;
+    for (i = 0; i < 90; i++) ps.push({ x: w / 2 + (Math.random() - .5) * 120, y: h * .42, vx: (Math.random() - .5) * 11, vy: -Math.random() * 12 - 3, r: Math.random() * 5 + 3, a: Math.random() * 6.28, va: (Math.random() - .5) * .4, c: colors[i % colors.length] });
+    var t0 = performance.now();
+    (function frame(t) {
+      var k = t - t0; c.clearRect(0, 0, w, h);
+      ps.forEach(function (p) { p.vy += .28; p.x += p.vx; p.y += p.vy; p.a += p.va; c.save(); c.globalAlpha = Math.max(0, 1 - k / 2200); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); });
+      if (k < 2200) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
   }
 
-  loadGiveaway();
+  load();
 })();
 </script>
 </body>

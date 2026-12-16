@@ -33,221 +33,395 @@
 <main id="main" class="wrap">
 <div class="gs-wrap-wide">
 
-  <div id="gs-loading" class="gs-loading">Loading…</div>
+  <div id="gs-loading" class="gs-loading" role="status"><i class="gs-spin"></i><span>Loading…</span></div>
 
-  <div id="gs-forbidden" hidden class="gs-auth-wall" style="text-align:center">
-    <div style="font-size:40px;margin-bottom:12px">🔒</div>
-    <div style="font-weight:700;margin-bottom:8px">Access denied</div>
-    <div id="gs-forbidden-msg" style="color:var(--muted);font-size:14px">Only the giveaway creator can access this page.</div>
-    <a href="/tools/giveaway-create" class="gs-btn" style="text-decoration:none;margin-top:16px">← My Giveaways</a>
+  <div id="gs-forbidden" hidden class="gs-auth-wall">
+    <div class="gs-wall-ico" data-ico="lock"></div>
+    <div class="gs-wall-title">Access denied</div>
+    <div class="gs-wall-text" id="gs-forbidden-msg">Only the giveaway creator can access this page.</div>
+    <div class="gs-wall-actions"><a href="/tools/giveaway-create#mine" class="gs-btn primary">← My giveaways</a></div>
   </div>
 
   <div id="gs-main" hidden>
 
-    <!-- Top bar -->
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
-      <div>
-        <a href="/tools/giveaway-create" style="font-size:13px;color:var(--muted);text-decoration:none">← My Giveaways</a>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;margin-top:4px;line-height:1.1" id="gs-g-title"></div>
-        <span class="gs-badge" id="gs-status-badge"></span>
+    <div class="gs-mhead" style="margin-top:30px">
+      <div style="min-width:0">
+        <a class="back" href="/tools/giveaway-create#mine" style="display:inline-block;margin-bottom:10px">← My giveaways</a>
+        <div class="gs-mtitle">
+          <div class="gs-gemoji" id="gs-g-emoji" aria-hidden="true">🎁</div>
+          <div style="min-width:0">
+            <h1 id="gs-g-title"></h1>
+            <div class="gs-mpills" id="gs-mpills"><span class="gs-pill" id="gs-status-badge"></span></div>
+          </div>
+        </div>
       </div>
-      <div class="gs-user-bar" id="gs-user-bar" style="margin-bottom:0;min-width:200px;max-width:300px"></div>
+      <div class="gs-user-bar" id="gs-user-bar"></div>
     </div>
 
-    <!-- Stats -->
     <div class="gs-stats">
-      <div class="gs-stat">
-        <div class="gs-stat-val" id="gs-stat-count">—</div>
-        <div class="gs-stat-label">Entries</div>
+      <div class="gs-stat"><div class="gs-stat-val" id="gs-stat-count">—</div><div class="gs-stat-label">Entries</div></div>
+      <div class="gs-stat"><div class="gs-stat-val" id="gs-stat-today">—</div><div class="gs-stat-label">Joined today</div></div>
+      <div class="gs-stat"><div class="gs-stat-val" id="gs-stat-unique">—</div><div class="gs-stat-label">Unique names</div></div>
+      <div class="gs-stat"><div class="gs-stat-val sm" id="gs-stat-time">—</div><div class="gs-stat-label" id="gs-stat-time-label">Entries close</div></div>
+    </div>
+
+    <div class="gs-card">
+      <div class="gs-label"><span>Join link: share this with participants</span></div>
+      <div class="gs-linkbox">
+        <div class="gs-link" id="gs-entry-link">…</div>
+        <button class="gs-btn" type="button" id="gs-copy-link"><span data-ico="copy"></span>Copy</button>
+      </div>
+      <div class="gs-actions">
+        <a class="gs-btn primary" id="gs-live-link" href="#"><span data-ico="wheel"></span>Open live wheel</a>
+        <button class="gs-btn" type="button" id="gs-load-picker"><span data-ico="play"></span>Load into picker</button>
+        <button class="gs-btn" type="button" id="gs-qr-btn"><span data-ico="qr"></span>QR code</button>
+        <a class="gs-btn" id="gs-open-entry" href="#" target="_blank" rel="noopener"><span data-ico="external"></span>Join page</a>
+        <button class="gs-btn" type="button" id="gs-toggle-status"></button>
+        <button class="gs-btn" type="button" id="gs-edit-btn"><span data-ico="edit"></span>Edit details</button>
       </div>
     </div>
 
-    <!-- Share link -->
-    <div class="gs-share-box" style="margin-bottom:18px">
-      <div class="gs-share-label">Entry link — share with participants</div>
-      <div class="gs-share-link-row">
-        <div class="gs-share-link" id="gs-entry-link"></div>
-        <button class="gs-btn" type="button" id="gs-copy-link">📋 Copy</button>
-      </div>
+    <div id="gs-alert" role="alert" hidden></div>
+
+    <div class="gs-card" id="gs-settings-card">
+      <div class="gs-card-head" style="margin-bottom:12px"><div><div class="gs-card-title">Giveaway settings</div></div></div>
+      <dl class="gs-setsum" id="gs-setsum"></dl>
     </div>
 
-    <!-- Actions -->
-    <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
-      <button class="gs-btn primary" type="button" id="gs-load-picker" style="font-size:15px;padding:12px 22px">🎡 Load into Picker</button>
-      <button class="gs-btn" type="button" id="gs-refresh">🔄 Refresh</button>
-      <button class="gs-btn" type="button" id="gs-toggle-status"></button>
-    </div>
-
-    <div id="gs-alert" hidden style="margin-bottom:14px"></div>
-
-    <!-- Entries -->
-    <div class="gs-card" style="padding:0;overflow:hidden">
-      <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-        <span style="font-weight:700;font-size:14px">Entries</span>
-        <span style="font-size:12px;color:var(--muted)" id="gs-entry-count-label"></span>
+    <div class="gs-card flush">
+      <div class="gs-tools">
+        <div class="gs-search"><span data-ico="search"></span><input type="search" id="gs-search" placeholder="Search entries…" aria-label="Search entries" autocomplete="off"></div>
+        <div class="gs-actions" style="margin:0">
+          <span class="gs-pill" id="gs-entry-count-label">0 entries</span>
+          <button class="gs-btn sm" type="button" id="gs-sort" aria-pressed="false"><span data-ico="down"></span><span>Oldest first</span></button>
+          <button class="gs-btn sm" type="button" id="gs-copy-names"><span data-ico="copy"></span>Copy names</button>
+          <button class="gs-btn sm" type="button" id="gs-export"><span data-ico="download"></span>Export CSV</button>
+          <button class="gs-btn sm" type="button" id="gs-refresh"><span data-ico="refresh"></span>Refresh</button>
+        </div>
       </div>
       <div id="gs-entries-wrap">
-        <div class="gs-loading" id="gs-entries-loading">Loading entries…</div>
+        <div class="gs-loading" id="gs-entries-loading"><i class="gs-spin"></i><span>Loading entries…</span></div>
         <div id="gs-entries-content"></div>
+      </div>
+    </div>
+
+    <div class="gs-card">
+      <div class="gs-danger-zone">
+        <div><div class="gs-card-title" style="font-size:19px">Delete this giveaway</div><p class="gs-card-sub">Removes the giveaway, its join link and every entry. This cannot be undone.</p></div>
+        <button class="gs-btn danger" type="button" id="gs-delete-btn"><span data-ico="trash"></span>Delete giveaway</button>
       </div>
     </div>
 
   </div>
 </div>
 </main>
+
+<!-- QR code modal -->
+<div class="gs-modal" id="gs-qr-modal" role="dialog" aria-modal="true" aria-labelledby="gs-qr-title" hidden>
+  <div class="gs-modal-box">
+    <button class="gs-icon-btn gs-modal-close" type="button" aria-label="Close" data-ico="x"></button>
+    <h2 class="gs-modal-title" id="gs-qr-title">Scan to enter</h2>
+    <p class="gs-modal-sub">Show this on screen or print it. Anyone who scans it lands on the join page.</p>
+    <div class="gs-qr" id="gs-qr-box"></div>
+    <div class="gs-modal-actions">
+      <button class="gs-btn primary" type="button" id="gs-qr-png"><span data-ico="download"></span>Download PNG</button>
+      <button class="gs-btn" type="button" id="gs-qr-copy"><span data-ico="copy"></span>Copy link</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit modal -->
+<div class="gs-modal" id="gs-edit-modal" role="dialog" aria-modal="true" aria-labelledby="gs-edit-title" hidden>
+  <form class="gs-modal-box" id="gs-edit-form" novalidate style="width:min(560px,100%)">
+    <button class="gs-icon-btn gs-modal-close" type="button" aria-label="Close" data-ico="x"></button>
+    <h2 class="gs-modal-title" id="gs-edit-title">Edit details</h2>
+    <p class="gs-modal-sub">Entry form fields can't change once people have joined.</p>
+    <div class="gs-field"><label class="gs-label" for="ed-title"><span>Name<span class="gs-req">*</span></span></label><input class="gs-input" type="text" id="ed-title" maxlength="120"><div class="gs-err" id="ed-title-err" hidden></div></div>
+    <div class="gs-row2">
+      <div class="gs-field"><label class="gs-label" for="ed-prize"><span>Prize</span></label><input class="gs-input" type="text" id="ed-prize" maxlength="120"></div>
+      <div class="gs-field"><label class="gs-label" for="ed-winners"><span>Winners</span></label><input class="gs-input" type="number" id="ed-winners" min="1" max="50"></div>
+    </div>
+    <div class="gs-field"><label class="gs-label" for="ed-ends"><span>Entries close</span><small>leave empty for no end time</small></label><input class="gs-input" type="datetime-local" id="ed-ends"></div>
+    <div class="gs-field"><label class="gs-label" for="ed-desc"><span>Description</span></label><textarea class="gs-textarea" id="ed-desc" rows="3" maxlength="600"></textarea></div>
+    <div class="gs-field"><label class="gs-label" for="ed-rules"><span>Rules</span><small>one per line · max 8</small></label><textarea class="gs-textarea" id="ed-rules" rows="3"></textarea></div>
+    <div class="gs-field"><label class="gs-label" for="ed-thanks"><span>Thank-you message</span></label><input class="gs-input" type="text" id="ed-thanks" maxlength="300"></div>
+    <div id="ed-alert" role="alert" hidden></div>
+    <div class="gs-modal-actions" style="justify-content:flex-end"><button class="gs-btn" type="button" id="ed-cancel">Cancel</button><button class="gs-btn primary" type="submit" id="ed-save">Save changes</button></div>
+  </form>
+</div>
+
 <footer id="site-footer">
 <div class="wrap foot"><div><div class="foot-brand"><img src="../assets/logo.webp" alt="" width="30" height="30">ChaNaKu</div><p class="foot-note">Free browser tools and games for creators and gamers. Your text, passwords and images stay on your device.</p></div><nav aria-label="Explore"><h4>Explore</h4><a href="/tools">Tools</a><a href="/games">Games</a></nav><nav aria-label="Community"><h4>Community</h4><a href="/socials">Socials</a><a href="/partners">Partners</a></nav><nav aria-label="Info"><h4>Info</h4><a href="/about">About</a><a href="/privacy">Privacy</a></nav><div class="foot-copy"><span>© 2026 ChaNaKu</span><span>Made with care in Sri Lanka</span></div></div>
 </footer>
 <script src="../js/layout.js" data-root="../" defer></script>
+<script src="../js/qr.js"></script>
 <script>
 (function () {
   'use strict';
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-  function fmtDate(ts) {
-    var d = new Date(ts);
-    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short' }) + ' ' +
-      d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  var U = window.gwUtil, esc = U.esc, icon = U.icon;
+  var $ = function (id) { return document.getElementById(id); };
+  document.querySelectorAll('[data-ico]').forEach(function (el) { el.innerHTML = icon(el.dataset.ico); });
+
+  var giveawayId = new URLSearchParams(location.search).get('id');
+  var giveaway = null, fields = [], settings = window.gwDefaultSettings(), entries = [], user = null;
+  var sortDesc = false, query = '', entryUrl = '', timerId = 0, refreshing = false;
+
+  function forbid(msg) {
+    $('gs-loading').hidden = true;
+    if (msg) $('gs-forbidden-msg').textContent = msg;
+    $('gs-forbidden').hidden = false;
   }
+  if (!giveawayId) { forbid('No giveaway was selected. Open one from My giveaways.'); return; }
 
-  var giveawayId = new URLSearchParams(window.location.search).get('id');
-  var giveaway = null;
-  var currentEntries = [];
-
-  if (!giveawayId) {
-    document.getElementById('gs-loading').hidden = true;
-    document.getElementById('gs-forbidden-msg').textContent = 'No giveaway was selected. Open one from My Giveaways.';
-    document.getElementById('gs-forbidden').hidden = false;
-    return;
-  }
-
-  var _safetyTimer = setTimeout(function () {
-    var l = document.getElementById('gs-loading');
-    if (l && !l.hidden) window.location.href = '/login';
-  }, 6000);
+  var safety = setTimeout(function () { var l = $('gs-loading'); if (l && !l.hidden) { window.gwSetRedirect(location.href); location.href = '/login'; } }, 6000);
 
   window.gwGetSession().then(async function (session) {
-    clearTimeout(_safetyTimer);
-    if (!session) {
-      try { localStorage.setItem('gwRedirect', window.location.href); } catch(e) {}
-      window.location.href = '/login';
-      return;
-    }
-
-    var user = session.user;
-    var r = await window.gwDb.from('giveaways').select('*').eq('id', giveawayId).maybeSingle();
-    document.getElementById('gs-loading').hidden = true;
-
-    if (!r.data || r.data.creator_id !== user.id) {
-      document.getElementById('gs-forbidden').hidden = false;
-      return;
-    }
+    clearTimeout(safety);
+    if (!session) { window.gwSetRedirect(location.href); location.href = '/login'; return; }
+    user = session.user;
+    var r;
+    try { r = await window.gwDb.from('giveaways').select('*').eq('id', giveawayId).maybeSingle(); } catch (e) { r = { error: e }; }
+    $('gs-loading').hidden = true;
+    if (r.error) { forbid('Could not load this giveaway. Check your connection and refresh.'); return; }
+    if (!r.data || r.data.creator_id !== user.id) { forbid(r.data ? 'Only the giveaway creator can access this page.' : 'This giveaway was not found. It may have been deleted.'); return; }
 
     giveaway = r.data;
-    document.getElementById('gs-main').hidden = false;
-    document.getElementById('gs-g-title').textContent = giveaway.title;
-    document.title = 'Manage: ' + giveaway.title + ' — ChaNaKu';
-
+    entryUrl = window.gwEntryUrl(giveaway.id);
+    $('gs-main').hidden = false;
     renderUserBar(user);
-    updateStatusUI();
-
-    var entryUrl = window.location.origin + '/tools/giveaway-entry?id=' + giveaway.id;
-    document.getElementById('gs-entry-link').textContent = entryUrl;
-
-    document.getElementById('gs-copy-link').addEventListener('click', function () {
-      navigator.clipboard.writeText(entryUrl).catch(function () {});
-      this.textContent = '✓ Copied!';
-      var self = this; setTimeout(function () { self.textContent = '📋 Copy'; }, 2000);
-    });
-
-    document.getElementById('gs-load-picker').addEventListener('click', function () {
-      if (!currentEntries.length) { showAlert('info', 'No entries yet.'); return; }
-      var names = currentEntries.map(function (e) { return e.display_name; });
-      try { localStorage.setItem('gwPickerLoad', JSON.stringify({ names: names, title: giveaway.title })); } catch(err) {}
-      window.open('/tools/giveaway-picker', '_blank');
-    });
-
-    document.getElementById('gs-refresh').addEventListener('click', loadEntries);
-
-    document.getElementById('gs-toggle-status').addEventListener('click', async function () {
-      var ns = giveaway.status === 'active' ? 'closed' : 'active';
-      var ur = await window.gwDb.from('giveaways').update({ status: ns }).eq('id', giveawayId);
-      if (!ur.error) { giveaway.status = ns; updateStatusUI(); }
-    });
-
-    loadEntries();
-
-    function updateStatusUI() {
-      var badge = document.getElementById('gs-status-badge');
-      badge.textContent = giveaway.status === 'active' ? '● Active' : '● Closed';
-      badge.className = 'gs-badge ' + giveaway.status;
-      document.getElementById('gs-toggle-status').textContent =
-        giveaway.status === 'active' ? '🔒 Close entries' : '🔓 Reopen entries';
-    }
-
-    async function loadEntries() {
-      document.getElementById('gs-entries-loading').hidden = false;
-      document.getElementById('gs-entries-content').innerHTML = '';
-
-      var r2 = await window.gwDb.from('giveaway_entries')
-        .select('*').eq('giveaway_id', giveawayId)
-        .order('created_at', { ascending: true });
-
-      document.getElementById('gs-entries-loading').hidden = true;
-
-      if (r2.error) { showAlert('error', 'Failed: ' + r2.error.message); return; }
-      currentEntries = r2.data || [];
-      document.getElementById('gs-stat-count').textContent = currentEntries.length;
-      document.getElementById('gs-entry-count-label').textContent = currentEntries.length + ' total';
-
-      if (!currentEntries.length) {
-        document.getElementById('gs-entries-content').innerHTML =
-          '<div class="gs-no-entries">No entries yet — share the entry link with your community!</div>';
-        return;
-      }
-
-      var gFields = giveaway.fields || [];
-      var headerCols = ['#', 'Name', 'Email']
-        .concat(gFields.map(function (f) { return f.label; }))
-        .concat(['Joined']);
-
-      var html = '<div class="gs-table-wrap"><table class="gs-entries-table"><thead><tr>' +
-        headerCols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') +
-        '</tr></thead><tbody>' +
-        currentEntries.map(function (e, i) {
-          var fd = e.field_data || {};
-          return '<tr>' +
-            '<td style="color:var(--muted)">' + (i + 1) + '</td>' +
-            '<td><strong>' + esc(e.display_name) + '</strong></td>' +
-            '<td style="color:var(--muted);font-size:12px">' + esc(e.email || '—') + '</td>' +
-            gFields.map(function (f) { return '<td>' + esc(fd[f.label] || '—') + '</td>'; }).join('') +
-            '<td style="color:var(--muted);font-size:12px;white-space:nowrap">' + esc(fmtDate(e.created_at)) + '</td>' +
-          '</tr>';
-        }).join('') +
-        '</tbody></table></div>';
-
-      document.getElementById('gs-entries-content').innerHTML = html;
-    }
-
-    function renderUserBar(user) {
-      var el = document.getElementById('gs-user-bar');
-      var m = user.user_metadata || {};
-      var avatar = m.avatar_url || m.picture || '';
-      var name = m.full_name || m.name || user.email || 'User';
-      el.innerHTML = (avatar ? '<img src="' + esc(avatar) + '" alt="" loading="lazy">' : '') +
-        '<div class="gs-user-info"><div class="gs-user-name">' + esc(name) + '</div>' +
-        '<div class="gs-user-email">' + esc(user.email || '') + '</div></div>' +
-        '<button class="btn-signout" id="gs-signout" type="button">Sign out</button>';
-      document.getElementById('gs-signout').addEventListener('click', function () {
-        window.gwSignOut().then(function () { window.location.href = '/login'; });
-      });
-    }
-
-    function showAlert(type, msg) {
-      var el = document.getElementById('gs-alert');
-      el.className = 'gs-alert ' + type; el.textContent = msg; el.hidden = false;
-      setTimeout(function () { el.hidden = true; }, 4000);
-    }
+    $('gs-entry-link').textContent = entryUrl;
+    $('gs-open-entry').href = entryUrl;
+    $('gs-live-link').href = window.gwLiveUrl(giveaway.id);
+    applyGiveaway();
+    loadEntries(false);
+    timerId = setInterval(function () { renderStats(); }, 1000);
+    setInterval(function () { if (!document.hidden && giveaway && giveaway.status === 'active') loadEntries(true); }, 20000);
   });
+
+  function applyGiveaway() {
+    var u = window.gwUnpack(giveaway.fields); fields = u.fields; settings = u.settings;
+    $('gs-g-title').textContent = giveaway.title;
+    $('gs-g-emoji').textContent = settings.emoji;
+    document.title = 'Manage: ' + giveaway.title + ' — ChaNaKu';
+    renderStatus(); renderSummary(); renderStats();
+  }
+
+  function isEnded() { return !!(settings.ends_at && new Date(settings.ends_at).getTime() <= Date.now()); }
+
+  function renderStatus() {
+    var badge = $('gs-status-badge'), closed = giveaway.status === 'closed', ended = !closed && isEnded();
+    badge.className = 'gs-pill ' + (closed ? '' : ended ? 'bad' : 'ok');
+    badge.innerHTML = '<span class="gs-dot"></span>' + (closed ? 'Closed' : ended ? 'Ended' : 'Open');
+    $('gs-toggle-status').innerHTML = closed ? icon('unlock') + 'Reopen entries' : icon('lock') + 'Close entries';
+  }
+
+  function renderSummary() {
+    function row(k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; }
+    $('gs-setsum').innerHTML =
+      row('Prize', settings.prize ? esc(settings.prize) : '<span style="color:var(--muted)">Not set</span>') +
+      row('Winners', settings.winners) +
+      row('Entries close', settings.ends_at ? esc(U.fmtDate(settings.ends_at)) : '<span style="color:var(--muted)">No end time</span>') +
+      row('Created', esc(U.fmtDate(giveaway.created_at))) +
+      row('One entry per device', settings.one_per_device ? 'Yes' : 'No') +
+      row('Rules', settings.rules.length ? settings.rules.length + (settings.rules.length === 1 ? ' rule' : ' rules') : '<span style="color:var(--muted)">None</span>') +
+      row('Form fields', fields.length ? fields.map(function (f) { return esc(f.label) + (f.required ? '*' : ''); }).join(', ') : '<span style="color:var(--muted)">Display name only</span>');
+  }
+
+  function keyOf(n) { return String(n).replace(/\s+/g, ' ').trim().toLowerCase(); }
+
+  function renderStats() {
+    if (!giveaway) return;
+    var uniq = {}, today = 0, d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    entries.forEach(function (e) { uniq[keyOf(e.display_name)] = 1; if (new Date(e.created_at) >= d0) today++; });
+    $('gs-stat-count').textContent = entries.length;
+    $('gs-stat-today').textContent = today;
+    $('gs-stat-unique').textContent = Object.keys(uniq).length;
+    var t = $('gs-stat-time'), l = $('gs-stat-time-label');
+    if (giveaway.status === 'closed') { t.textContent = 'Closed'; l.textContent = 'Entries'; }
+    else if (!settings.ends_at) { t.textContent = 'No end time'; l.textContent = 'Entries close'; }
+    else { var cd = U.countdown(settings.ends_at); t.textContent = cd || 'Ended'; l.textContent = cd ? 'Time left' : 'Entries closed'; if (!cd) renderStatus(); }
+  }
+
+  /* ── Entries ── */
+  async function loadEntries(silent) {
+    if (refreshing) return; refreshing = true;
+    if (!silent) { $('gs-entries-loading').hidden = false; }
+    var r;
+    try { r = await window.gwDb.from('giveaway_entries').select('*').eq('giveaway_id', giveawayId).order('created_at', { ascending: true }); } catch (e) { r = { error: e }; }
+    refreshing = false;
+    $('gs-entries-loading').hidden = true;
+    if (r.error) { if (!silent) showAlert('error', 'Could not load entries: ' + (r.error.message || 'network problem')); return; }
+    entries = r.data || [];
+    renderStats(); renderEntries();
+  }
+
+  function renderEntries() {
+    var box = $('gs-entries-content');
+    var q = query.trim().toLowerCase();
+    var dupCount = {};
+    entries.forEach(function (e) { var k = keyOf(e.display_name); dupCount[k] = (dupCount[k] || 0) + 1; });
+    var withEmail = entries.some(function (e) { return e.email; });
+    var rows = entries.map(function (e, i) { return { e: e, n: i + 1 }; });
+    if (q) rows = rows.filter(function (x) {
+      var hay = [x.e.display_name].concat(Object.keys(x.e.field_data || {}).map(function (k) { return x.e.field_data[k]; })).join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
+    if (sortDesc) rows.reverse();
+    $('gs-entry-count-label').textContent = q ? rows.length + ' of ' + entries.length : entries.length + (entries.length === 1 ? ' entry' : ' entries');
+
+    if (!entries.length) {
+      box.innerHTML = '<div class="gs-no-entries"><b>No entries yet</b>Share the join link or QR code and entries will show up here.</div>';
+      return;
+    }
+    if (!rows.length) { box.innerHTML = '<div class="gs-no-entries"><b>No matches</b>Nothing matches "' + esc(query) + '".</div>'; return; }
+
+    var head = ['#', 'Name'].concat(withEmail ? ['Email'] : []).concat(fields.map(function (f) { return f.label; })).concat(['Joined']);
+    box.innerHTML = '<div class="gs-table-wrap"><table class="gs-entries-table"><thead><tr>' + head.map(function (c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (x) {
+        var e = x.e, fd = e.field_data || {}, dup = dupCount[keyOf(e.display_name)] > 1;
+        return '<tr><td class="num">' + x.n + '</td><td><strong>' + esc(e.display_name) + '</strong>' + (dup ? ' <span class="gs-pill warn" title="Another entry uses the same name, so they share one slice on the wheel">duplicate</span>' : '') + '</td>' +
+          (withEmail ? '<td class="dim">' + esc(e.email || '') + '</td>' : '') +
+          fields.map(function (f) { var v = fd[f.label]; return '<td>' + (v === undefined || v === null || v === '' ? '<span class="dim">—</span>' : esc(v)) + '</td>'; }).join('') +
+          '<td class="when">' + esc(U.fmtDate(e.created_at)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  $('gs-search').addEventListener('input', function () { query = this.value; renderEntries(); });
+  $('gs-sort').addEventListener('click', function () {
+    sortDesc = !sortDesc; this.setAttribute('aria-pressed', String(sortDesc));
+    this.lastChild.textContent = sortDesc ? 'Newest first' : 'Oldest first';
+    this.firstChild.innerHTML = icon(sortDesc ? 'up' : 'down');
+    renderEntries();
+  });
+  $('gs-refresh').addEventListener('click', async function () { var b = this; b.disabled = true; await loadEntries(false); b.disabled = false; U.toast('Up to date · ' + entries.length + (entries.length === 1 ? ' entry' : ' entries')); });
+
+  function uniqueNames() {
+    var seen = {}, out = [];
+    entries.forEach(function (e) { var k = keyOf(e.display_name); if (k && !seen[k]) { seen[k] = 1; out.push(String(e.display_name).replace(/\s+/g, ' ').trim()); } });
+    return out;
+  }
+
+  $('gs-copy-names').addEventListener('click', function () {
+    if (!entries.length) { U.toast('No entries yet'); return; }
+    var names = uniqueNames();
+    U.copy(names.join('\n')).then(function (ok) { U.toast(ok ? 'Copied ' + names.length + ' names' : 'Copy failed'); });
+  });
+
+  $('gs-export').addEventListener('click', function () {
+    if (!entries.length) { U.toast('No entries to export yet'); return; }
+    var head = ['#', 'Name'].concat(fields.map(function (f) { return f.label; })).concat(['Joined']);
+    var out = [head].concat(entries.map(function (e, i) {
+      var fd = e.field_data || {};
+      return [i + 1, e.display_name].concat(fields.map(function (f) { return fd[f.label] == null ? '' : fd[f.label]; })).concat([e.created_at || '']);
+    }));
+    U.csv('entries-' + U.safeName(giveaway.title) + '.csv', out);
+    U.toast('Downloaded ' + entries.length + ' entries');
+  });
+
+  /* ── Actions ── */
+  $('gs-copy-link').addEventListener('click', function () {
+    var b = this; U.copy(entryUrl).then(function (ok) { U.flash(b, icon(ok ? 'check' : 'alert') + (ok ? 'Copied' : 'Failed')); U.toast(ok ? 'Join link copied' : 'Copy failed: select the link and copy it'); });
+  });
+
+  $('gs-load-picker').addEventListener('click', function () {
+    if (!entries.length) { showAlert('info', 'No entries yet: nothing to load.'); return; }
+    var payload = { names: uniqueNames(), title: giveaway.title, prize: settings.prize, winners: settings.winners };
+    try { localStorage.setItem('gwPickerLoad', JSON.stringify(payload)); } catch (e) { showAlert('error', 'Your browser blocked saving the list. Use Copy names instead.'); return; }
+    var w = window.open('/tools/giveaway-picker', '_blank');
+    if (!w) location.href = '/tools/giveaway-picker';
+  });
+
+  $('gs-toggle-status').addEventListener('click', async function () {
+    var btn = this, next = giveaway.status === 'active' ? 'closed' : 'active', patch = { status: next };
+    if (next === 'active' && isEnded()) {
+      var ok = await U.confirm({ title: 'Reopen entries?', text: 'The end time has passed. Reopening removes the end time so entries stay open until you close them.', ok: 'Reopen' });
+      if (!ok) return;
+      var s2 = Object.assign({}, settings, { ends_at: '' }); patch.fields = window.gwPack(fields, s2);
+    }
+    btn.disabled = true;
+    var ur = await window.gwDb.from('giveaways').update(patch).eq('id', giveawayId).select('status,fields').maybeSingle();
+    btn.disabled = false;
+    if (ur.error || !ur.data) { showAlert('error', 'Could not change the status. Try again.'); return; }
+    giveaway.status = ur.data.status; if (ur.data.fields) giveaway.fields = ur.data.fields;
+    applyGiveaway(); U.toast(next === 'active' ? 'Entries reopened' : 'Entries closed');
+  });
+
+  $('gs-delete-btn').addEventListener('click', async function () {
+    var yes = await U.confirm({ title: 'Delete "' + giveaway.title + '"?', text: 'This also deletes all ' + entries.length + ' entries. It cannot be undone.', ok: 'Delete giveaway', danger: true });
+    if (!yes) return;
+    this.disabled = true;
+    var dr = await window.gwDb.from('giveaways').delete().eq('id', giveawayId);
+    if (dr.error) { this.disabled = false; showAlert('error', 'Could not delete: ' + dr.error.message); return; }
+    location.href = '/tools/giveaway-create#mine';
+  });
+
+  /* ── Modals ── */
+  var lastFocus = null;
+  function openModal(m) { lastFocus = document.activeElement; m.hidden = false; var f = m.querySelector('input,textarea,button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }
+  function closeModal(m) { m.hidden = true; if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  ['gs-qr-modal', 'gs-edit-modal'].forEach(function (id) {
+    var m = $(id);
+    m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
+    m.querySelector('.gs-modal-close').addEventListener('click', function () { closeModal(m); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    ['gs-qr-modal', 'gs-edit-modal'].forEach(function (id) { var m = $(id); if (!m.hidden) closeModal(m); });
+  });
+
+  $('gs-qr-btn').addEventListener('click', function () {
+    try { $('gs-qr-box').innerHTML = window.cnkQR.svg(entryUrl, { margin: 0 }); } catch (e) { U.toast('Could not draw the QR code'); return; }
+    $('gs-qr-title').textContent = giveaway.title;
+    openModal($('gs-qr-modal'));
+  });
+  $('gs-qr-png').addEventListener('click', function () {
+    try { var a = document.createElement('a'); a.href = window.cnkQR.png(entryUrl, 1024, { margin: 4 }); a.download = 'giveaway-qr-' + U.safeName(giveaway.title) + '.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { U.toast('Could not create the image'); }
+  });
+  $('gs-qr-copy').addEventListener('click', function () { var b = this; U.copy(entryUrl).then(function (ok) { U.flash(b, icon('check') + (ok ? 'Copied' : 'Failed')); }); });
+
+  /* ── Edit details ── */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toLocalInput(iso) { var d = new Date(iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  $('gs-edit-btn').addEventListener('click', function () {
+    $('ed-title').value = giveaway.title; $('ed-desc').value = giveaway.description || ''; $('ed-prize').value = settings.prize;
+    $('ed-winners').value = settings.winners; $('ed-ends').value = settings.ends_at ? toLocalInput(settings.ends_at) : '';
+    $('ed-rules').value = settings.rules.join('\n'); $('ed-thanks').value = settings.thanks;
+    $('ed-title').removeAttribute('aria-invalid'); $('ed-title-err').hidden = true; $('ed-alert').hidden = true;
+    openModal($('gs-edit-modal'));
+  });
+  $('ed-cancel').addEventListener('click', function () { closeModal($('gs-edit-modal')); });
+  $('gs-edit-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var title = $('ed-title').value.trim();
+    if (!title) { $('ed-title').setAttribute('aria-invalid', 'true'); $('ed-title-err').textContent = 'Please enter a name.'; $('ed-title-err').hidden = false; $('ed-title').focus(); return; }
+    var ends = $('ed-ends').value ? new Date($('ed-ends').value).toISOString() : '';
+    var s2 = Object.assign({}, settings, {
+      prize: $('ed-prize').value.trim(), winners: parseInt($('ed-winners').value, 10) || 1, ends_at: ends,
+      rules: $('ed-rules').value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 8), thanks: $('ed-thanks').value.trim()
+    });
+    var btn = $('ed-save'); btn.disabled = true; btn.textContent = 'Saving…';
+    var patch = { title: title, description: $('ed-desc').value.trim(), fields: window.gwPack(fields, s2) };
+    /* moving the end time into the future re-opens a giveaway that closed itself */
+    if (ends && new Date(ends).getTime() > Date.now() && giveaway.status === 'closed' && isEnded()) patch.status = 'active';
+    var ur = await window.gwDb.from('giveaways').update(patch).eq('id', giveawayId).select('*').maybeSingle();
+    btn.disabled = false; btn.textContent = 'Save changes';
+    if (ur.error || !ur.data) { var a = $('ed-alert'); a.className = 'gs-alert error'; a.innerHTML = icon('alert') + '<span>Could not save. ' + esc((ur.error && ur.error.message) || 'Try again.') + '</span>'; a.hidden = false; return; }
+    giveaway = ur.data; applyGiveaway(); renderEntries(); closeModal($('gs-edit-modal')); U.toast('Saved');
+  });
+
+  function showAlert(type, msg) {
+    var el = $('gs-alert'); el.className = 'gs-alert ' + type; el.innerHTML = icon(type === 'error' ? 'alert' : 'info') + '<span></span>'; el.lastChild.textContent = msg; el.hidden = false;
+    clearTimeout(showAlert.t); showAlert.t = setTimeout(function () { el.hidden = true; }, 5000);
+  }
+
+  function renderUserBar(u) {
+    var m = u.user_metadata || {}, avatar = m.avatar_url || m.picture || '', name = m.full_name || m.name || m.display_name || u.email || 'User';
+    var el = $('gs-user-bar');
+    el.innerHTML = (avatar ? '<img src="' + esc(avatar) + '" alt="" referrerpolicy="no-referrer">' : '<span class="gs-avatar">' + esc(name.charAt(0).toUpperCase()) + '</span>') +
+      '<div class="gs-user-info"><div class="gs-user-name">' + esc(name) + '</div><div class="gs-user-email">' + esc(u.email || '') + '</div></div><button class="btn-signout" id="gs-signout" type="button">Sign out</button>';
+    var img = el.querySelector('img'); if (img) img.addEventListener('error', function () { img.outerHTML = '<span class="gs-avatar">' + esc(name.charAt(0).toUpperCase()) + '</span>'; });
+    $('gs-signout').addEventListener('click', function () { window.gwSignOut().then(function () { location.href = '/login'; }); });
+  }
 })();
 </script>
 </body>
