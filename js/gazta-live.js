@@ -10,6 +10,13 @@
   var HLS_SRC = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
   var FLV_SRC = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js';   // only used when TikTok offers FLV and no HLS
   var BASE_TITLE = document.title;
+  // How far behind the live edge to play. A bigger delay lets the player keep a bigger safety buffer, so a slow or
+  // jumpy connection gives a few longer waits instead of constant tiny stalls.
+  var PROFILES = {
+    fast:   { sync: 6,  maxLat: 16,  rebuf: 1.5, chase: true,  stash: false },
+    smooth: { sync: 20, maxLat: 60,  rebuf: 8,   chase: false, stash: true },
+    max:    { sync: 40, maxLat: 120, rebuf: 15,  chase: false, stash: true }
+  };
   var EVERY = { offline: 30000, live: 60000, problem: 60000, retry: 15000, ending: 10000 };
 
   function $(id) { return document.getElementById(id); }
@@ -19,7 +26,7 @@
     check: $('ttl-check'), spinner: $('ttl-spinner'), unmute: $('ttl-unmute'), bar: $('ttl-bar'), mute: $('ttl-mute'),
     muteText: $('ttl-mute-text'), quality: $('ttl-quality'), jump: $('ttl-jump'), full: $('ttl-full'), stats: $('ttl-stats'),
     notify: $('ttl-notify'), notifyHint: $('ttl-notify-hint'), kvStatus: $('ttl-kv-status'), kvLast: $('ttl-kv-last'),
-    kvQ: $('ttl-kv-q'), diag: $('ttl-diag-pre'), diagBox: $('ttl-diag'), copy: $('ttl-copy'), theme: $('ttl-theme')
+    kvQ: $('ttl-kv-q'), delay: $('ttl-delay'), spinText: $('ttl-spin-text'), diag: $('ttl-diag-pre'), diagBox: $('ttl-diag'), copy: $('ttl-copy'), theme: $('ttl-theme')
   };
 
   var store = {
@@ -36,7 +43,8 @@
   var S = {
     phase: 'checking',      // checking | offline | problem | starting | playing
     streams: [], data: null, hls: null, mp: null, native: false, hlsLoader: null, flvLoader: null,
-    quality: store.get('ttl_q') || 'lowest', muted: true,
+    quality: store.get('ttl_q') || 'lowest', delay: PROFILES[store.get('ttl_delay')] ? store.get('ttl_delay') : 'smooth', muted: true,
+    rebuf: null, rebufTimer: 0, firstPlay: false, stalls: 0, diagTick: 0,
     timer: 0, tick: 0, nextAt: 0, busy: false, offlineHits: 0, sawOffline: false,
     netRetry: 0, mediaRetry: 0, autoRetry: 0, curLabel: '', playUrl: '', lastTime: 0, lastMove: 0,
     lastErr: '', lastCheck: 0, wake: null, ended: false, startedAt: 0, startTicks: 0, stuck: 0
@@ -79,6 +87,11 @@
       if (d.roomId) L.push('Room:       ' + d.roomId);
     } else L.push('No answer from the server yet.');
     if (S.lastErr) L.push('Player:     ' + S.lastErr);
+    if (S.phase === 'playing' || S.phase === 'starting') {
+      var lv = [];
+      try { if (S.hls && S.hls.levels) S.hls.levels.forEach(function (l) { lv.push((l.width || '?') + 'x' + (l.height || '?') + ' @' + Math.round((l.bitrate || 0) / 1000) + 'kbps'); }); } catch (e) { /* ignore */ }
+      L.push('Playback:   ' + (S.mp ? 'FLV (mpegts.js)' : S.native ? 'native HLS' : 'HLS (hls.js)') + ', delay=' + S.delay + ', pauses=' + S.stalls + (rate() ? ', download ' + fmtRate(rate()) : '') + (lv.length ? ', levels: ' + lv.join(' | ') : ''));
+    }
     if (extra) L.push(extra);
     if (d && d.trace) L.push('', 'Server trace:', JSON.stringify(d.trace, null, 2));
     el.diag.textContent = L.join('\n');
@@ -253,7 +266,7 @@
     var st = pickStream();
     if (!st) return;
     stopPlayback();
-    S.curLabel = st.label; S.playUrl = st.url; S.netRetry = 0; S.mediaRetry = 0; S.ended = false; S.lastErr = ''; S.startedAt = Date.now(); S.startTicks = 0; S.stuck = 0;
+    S.curLabel = st.label; S.playUrl = st.url; S.netRetry = 0; S.mediaRetry = 0; S.ended = false; S.lastErr = ''; S.startedAt = Date.now(); S.startTicks = 0; S.stuck = 0; S.firstPlay = true; S.stalls = 0;
     el.kvQ.textContent = st.label;
     setPhase('starting', { live: true });
     el.spinner.hidden = false;
@@ -264,9 +277,11 @@
       loadFlv().then(function (M) {
         if (S.playUrl !== st.url) return;
         if (!M.isSupported()) { fail('This browser cannot play live video streams.', 'unsupported'); return; }
+        var pf = PROFILES[S.delay];
         var p = M.createPlayer({ type: 'flv', isLive: true, url: st.url, cors: true }, {
-          enableWorker: true, enableStashBuffer: false, lazyLoad: false, autoCleanupSourceBuffer: true,
-          liveBufferLatencyChasing: true, liveBufferLatencyMaxLatency: 8, liveBufferLatencyMinRemain: 2
+          enableWorker: true, enableStashBuffer: pf.stash, lazyLoad: false, autoCleanupSourceBuffer: true,
+          autoCleanupMaxBackwardDuration: 20, autoCleanupMinBackwardDuration: 10,
+          liveBufferLatencyChasing: pf.chase, liveBufferLatencyMaxLatency: 8, liveBufferLatencyMinRemain: 2
         });
         S.mp = p;
         p.on(M.Events.ERROR, function (type, detail, info) {
@@ -292,10 +307,11 @@
       loadHls().then(function (Hls) {
         if (S.playUrl !== st.url) return;                      // user changed quality while loading
         if (!Hls.isSupported()) { fail('This browser cannot play live video streams.', 'unsupported'); return; }
+        var pf = PROFILES[S.delay];
         var h = new Hls({
           enableWorker: true, lowLatencyMode: false, startLevel: 0,
-          liveSyncDurationCount: 3, liveMaxLatencyDurationCount: 9,
-          maxBufferLength: 20, maxMaxBufferLength: 40, backBufferLength: 15,
+          liveSyncDuration: pf.sync, liveMaxLatencyDuration: pf.maxLat,
+          maxBufferLength: Math.max(30, pf.sync + 15), maxMaxBufferLength: pf.sync + 60, backBufferLength: 10,
           manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 3, fragLoadingMaxRetry: 4
         });
         S.hls = h;
@@ -356,16 +372,58 @@
     try { v.pause(); } catch (e) { /* ignore */ }
     v.removeAttribute('src');
     try { v.load(); } catch (e) { /* ignore */ }
+    clearInterval(S.rebufTimer); S.rebuf = null; S.firstPlay = false;
     S.playUrl = ''; S.native = false;
     el.spinner.hidden = true; el.unmute.hidden = true; el.stats.textContent = '';
     el.stage.setAttribute('data-orient', 'landscape');
     releaseWake();
   }
 
+  /* safety buffer: when the picture runs dry, pause until a few seconds are ready, instead of stuttering every second */
+  function ahead() {
+    var v = el.video;
+    try {
+      for (var i = 0; i < v.buffered.length; i++) {
+        if (v.currentTime >= v.buffered.start(i) - 0.15 && v.currentTime <= v.buffered.end(i) + 0.15) return Math.max(0, v.buffered.end(i) - v.currentTime);
+      }
+    } catch (e) { /* no buffer info */ }
+    return 0;
+  }
+  function drawSpin() {
+    var r = S.rebuf;
+    el.spinText.textContent = r ? 'Building a safety buffer ' + Math.min(Math.floor(ahead()), r.target) + '/' + r.target + 's' : 'Buffering\u2026';
+  }
+  function beginRebuf(target, maxWait) {
+    if (S.rebuf) return;
+    S.rebuf = { target: target, since: Date.now(), grew: Date.now(), best: ahead(), maxWait: maxWait || 40000 };
+    try { el.video.pause(); } catch (e) { /* ignore */ }
+    el.spinner.hidden = false; drawSpin();
+    clearInterval(S.rebufTimer); S.rebufTimer = setInterval(maybeResume, 400);
+  }
+  function maybeResume() {
+    var r = S.rebuf;
+    if (!r) return;
+    var a = ahead(), now = Date.now();
+    if (a > r.best + 0.3) { r.best = a; r.grew = now; }
+    drawSpin();
+    // resume when the buffer is ready, or when it has stopped growing (connection too slow to ever fill it)
+    if (a >= r.target || now - r.grew > 15000 || now - r.since > r.maxWait) endRebuf();
+  }
+  function endRebuf() {
+    clearInterval(S.rebufTimer); S.rebuf = null;
+    el.spinText.textContent = 'Buffering\u2026';
+    play();
+  }
+
   /* video events */
   function bindVideo() {
     var v = el.video;
     v.addEventListener('playing', function () {
+      if (S.firstPlay) {                                    // first picture: wait for a small safety buffer before showing it
+        S.firstPlay = false;
+        var t = Math.min(PROFILES[S.delay].rebuf, 6);
+        if (t > 0 && ahead() < t) { beginRebuf(t, 20000); return; }
+      }
       el.spinner.hidden = true;
       if (S.phase !== 'playing') setPhase('playing', { live: true });
       el.unmute.hidden = !v.muted;
@@ -374,8 +432,15 @@
       S.lastMove = Date.now(); S.autoRetry = 0;
       requestWake();
     });
-    ['waiting', 'stalled'].forEach(function (ev) { v.addEventListener(ev, function () { if (S.phase === 'playing') el.spinner.hidden = false; }); });
-    ['canplay', 'seeked'].forEach(function (ev) { v.addEventListener(ev, function () { el.spinner.hidden = true; }); });
+    v.addEventListener('waiting', function () {
+      if (S.phase !== 'playing') return;
+      el.spinner.hidden = false;
+      var pf = PROFILES[S.delay];
+      if (pf.rebuf && !S.rebuf && !v.seeking) { S.stalls += 1; beginRebuf(pf.rebuf, 40000); }
+    });
+    v.addEventListener('stalled', function () { if (S.phase === 'playing') el.spinner.hidden = false; });
+    ['canplay', 'seeked'].forEach(function (ev) { v.addEventListener(ev, function () { if (!S.rebuf) el.spinner.hidden = true; }); });
+    ['progress', 'canplay', 'timeupdate', 'loadeddata'].forEach(function (ev) { v.addEventListener(ev, maybeResume); });
     v.addEventListener('loadedmetadata', orient);
     v.addEventListener('resize', orient);
     v.addEventListener('ended', function () { if (S.phase === 'playing') { S.offlineHits = 1; check(true); } });
@@ -396,19 +461,32 @@
     if (S.phase === 'playing') el.unmute.hidden = !m;
   }
 
+  function rate() {
+    try {
+      if (S.hls && S.hls.bandwidthEstimate > 0) return S.hls.bandwidthEstimate;
+      if (S.mp && S.mp.statisticsInfo && S.mp.statisticsInfo.speed > 0) return S.mp.statisticsInfo.speed * 8192;   // KiB/s -> bit/s
+    } catch (e) { /* ignore */ }
+    return 0;
+  }
+  function fmtRate(bps) { return bps >= 1e6 ? (bps / 1e6).toFixed(1) + ' Mbps' : Math.round(bps / 1000) + ' kbps'; }
+
   /* once a second: stats + freeze watchdog */
   function tick() {
     drawNext();
     // both guards need real ticks AND wall-clock time, so a sleeping laptop or a throttled tab never trips them by itself
     if (S.phase === 'starting' && S.startedAt && ++S.startTicks >= 20 && Date.now() - S.startedAt > 35000) { S.startedAt = 0; fail('The stream did not start in time.', 'start timeout'); return; }
     if (S.phase !== 'playing') return;
-    var v = el.video, b = 0;
-    try { if (v.buffered.length) b = Math.max(0, v.buffered.end(v.buffered.length - 1) - v.currentTime); } catch (e) { /* ignore */ }
+    var v = el.video, b = ahead();
     var parts = [S.curLabel + ' quality' + (S.mp ? ' (FLV)' : '')];
     if (v.videoWidth) parts.push(v.videoWidth + '×' + v.videoHeight);
     parts.push('buffer ' + b.toFixed(1) + 's');
+    var bps = rate();
+    if (bps) parts.push('\u2193 ' + fmtRate(bps));
+    if (S.stalls) parts.push(S.stalls + (S.stalls === 1 ? ' pause' : ' pauses'));
     if (v.getVideoPlaybackQuality) { var q = v.getVideoPlaybackQuality(); if (q && q.droppedVideoFrames) parts.push(q.droppedVideoFrames + ' dropped'); }
-    el.stats.textContent = parts.join(' · ');
+    if (S.stalls >= 3 && S.delay !== 'max') parts.push('tip: set Delay to Smoothest');
+    el.stats.textContent = parts.join(' \u00B7 ');
+    if (++S.diagTick % 5 === 0) renderDiag();
     if (Math.abs(v.currentTime - S.lastTime) > 0.05 || v.paused) { S.lastTime = v.currentTime; S.lastMove = Date.now(); S.stuck = 0; }
     else if (++S.stuck >= 12 && Date.now() - S.lastMove > 25000) { S.lastMove = Date.now(); S.stuck = 0; fail('The picture froze.', 'no progress for 25s'); }
   }
@@ -430,6 +508,11 @@
   el.mute.addEventListener('click', function () { el.video.muted = !el.video.muted; });
   el.quality.addEventListener('change', function () {
     S.quality = el.quality.value; store.set('ttl_q', S.quality);
+    if (S.phase === 'playing' || S.phase === 'starting') startPlayback();
+  });
+  el.delay.value = S.delay;
+  el.delay.addEventListener('change', function () {
+    S.delay = PROFILES[el.delay.value] ? el.delay.value : 'smooth'; store.set('ttl_delay', S.delay);
     if (S.phase === 'playing' || S.phase === 'starting') startPlayback();
   });
   el.jump.addEventListener('click', function () {

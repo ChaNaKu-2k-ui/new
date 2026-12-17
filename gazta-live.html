@@ -59,7 +59,7 @@
           </div>
         </div>
 
-        <div class="ttl-spinner" id="ttl-spinner" hidden><span></span>Buffering…</div>
+        <div class="ttl-spinner" id="ttl-spinner" hidden><span></span><b id="ttl-spin-text">Buffering…</b></div>
         <button class="ttl-unmute" id="ttl-unmute" type="button" hidden>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
           Tap to unmute
@@ -73,6 +73,13 @@
         </button>
         <label class="ttl-sel" for="ttl-quality"><span>Quality</span>
           <select id="ttl-quality" aria-label="Stream quality"></select>
+        </label>
+        <label class="ttl-sel" for="ttl-delay"><span>Delay</span>
+          <select id="ttl-delay" aria-label="Live delay: more delay means fewer pauses">
+            <option value="fast">Low delay</option>
+            <option value="smooth">Smooth (recommended)</option>
+            <option value="max">Smoothest</option>
+          </select>
         </label>
         <button class="ttl-btn sm" id="ttl-jump" type="button">Jump to live</button>
         <button class="ttl-btn sm" id="ttl-full" type="button">
@@ -103,7 +110,8 @@
         <h2>If it will not play</h2>
         <ul class="ttl-list">
           <li>Use <b>Open on TikTok</b>. This page only reads what TikTok shows publicly, so TikTok can block it at any time.</li>
-          <li>Pick a lower quality, or press <b>Jump to live</b> if the picture falls behind.</li>
+          <li>Pausing a lot? Set <b>Delay</b> to <b>Smoothest</b>. The picture then runs a little behind the live, but it keeps a bigger safety buffer.</li>
+          <li>Press <b>Jump to live</b> if the picture falls too far behind.</li>
           <li>Tap <b>Check now</b> to refresh the stream link.</li>
         </ul>
       </div>
