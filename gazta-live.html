@@ -64,28 +64,49 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
           Tap to unmute
         </button>
+
+        <div class="ttl-hit" id="ttl-hit" aria-hidden="true"></div>
+        <div class="ttl-toast" id="ttl-toast" role="status" aria-live="polite" hidden></div>
+
+        <div class="ttl-ctl" id="ttl-ctl">
+          <div class="ttl-seek na" id="ttl-seek" role="slider" tabindex="0" aria-label="Position in the live window" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="Live">
+            <span class="ttl-seek-track"><i class="ttl-seek-buf"></i><i class="ttl-seek-pos"></i></span>
+            <b class="ttl-seek-knob"></b>
+            <span class="ttl-seek-tip" id="ttl-seek-tip" hidden></span>
+          </div>
+          <div class="ttl-row">
+            <button class="ttl-cb" id="ttl-play" type="button" aria-label="Pause" title="Pause (k)">
+              <svg class="i-pause" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div class="ttl-vol">
+              <button class="ttl-cb" id="ttl-mute" type="button" aria-pressed="false" aria-label="Mute" title="Mute (m)" data-vol="high">
+                <svg class="i-high" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg class="i-low" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg class="i-off" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="m16 9 6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
+              <input class="ttl-range" id="ttl-vol" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+            </div>
+            <button class="ttl-livebtn" id="ttl-live" type="button" aria-label="Jump to live" title="Jump to live (l)"><i></i>LIVE</button>
+            <span class="ttl-behind" id="ttl-behind" aria-hidden="true"></span>
+            <span class="ttl-grow"></span>
+            <button class="ttl-cb" id="ttl-gear" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ttl-menu" aria-label="Settings" title="Settings">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            </button>
+            <button class="ttl-cb" id="ttl-pip" type="button" aria-label="Picture in picture" title="Picture in picture (p)" hidden>
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M19 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm0 10H5V9h14v8z" fill-rule="evenodd"/><path d="M12 11h6v4h-6z"/></svg>
+            </button>
+            <button class="ttl-cb" id="ttl-full" type="button" aria-label="Full screen" title="Full screen (f)">
+              <svg class="i-enter" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+              <svg class="i-exit" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="ttl-menu" id="ttl-menu" role="menu" aria-label="Player settings" hidden></div>
       </div>
 
       <div class="ttl-bar" id="ttl-bar" hidden>
-        <button class="ttl-btn sm" id="ttl-mute" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
-          <span id="ttl-mute-text">Mute</span>
-        </button>
-        <label class="ttl-sel" for="ttl-quality"><span>Quality</span>
-          <select id="ttl-quality" aria-label="Stream quality"></select>
-        </label>
-        <label class="ttl-sel" for="ttl-delay"><span>Delay</span>
-          <select id="ttl-delay" aria-label="Live delay: more delay means fewer pauses">
-            <option value="fast">Low delay</option>
-            <option value="smooth">Smooth (recommended)</option>
-            <option value="max">Smoothest</option>
-          </select>
-        </label>
-        <button class="ttl-btn sm" id="ttl-jump" type="button">Jump to live</button>
-        <button class="ttl-btn sm" id="ttl-full" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
-          Fullscreen
-        </button>
         <a class="ttl-btn sm ghost" id="ttl-open" href="https://www.tiktok.com/@gazta_yt/live" target="_blank" rel="noopener noreferrer">Open on TikTok</a>
       </div>
       <p class="ttl-stats" id="ttl-stats" aria-live="off"></p>
@@ -110,9 +131,10 @@
         <h2>If it will not play</h2>
         <ul class="ttl-list">
           <li>Use <b>Open on TikTok</b>. This page only reads what TikTok shows publicly, so TikTok can block it at any time.</li>
-          <li>Pausing a lot? Set <b>Delay</b> to <b>Smoothest</b>. The picture then runs a little behind the live, but it keeps a bigger safety buffer.</li>
-          <li>Press <b>Jump to live</b> if the picture falls too far behind.</li>
+          <li>Pausing a lot? Open <b>Settings</b> (the gear) and set <b>Smoothness</b>. <b>Auto</b> adds buffer by itself when the picture pauses. <b>Smoothest</b> keeps the biggest safety buffer, so the picture runs further behind the live.</li>
+          <li>Press <b>LIVE</b> if the picture falls too far behind. You can also pause the stream for a minute to let it buffer.</li>
           <li>Tap <b>Check now</b> to refresh the stream link.</li>
+          <li>Keys: <b>Space</b> play or pause, <b>M</b> mute, <b>F</b> full screen, <b>L</b> live, <b>↑ ↓</b> volume, <b>← →</b> step back or forward.</li>
         </ul>
       </div>
       <details class="ttl-card ttl-diag" id="ttl-diag">
