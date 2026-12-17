@@ -1,7 +1,8 @@
-// GET /api/tt-live  ->  { ok, live, user, streams:[{id,label,rank,url}], title, viewers, avatar, checkedAt, stage, message }
-// Only ever checks the one fixed channel (see functions/_lib/tiktok.js), so it cannot be used as an open proxy.
+// GET /api/tt-live[?u=handle]  ->  { ok, live, user, streams:[{id,label,rank,kind,url}], title, viewers, avatar, checkedAt, stage, message }
+// Default channel is @gazta_yt. ?u= takes a plain TikTok handle only (letters, digits, dot, underscore), and the
+// server only ever builds fixed tiktok.com URLs from it, so it cannot be used as an open proxy.
 // Answers are cached at the edge for a few seconds so many viewers cause only one lookup.
-import { checkLive } from '../_lib/tiktok.js';
+import { checkLive, USER, NAME_RE } from '../_lib/tiktok.js';
 
 const TTL_OK = 15, TTL_FAIL = 8;
 
@@ -23,8 +24,10 @@ export async function onRequest(context) {
   }
   const url = new URL(request.url);
   const debug = url.searchParams.get('debug') === '1';
+  const user = (url.searchParams.get('u') || USER).replace(/^@/, '');
+  if (!NAME_RE.test(user)) return reply({ ok: false, live: false, user: '', streams: [], stage: 'badname', message: 'That is not a TikTok username.', checkedAt: new Date().toISOString() });
   const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
-  const key = new Request(url.origin + '/__cache/tt-live/v1' + (debug ? '-debug' : ''));
+  const key = new Request(url.origin + '/__cache/tt-live/v2/' + user.toLowerCase() + (debug ? '-debug' : ''));
 
   if (cache) {
     try {
@@ -35,9 +38,9 @@ export async function onRequest(context) {
 
   let result;
   try {
-    result = await checkLive();
+    result = await checkLive(user);
   } catch (e) {
-    result = { ok: false, live: false, user: 'gazta_yt', streams: [], stage: 'error', message: 'Unexpected error while checking.', trace: [] };
+    result = { ok: false, live: false, user, streams: [], stage: 'error', message: 'Unexpected error while checking.', trace: [] };
   }
   result.checkedAt = new Date().toISOString();
   if (!debug) delete result.trace;

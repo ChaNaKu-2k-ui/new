@@ -6,7 +6,8 @@
 // falls back to a plain "Open on TikTok" link. It only ever returns link TEXT (the video itself is
 // fetched by the viewer's browser straight from TikTok's CDN, nothing is proxied through this site).
 
-export const USER = 'gazta_yt';
+export const USER = 'gazta_yt';                       // default channel
+export const NAME_RE = /^[A-Za-z0-9._]{2,24}$/;       // a TikTok handle; the only thing a caller can choose
 
 // Hosts a returned link may point to. js/ and _headers (CSP) use the same list.
 export const HOST_RE = /(^|\.)(tiktokcdn\.com|tiktokcdn-us\.com|tiktokcdn-eu\.com|tiktokv\.com|tiktokv\.us|tiktokv\.eu|tiktok\.com|byteoversea\.com|ibytedtos\.com)$/i;
@@ -178,19 +179,20 @@ async function get(url, trace, step, asJson, ua) {
   }
 }
 
-export async function checkLive() {
+export async function checkLive(user) {
+  user = user && NAME_RE.test(user) ? user : USER;
   const trace = [];
   const info = emptyInfo();
   const finish = (d, extra) => {
     trace.push(Object.assign({ step: 'summary', keys: info.keys.slice(0, 40), roomIds: info.roomIds.length, statuses: info.statuses.slice(0, 8) }, d.meta || {}));
     return Object.assign({
-      ok: true, user: USER, live: d.state === 'live', streams: d.streams, title: info.title,
+      ok: true, user, live: d.state === 'live', streams: d.streams, title: info.title,
       viewers: info.viewers, avatar: info.avatar, roomId: info.roomIds[0] || '', stage: 'ok', trace,
     }, extra || {});
   };
 
   // 1) the public live page
-  const page = await get('https://www.tiktok.com/@' + USER + '/live', trace, 'page', false);
+  const page = await get('https://www.tiktok.com/@' + user + '/live', trace, 'page', false);
   if (page && page.text) {
     for (const j of jsonBlocks(page.text)) merge(info, extract(j));
     let d = decide(info);
@@ -200,7 +202,7 @@ export async function checkLive() {
   }
 
   // 2) the room lookup the web app itself uses
-  const room = await get('https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=' + USER, trace, 'room', true);
+  const room = await get('https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=' + user, trace, 'room', true);
   if (room && room.text) {
     try { merge(info, extract(JSON.parse(room.text))); } catch (e) { trace.push({ step: 'room-parse', error: 'not JSON' }); }
     const d = decide(info);
@@ -217,7 +219,7 @@ export async function checkLive() {
       get('https://webcast.tiktok.com/webcast/room/info/?aid=1988&room_id=' + id, trace, 'room-info', true),
       get('https://webcast.us.tiktok.com/webcast/room/info/?aid=1988&room_id=' + id, trace, 'room-info-us', true),
       get('https://www.tiktok.com/api/live/detail/?aid=1988&roomID=' + id, trace, 'live-detail', true),
-      get('https://www.tiktok.com/@' + USER + '/live', trace, 'page-mobile', false, UA_MOBILE),
+      get('https://www.tiktok.com/@' + user + '/live', trace, 'page-mobile', false, UA_MOBILE),
     ]);
     const names = ['room-info', 'room-info-us', 'live-detail', 'page-mobile'];
     tries.forEach((r, i) => {

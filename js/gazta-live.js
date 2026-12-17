@@ -1,11 +1,12 @@
-/* @gazta_yt live viewer (/gazta-live, unlisted).
+/* TikTok live viewer (/gazta-live, unlisted). Default channel @gazta_yt, or /gazta-live?u=handle for any other.
    Asks /api/tt-live whether the channel is live, then plays TikTok's own HLS stream at the LOWEST quality first.
    The video goes straight from TikTok to the viewer's browser; this site only supplies the link. */
 (function () {
   'use strict';
 
   var API = '/api/tt-live';
-  var TT_URL = 'https://www.tiktok.com/@gazta_yt/live';
+  var USER = (function () { var m = /[?&]u=@?([A-Za-z0-9._]{2,24})(?:&|$)/.exec(location.search); return m ? m[1] : 'gazta_yt'; })();
+  var TT_URL = 'https://www.tiktok.com/@' + USER + '/live';
   var HLS_SRC = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
   var FLV_SRC = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js';   // only used when TikTok offers FLV and no HLS
   var BASE_TITLE = document.title;
@@ -45,7 +46,7 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function clock(t) { var d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
   function isSafari() { return /Apple/.test(navigator.vendor || '') && !/Chrome|CriOS|FxiOS|Edg/.test(navigator.userAgent); }
-  function setTitle(live) { document.title = live ? '🔴 LIVE · @gazta_yt' : BASE_TITLE; }
+  function setTitle(live) { document.title = live ? '🔴 LIVE · @' + USER : BASE_TITLE; }
 
   /* ───────── UI state ───────── */
   function setPhase(phase, o) {
@@ -116,7 +117,7 @@
     drawNext();
     var ctl = window.AbortController ? new AbortController() : null;
     var to = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
-    fetch(API + '?debug=1', { cache: 'no-store', signal: ctl ? ctl.signal : undefined, headers: { accept: 'application/json' } })
+    fetch(API + '?debug=1&u=' + encodeURIComponent(USER), { cache: 'no-store', signal: ctl ? ctl.signal : undefined, headers: { accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(onData)
       .catch(onFail)
@@ -168,7 +169,7 @@
       el.diagBox.open = true;
       setPhase('problem', { live: true,
         title: odd ? "Live, but this browser can't play it" : 'Live, but no stream link',
-        text: odd ? "TikTok's stream is in a format this browser cannot play. Open it on TikTok." : '@gazta_yt is live, but TikTok did not give this page a stream link. Open it on TikTok. This page keeps checking.', sub: meta });
+        text: odd ? "TikTok's stream is in a format this browser cannot play. Open it on TikTok." : '@' + USER + ' is live, but TikTok did not give this page a stream link. Open it on TikTok. This page keeps checking.', sub: meta });
       schedule(EVERY.problem);
       return;
     }
@@ -181,7 +182,7 @@
       stopPlayback();
       setPhase('offline', { title: 'The live has ended', text: 'This page keeps checking and will start the next live by itself.', sub: 'The live has ended.' });
     } else {
-      setPhase('offline', { title: 'Not live right now', text: 'Keep this page open. The stream starts by itself the moment @gazta_yt goes live.', sub: 'Offline. Last checked ' + clock(S.lastCheck) + '.' });
+      setPhase('offline', { title: 'Not live right now', text: 'Keep this page open. The stream starts by itself the moment @' + USER + ' goes live.', sub: 'Offline. Last checked ' + clock(S.lastCheck) + '.' });
     }
     schedule(EVERY.offline);
   }
@@ -189,7 +190,7 @@
   /* ───────── notifications ───────── */
   function notifyLive(d) {
     if (!el.notify.checked || !('Notification' in window) || Notification.permission !== 'granted') return;
-    try { new Notification('🔴 @gazta_yt is live on TikTok', { body: d.title || 'Watching on this page now.', tag: 'ttl-live', icon: '/assets/icon-192.png' }); } catch (e) { /* not allowed on this device */ }
+    try { new Notification('🔴 @' + USER + ' is live on TikTok', { body: d.title || 'Watching on this page now.', tag: 'ttl-live', icon: '/assets/icon-192.png' }); } catch (e) { /* not allowed on this device */ }
   }
   function initNotify() {
     var ok = 'Notification' in window;
@@ -464,10 +465,15 @@
   window.addEventListener('online', function () { if (!S.busy && S.phase !== 'playing') check(false); });
 
   /* ───────── go ───────── */
+  document.title = BASE_TITLE = '@' + USER + ' Live Viewer \u2014 ChaNaKu';
+  $('ttl-h1').textContent = '@' + USER;
+  el.avatar.textContent = USER.charAt(0).toUpperCase();
+  el.video.setAttribute('aria-label', '@' + USER + ' live stream');
+  $('ttl-open').href = TT_URL; $('ttl-open-ov').href = TT_URL;
   bindVideo();
   syncMute();
   initNotify();
-  setPhase('checking', { title: 'Checking…', text: 'Looking for a live stream from @gazta_yt.', sub: 'Checking if the channel is live…' });
+  setPhase('checking', { title: 'Checking…', text: 'Looking for a live stream from @' + USER + '.', sub: 'Checking if the channel is live…' });
   renderDiag();
   setInterval(tick, 1000);
   check(false);
