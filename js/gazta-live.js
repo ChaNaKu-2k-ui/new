@@ -7,8 +7,8 @@
   var API = '/api/tt-live';
   var TT_URL = 'https://www.tiktok.com/@gazta_yt/live';
   var HLS_SRC = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+  var FLV_SRC = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js';   // only used when TikTok offers FLV and no HLS
   var BASE_TITLE = document.title;
-  var DEBUG = /[?&]debug\b/.test(location.search);
   var EVERY = { offline: 30000, live: 60000, problem: 60000, retry: 15000, ending: 10000 };
 
   function $(id) { return document.getElementById(id); }
@@ -18,7 +18,7 @@
     check: $('ttl-check'), spinner: $('ttl-spinner'), unmute: $('ttl-unmute'), bar: $('ttl-bar'), mute: $('ttl-mute'),
     muteText: $('ttl-mute-text'), quality: $('ttl-quality'), jump: $('ttl-jump'), full: $('ttl-full'), stats: $('ttl-stats'),
     notify: $('ttl-notify'), notifyHint: $('ttl-notify-hint'), kvStatus: $('ttl-kv-status'), kvLast: $('ttl-kv-last'),
-    kvQ: $('ttl-kv-q'), diag: $('ttl-diag-pre'), theme: $('ttl-theme')
+    kvQ: $('ttl-kv-q'), diag: $('ttl-diag-pre'), diagBox: $('ttl-diag'), copy: $('ttl-copy'), theme: $('ttl-theme')
   };
 
   var store = {
@@ -34,7 +34,7 @@
 
   var S = {
     phase: 'checking',      // checking | offline | problem | starting | playing
-    streams: [], data: null, hls: null, native: false, hlsLoader: null,
+    streams: [], data: null, hls: null, mp: null, native: false, hlsLoader: null, flvLoader: null,
     quality: store.get('ttl_q') || 'lowest', muted: true,
     timer: 0, tick: 0, nextAt: 0, busy: false, offlineHits: 0, sawOffline: false,
     netRetry: 0, mediaRetry: 0, autoRetry: 0, curLabel: '', playUrl: '', lastTime: 0, lastMove: 0,
@@ -80,7 +80,6 @@
     if (S.lastErr) L.push('Player:     ' + S.lastErr);
     if (extra) L.push(extra);
     if (d && d.trace) L.push('', 'Server trace:', JSON.stringify(d.trace, null, 2));
-    else if (!DEBUG) L.push('', 'Add ?debug to this page address to see the server trace.');
     el.diag.textContent = L.join('\n');
   }
 
@@ -117,7 +116,7 @@
     drawNext();
     var ctl = window.AbortController ? new AbortController() : null;
     var to = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
-    fetch(API + (DEBUG ? '?debug=1' : ''), { cache: 'no-store', signal: ctl ? ctl.signal : undefined, headers: { accept: 'application/json' } })
+    fetch(API + '?debug=1', { cache: 'no-store', signal: ctl ? ctl.signal : undefined, headers: { accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(onData)
       .catch(onFail)
@@ -155,16 +154,21 @@
       S.offlineHits = 0;
       var meta = (d.title ? d.title : 'Live now') + (typeof d.viewers === 'number' ? ' · ' + d.viewers.toLocaleString() + ' watching' : '');
       el.sub.textContent = meta;
-      if (playing) { updateQualityList(d.streams || [], true); schedule(EVERY.live); return; }
-      if (d.streams && d.streams.length) {
-        S.streams = d.streams;
+      if (playing) { updateQualityList((d.streams || []).filter(playable), true); schedule(EVERY.live); return; }
+      var usable = (d.streams || []).filter(playable);
+      if (usable.length) {
+        S.streams = usable;
         updateQualityList(S.streams, false);
         if (S.sawOffline) notifyLive(d);
         startPlayback();
         schedule(EVERY.live);          // keep checking while watching, so the end of the live is noticed
         return;
       }
-      setPhase('problem', { live: true, title: 'Live, but no stream link', text: '@gazta_yt is live, but TikTok did not give this page a stream link. Open it on TikTok. This page keeps checking.', sub: meta });
+      var odd = (d.streams || []).length > 0;
+      el.diagBox.open = true;
+      setPhase('problem', { live: true,
+        title: odd ? "Live, but this browser can't play it" : 'Live, but no stream link',
+        text: odd ? "TikTok's stream is in a format this browser cannot play. Open it on TikTok." : '@gazta_yt is live, but TikTok did not give this page a stream link. Open it on TikTok. This page keeps checking.', sub: meta });
       schedule(EVERY.problem);
       return;
     }
@@ -227,18 +231,22 @@
   }
 
   /* ───────── playback ───────── */
-  function loadHls() {
-    if (window.Hls) return Promise.resolve(window.Hls);
-    if (S.hlsLoader) return S.hlsLoader;
-    S.hlsLoader = new Promise(function (resolve, reject) {
-      var s = document.createElement('script');
-      s.src = HLS_SRC; s.async = true;
-      s.onload = function () { window.Hls ? resolve(window.Hls) : reject(new Error('player library missing')); };
-      s.onerror = function () { S.hlsLoader = null; reject(new Error('player library blocked or offline')); };
-      document.head.appendChild(s);
+  function playable(st) { return st.kind === 'flv' ? !!(window.MediaSource || window.ManagedMediaSource) : true; }
+
+  function loadScript(src, globalName, key) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (S[key]) return S[key];
+    S[key] = new Promise(function (resolve, reject) {
+      var sc = document.createElement('script');
+      sc.src = src; sc.async = true;
+      sc.onload = function () { window[globalName] ? resolve(window[globalName]) : reject(new Error('player library missing')); };
+      sc.onerror = function () { S[key] = null; reject(new Error('player library blocked or offline')); };
+      document.head.appendChild(sc);
     });
-    return S.hlsLoader;
+    return S[key];
   }
+  function loadHls() { return loadScript(HLS_SRC, 'Hls', 'hlsLoader'); }
+  function loadFlv() { return loadScript(FLV_SRC, 'mpegts', 'flvLoader'); }
 
   function startPlayback() {
     var st = pickStream();
@@ -250,7 +258,30 @@
     el.spinner.hidden = false;
     var v = el.video;
     v.muted = S.muted;
-    if (v.canPlayType('application/vnd.apple.mpegurl') && isSafari()) {
+    if (st.kind === 'flv') {
+      S.native = false;
+      loadFlv().then(function (M) {
+        if (S.playUrl !== st.url) return;
+        if (!M.isSupported()) { fail('This browser cannot play live video streams.', 'unsupported'); return; }
+        var p = M.createPlayer({ type: 'flv', isLive: true, url: st.url, cors: true }, {
+          enableWorker: true, enableStashBuffer: false, lazyLoad: false, autoCleanupSourceBuffer: true,
+          liveBufferLatencyChasing: true, liveBufferLatencyMaxLatency: 8, liveBufferLatencyMinRemain: 2
+        });
+        S.mp = p;
+        p.on(M.Events.ERROR, function (type, detail, info) {
+          S.lastErr = 'flv ' + type + ' / ' + detail + (info && info.code !== undefined ? ' (HTTP ' + info.code + ')' : '');
+          renderDiag();
+          var code = info && info.code;
+          fail(code === 403 ? 'TikTok refused this link (it may have expired or be locked to TikTok).'
+            : code === 404 ? 'The stream link is gone. The live may have just ended.'
+            : type === 'NetworkError' ? "The browser was not allowed to load TikTok's stream from this site (blocked by TikTok, or your connection dropped)."
+            : 'The stream could not be played.', S.lastErr);
+        });
+        p.attachMediaElement(v);
+        p.load();
+        play();
+      }).catch(function (err) { fail('The video player could not load. Check your connection or ad blocker, then try again.', String(err && err.message || err)); });
+    } else if (v.canPlayType('application/vnd.apple.mpegurl') && isSafari()) {
       S.native = true;
       v.src = st.url;
       v.load();
@@ -309,6 +340,7 @@
 
   function fail(message, detail) {
     S.lastErr = detail || S.lastErr;
+    el.diagBox.open = true;
     stopPlayback();
     setPhase('problem', { live: true, title: "Couldn't play it here", text: message + ' Use Open on TikTok to watch there. This page will retry with a fresh link.', sub: 'Live, but playback failed here.' });
     renderDiag();
@@ -319,6 +351,7 @@
   function stopPlayback() {
     var v = el.video;
     if (S.hls) { try { S.hls.destroy(); } catch (e) { /* already gone */ } S.hls = null; }
+    if (S.mp) { try { S.mp.pause(); S.mp.unload(); S.mp.detachMediaElement(); S.mp.destroy(); } catch (e) { /* already gone */ } S.mp = null; }
     try { v.pause(); } catch (e) { /* ignore */ }
     v.removeAttribute('src');
     try { v.load(); } catch (e) { /* ignore */ }
@@ -370,7 +403,7 @@
     if (S.phase !== 'playing') return;
     var v = el.video, b = 0;
     try { if (v.buffered.length) b = Math.max(0, v.buffered.end(v.buffered.length - 1) - v.currentTime); } catch (e) { /* ignore */ }
-    var parts = [S.curLabel + ' quality'];
+    var parts = [S.curLabel + ' quality' + (S.mp ? ' (FLV)' : '')];
     if (v.videoWidth) parts.push(v.videoWidth + '×' + v.videoHeight);
     parts.push('buffer ' + b.toFixed(1) + 's');
     if (v.getVideoPlaybackQuality) { var q = v.getVideoPlaybackQuality(); if (q && q.droppedVideoFrames) parts.push(q.droppedVideoFrames + ' dropped'); }
@@ -412,6 +445,11 @@
     if (st.requestFullscreen) st.requestFullscreen().catch(function () {});
     else if (st.webkitRequestFullscreen) st.webkitRequestFullscreen();
     else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  });
+  el.copy.addEventListener('click', function () {
+    var text = el.diag.textContent, done = function (ok) { el.copy.textContent = ok ? 'Copied' : 'Select the text and copy it'; setTimeout(function () { el.copy.textContent = 'Copy details'; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    else { try { var r = document.createRange(); r.selectNodeContents(el.diag); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); done(document.execCommand('copy')); } catch (e) { done(false); } }
   });
   el.theme.addEventListener('click', function () {
     var root = document.documentElement, t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';

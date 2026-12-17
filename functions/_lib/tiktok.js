@@ -12,7 +12,8 @@ export const USER = 'gazta_yt';
 export const HOST_RE = /(^|\.)(tiktokcdn\.com|tiktokcdn-us\.com|tiktokcdn-eu\.com|tiktokv\.com|tiktokv\.us|tiktokv\.eu|tiktok\.com|byteoversea\.com|ibytedtos\.com)$/i;
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-const M3U8_RE = /https?:\/\/[^\s"'\\<>]+?\.m3u8[^\s"'\\<>]*/gi;
+const UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const LINK_RE = /https?:\/\/[^\s"'\\<>]+?\.(?:m3u8|flv)(?![a-z0-9])[^\s"'\\<>]*/gi;
 
 // Quality tiers, lowest first. Keys come from TikTok's stream data (ld / sd / hd / uhd / origin and
 // the SD1, SD2, HD1, FULL_HD1 style maps).
@@ -47,16 +48,17 @@ function hostOk(u) {
 
 // Walks any parsed TikTok JSON and collects what we care about, without depending on the exact schema.
 export function extract(root) {
-  const out = { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [] };
+  const out = { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [], keys: [] };
   const byUrl = new Map();
   let nodes = 0;
 
   function addUrl(raw, qkey) {
-    for (const m of unesc(raw).matchAll(M3U8_RE)) {
+    for (const m of unesc(raw).matchAll(LINK_RE)) {
       const u = m[0];
       if (byUrl.has(u)) continue;
       const t = tierOf(qkey) || tierFromUrl(u) || { rank: 2.5, label: 'Low' };
-      byUrl.set(u, { url: u, rank: t.rank, label: t.label });
+      const kind = /\.flv(?![a-z0-9])/i.test(u.split('?')[0]) ? 'flv' : 'hls';
+      byUrl.set(u, { url: u, rank: t.rank, label: t.label, kind });
     }
   }
 
@@ -67,7 +69,7 @@ export function extract(root) {
       if (v.length > 20 && v.length < 600000 && (v[0] === '{' || v[0] === '[') && /m3u8|stream|pull|flv/i.test(v)) {
         try { walk(JSON.parse(v), key, depth + 1, qkey, roomLike, forced); return; } catch (e) { /* plain string */ }
       }
-      if (/m3u8/i.test(v)) addUrl(v, qkey);
+      if (/\.(m3u8|flv)/i.test(v)) addUrl(v, qkey);
       return;
     }
     if (typeof v !== 'object') return;
@@ -77,6 +79,10 @@ export function extract(root) {
     if (isRoom) out.hint = true;
     for (const k of keys) {
       const val = v[k];
+      if (/stream|pull|hls|flv|cmaf|dash|sdk/i.test(k) && out.keys.length < 40) {
+        const d = k + ':' + (typeof val === 'string' ? 'str' + val.length : Array.isArray(val) ? 'arr' + val.length : val && typeof val === 'object' ? 'obj' : typeof val);
+        if (out.keys.indexOf(d) < 0) out.keys.push(d);
+      }
       if ((k === 'roomId' || k === 'room_id') && /^\d{8,}$/.test(String(val)) && !/^0+$/.test(String(val))) {
         if (out.roomIds.indexOf(String(val)) < 0) out.roomIds.push(String(val));
       }
@@ -113,36 +119,49 @@ export function merge(a, b) {
   a.title = a.title || b.title;
   a.viewers = a.viewers == null ? b.viewers : a.viewers;
   a.avatar = a.avatar || b.avatar;
+  for (const k of b.keys || []) if (a.keys.indexOf(k) < 0 && a.keys.length < 40) a.keys.push(k);
   for (const s of b.streams) if (!a.streams.some((x) => x.url === s.url)) a.streams.push(s);
   return a;
 }
 
 export function emptyInfo() {
-  return { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [] };
+  return { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [], keys: [] };
 }
 
 // Decide from what was collected. Returns { state: 'live'|'offline'|'unknown', streams }.
 export function decide(info) {
   const streams = [];
   const seenLabel = new Set();
-  for (const s of info.streams.filter((x) => hostOk(x.url)).sort((a, b) => a.rank - b.rank)) {
+  const dropped = new Set();
+  const ok = info.streams.filter((x) => {
+    if (hostOk(x.url)) return true;
+    try { dropped.add(new URL(x.url).hostname); } catch (e) { dropped.add('(bad url)'); }
+    return false;
+  });
+  // lowest tier first; inside a tier HLS beats FLV (plays in more browsers)
+  ok.sort((a, b) => a.rank - b.rank || (a.kind === 'hls' ? -1 : 1) - (b.kind === 'hls' ? -1 : 1));
+  for (const s of ok) {
     if (seenLabel.has(s.label)) continue;
     seenLabel.add(s.label);
-    streams.push({ id: s.label.toLowerCase().replace(/\s+/g, '-'), label: s.label, rank: s.rank, url: s.url });
+    streams.push({ id: s.label.toLowerCase().replace(/\s+/g, '-'), label: s.label, rank: s.rank, kind: s.kind, url: s.url });
   }
+  const sample = info.streams.slice(0, 6).map((x) => {
+    try { const u = new URL(x.url); return x.kind + ' ' + x.label + ' ' + u.hostname + u.pathname.slice(0, 60); } catch (e) { return x.kind + ' (bad url)'; }
+  });
+  const meta = { dropped: [...dropped], sample, hls: info.streams.filter((x) => x.kind === 'hls').length, flv: info.streams.filter((x) => x.kind === 'flv').length };
   const liveByStatus = info.statuses.indexOf(2) >= 0;
   const live = liveByStatus || (streams.length > 0 && info.statuses.indexOf(4) < 0);
-  if (live) return { state: 'live', streams, needsStreams: streams.length === 0 };
-  if (info.hint) return { state: 'offline', streams: [] };
-  return { state: 'unknown', streams: [] };
+  if (live) return { state: 'live', streams, needsStreams: streams.length === 0, meta };
+  if (info.hint) return { state: 'offline', streams: [], meta };
+  return { state: 'unknown', streams: [], meta };
 }
 
-async function get(url, trace, step, asJson) {
+async function get(url, trace, step, asJson, ua) {
   const t0 = Date.now();
   try {
     const r = await fetch(url, {
       headers: {
-        'user-agent': UA,
+        'user-agent': ua || UA,
         'accept': asJson ? 'application/json,text/plain,*/*' : 'text/html,application/xhtml+xml,*/*;q=0.8',
         'accept-language': 'en-US,en;q=0.9',
         'referer': 'https://www.tiktok.com/',
@@ -162,10 +181,13 @@ async function get(url, trace, step, asJson) {
 export async function checkLive() {
   const trace = [];
   const info = emptyInfo();
-  const finish = (d, extra) => Object.assign({
-    ok: true, user: USER, live: d.state === 'live', streams: d.streams, title: info.title,
-    viewers: info.viewers, avatar: info.avatar, roomId: info.roomIds[0] || '', stage: 'ok', trace,
-  }, extra || {});
+  const finish = (d, extra) => {
+    trace.push(Object.assign({ step: 'summary', keys: info.keys.slice(0, 40), roomIds: info.roomIds.length, statuses: info.statuses.slice(0, 8) }, d.meta || {}));
+    return Object.assign({
+      ok: true, user: USER, live: d.state === 'live', streams: d.streams, title: info.title,
+      viewers: info.viewers, avatar: info.avatar, roomId: info.roomIds[0] || '', stage: 'ok', trace,
+    }, extra || {});
+  };
 
   // 1) the public live page
   const page = await get('https://www.tiktok.com/@' + USER + '/live', trace, 'page', false);
@@ -187,15 +209,24 @@ export async function checkLive() {
     if (d.state === 'offline') return finish(d);
   }
 
-  // 3) live but no link yet: ask for the room details
+  // 3) live but no link yet: try the other places a link can come from, all at once
   let d = decide(info);
   if (d.state === 'live' && info.roomIds[0]) {
-    const ri = await get('https://webcast.tiktok.com/webcast/room/info/?aid=1988&room_id=' + info.roomIds[0], trace, 'room-info', true);
-    if (ri && ri.text) {
-      try { merge(info, extract(JSON.parse(ri.text))); } catch (e) { trace.push({ step: 'info-parse', error: 'not JSON' }); }
-      d = decide(info);
-      trace.push({ step: 'info-parse', state: d.state, streams: d.streams.length });
-    }
+    const id = info.roomIds[0];
+    const tries = await Promise.all([
+      get('https://webcast.tiktok.com/webcast/room/info/?aid=1988&room_id=' + id, trace, 'room-info', true),
+      get('https://webcast.us.tiktok.com/webcast/room/info/?aid=1988&room_id=' + id, trace, 'room-info-us', true),
+      get('https://www.tiktok.com/api/live/detail/?aid=1988&roomID=' + id, trace, 'live-detail', true),
+      get('https://www.tiktok.com/@' + USER + '/live', trace, 'page-mobile', false, UA_MOBILE),
+    ]);
+    const names = ['room-info', 'room-info-us', 'live-detail', 'page-mobile'];
+    tries.forEach((r, i) => {
+      if (!r || !r.text) return;
+      if (names[i] === 'page-mobile') { for (const j of jsonBlocks(r.text)) merge(info, extract(j)); return; }
+      try { merge(info, extract(JSON.parse(r.text))); } catch (e) { trace.push({ step: names[i] + '-parse', error: 'not JSON' }); }
+    });
+    d = decide(info);
+    trace.push({ step: 'extra-parse', state: d.state, streams: d.streams.length });
     return finish(d, d.streams.length ? {} : { stage: 'nolink', message: 'TikTok says the channel is live but did not give a stream link.' });
   }
 
