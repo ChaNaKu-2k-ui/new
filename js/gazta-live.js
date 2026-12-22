@@ -176,10 +176,12 @@
 
     if (!d.ok) {
       if (playing) { schedule(EVERY.live); return; }
-      var net = d.stage === 'network';
+      var net = d.stage === 'network', robot = d.stage === 'challenge';
       setPhase('problem', {
-        title: net ? "Can't reach TikTok" : "Can't read TikTok right now",
-        text: net ? 'The server could not reach TikTok. This page keeps trying every minute.' : 'TikTok did not share live info with this page. It keeps trying every minute. Use Open on TikTok to check by hand.',
+        title: net ? "Can't reach TikTok" : robot ? 'TikTok is blocking this check' : "Can't read TikTok right now",
+        text: net ? 'The server could not reach TikTok. This page keeps trying every minute.'
+          : robot ? "TikTok shows its robot check to this site's server, so the live status cannot be read. This page does not try to get past that check. It keeps trying every minute and works again whenever TikTok lets it through. Use Open on TikTok to watch."
+          : 'TikTok did not share live info with this page. It keeps trying every minute. Use Open on TikTok to check by hand.',
         sub: 'Live status could not be read. Retrying automatically.'
       });
       schedule(EVERY.problem);

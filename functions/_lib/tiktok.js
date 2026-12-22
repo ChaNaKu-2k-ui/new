@@ -193,6 +193,10 @@ export async function checkLive(user) {
 
   // 1) the public live page
   const page = await get('https://www.tiktok.com/@' + user + '/live', trace, 'page', false);
+  // TikTok sometimes answers a server with a tiny "robot check" shell (it loads a script that proves a browser is
+  // running) instead of the real page. We cannot read live status from that, and we do not try to pass the check.
+  const challenged = !!(page && page.status === 200 && page.text.length < 6000 && /slardar-config|_wafchallenge|waf_challenge/i.test(page.text) && !/SIGI_STATE|__UNIVERSAL_DATA_FOR_REHYDRATION__/.test(page.text));
+  if (challenged) trace.push({ step: 'robot-check', detected: true });
   if (page && page.text) {
     for (const j of jsonBlocks(page.text)) merge(info, extract(j));
     let d = decide(info);
@@ -234,7 +238,8 @@ export async function checkLive(user) {
 
   const anyReply = trace.some((t) => t.http);
   return finish({ state: 'unknown', streams: [] }, {
-    ok: false, live: false, stage: anyReply ? 'blocked' : 'network',
-    message: anyReply ? 'TikTok did not return readable live data to this site.' : 'Could not reach TikTok from the server.',
+    ok: false, live: false, stage: challenged ? 'challenge' : anyReply ? 'blocked' : 'network',
+    message: challenged ? 'TikTok showed this site a robot check instead of the live page.'
+      : anyReply ? 'TikTok did not return readable live data to this site.' : 'Could not reach TikTok from the server.',
   });
 }
