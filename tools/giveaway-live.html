@@ -79,6 +79,12 @@
       </div>
     </div>
 
+    <button class="gw-gamechip" type="button" id="gw-gamechip" aria-haspopup="dialog" title="Change the mode and theme">
+      <span class="gw-chip-sw" id="gw-chip-sw" aria-hidden="true"></span>
+      <span class="gw-chip-txt"><span class="gw-chip-k">Game</span><b id="gw-chip-mode">Classic</b><i aria-hidden="true">&middot;</i><b id="gw-chip-theme">Festive</b></span>
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+    </button>
+
     <div class="gw-wheel-bottom">
       <button class="btn primary gw-spin-btn" type="button" id="gw-spin" aria-keyshortcuts="Space"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span class="gw-spin-label">Spin</span></button>
       <button class="btn gw-stop-btn" type="button" id="gw-stop" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop</span></button>
@@ -222,6 +228,50 @@
       </div>
     </section>
   </div>
+
+  <!-- Choose-your-game sheet: opens before the first Spin / Full screen so the mode and theme are not forgotten.
+       Its buttons reuse data-mode / data-mood, so the picker script keeps them in step with the Game tab. -->
+  <div class="gw-pick" id="gw-pick" role="dialog" aria-modal="true" aria-labelledby="gw-pick-title" aria-describedby="gw-pick-sub" hidden>
+    <div class="gw-pick-box">
+      <button class="gw-icon-btn gw-pick-x" type="button" id="gw-pick-x" aria-label="Close"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <h2 class="gw-pick-title" id="gw-pick-title">Choose your game</h2>
+      <p class="gw-pick-sub" id="gw-pick-sub"></p>
+      <div class="gw-section-label">Mode</div>
+      <div class="gw-modes" id="gw-pick-modes" role="group" aria-label="Mode">
+        <button class="gw-mode-btn" type="button" data-mode="classic" aria-pressed="true"><span class="gw-mode-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="gw-mode-txt"><b>Classic</b><small>One winner per spin. Spin again for more.</small></span></button>
+        <button class="gw-mode-btn" type="button" data-mode="laststanding" aria-pressed="false"><span class="gw-mode-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19h20M3 7l4.5 5L12 4l4.5 8L21 7l-2 12H5L3 7z"/></svg></span><span class="gw-mode-txt"><b>Last Standing</b><small>Eliminates a name each spin until one is left.</small></span></button>
+        <button class="gw-mode-btn" type="button" data-mode="topn" aria-pressed="false"><span class="gw-mode-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-1.97 1.64C7.15 19.02 6 20.24 6 22M14 14.66V17c0 .55.47.98 1.97 1.64C16.85 19.02 18 20.24 18 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span><span class="gw-mode-txt"><b>Top N</b><small>Draw several winners one after another.</small></span></button>
+      </div>
+      <div class="gw-topn-row" id="gw-pick-topn-row" hidden>
+        <label for="gw-pick-topn">Pick top</label>
+        <input type="number" id="gw-pick-topn" value="3" min="1" max="50" inputmode="numeric">
+        <span>winners</span>
+      </div>
+      <div class="gw-section-label">Wheel colors</div>
+      <div class="gw-themes" id="gw-pick-moods" role="group" aria-label="Wheel colors">
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="festive" aria-pressed="true"><span class="gw-sw" style="--c1:#FF6B6B;--c2:#FFD43B;--c3:#51CF66;--c4:#4DABF7"></span><span class="gw-theme-name">Festive</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="cool" aria-pressed="false"><span class="gw-sw" style="--c1:#0EA5E9;--c2:#818CF8;--c3:#8B5CF6;--c4:#2DD4BF"></span><span class="gw-theme-name">Cool</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="pastel" aria-pressed="false"><span class="gw-sw" style="--c1:#FFB3BA;--c2:#FFFFBA;--c3:#BAFFC9;--c4:#BAE1FF"></span><span class="gw-theme-name">Pastel</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="fire" aria-pressed="false"><span class="gw-sw" style="--c1:#FF0000;--c2:#FF6B00;--c3:#FFA500;--c4:#FFD700"></span><span class="gw-theme-name">Fire</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="dark" aria-pressed="false"><span class="gw-sw" style="--c1:#4B0082;--c2:#191970;--c3:#006400;--c4:#8B0000"></span><span class="gw-theme-name">Dark</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="neon" aria-pressed="false"><span class="gw-sw" style="--c1:#FF00FF;--c2:#00FFFF;--c3:#ADFF2F;--c4:#1E90FF"></span><span class="gw-theme-name">Neon</span></button>
+      </div>
+      <div class="gw-section-label gw-sub">Game themes</div>
+      <div class="gw-themes gw-themes-4" id="gw-pick-game-moods" role="group" aria-label="Game themes">
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="pubg" aria-pressed="false"><span class="gw-sw" style="--c1:#4A5C3A;--c2:#8B9A5A;--c3:#C4A44F;--c4:#5C4A2A"></span><span class="gw-theme-name">PUBG</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="coc" aria-pressed="false"><span class="gw-sw" style="--c1:#C41E3A;--c2:#DAA520;--c3:#4169E1;--c4:#228B22"></span><span class="gw-theme-name">Clash</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="minecraft" aria-pressed="false"><span class="gw-sw" style="--c1:#5D9B1E;--c2:#8B6914;--c3:#62B3D1;--c4:#FF6B2B"></span><span class="gw-theme-name">Minecraft</span></button>
+        <button class="gw-mood-btn gw-theme" type="button" data-mood="amogus" aria-pressed="false"><span class="gw-sw" style="--c1:#C51111;--c2:#132ED2;--c3:#F9F904;--c4:#10802C"></span><span class="gw-theme-name">Among Us</span></button>
+      </div>
+      <label class="gw-section-label" for="gw-pick-prize">Prize <em>(optional)</em></label>
+      <input type="text" id="gw-pick-prize" class="gw-prize" maxlength="80" placeholder="e.g. 600 UC, Nitro, T-shirt" autocomplete="off">
+      <div class="gw-pick-foot">
+        <label class="gw-pick-skip"><input type="checkbox" id="gw-pick-skip"><span>Don&#8217;t ask me again</span></label>
+        <button class="btn primary gw-pick-go" type="button" id="gw-pick-go"><span id="gw-pick-go-label">Spin</span></button>
+      </div>
+    </div>
+  </div>
+
   <div class="gw-toast" id="gw-toast" role="status" aria-live="polite" hidden></div>
 </div>
 <!-- gw:app:end -->

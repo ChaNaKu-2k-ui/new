@@ -299,7 +299,7 @@ TOOLS = {
         ],
         steps=[
             "Paste, type or import the names, separated by commas or on separate lines.",
-            "Open the Game tab to choose a mode and a theme, and add a prize if you want one shown with the winner.",
+            "Choose a mode and a theme, and add a prize if you want one shown with the winner. A window asks for this the first time you press Spin or Full screen, and the Game tab has the same options.",
             "Press Spin (or the space bar). The winner is shown and listed under the wheel, and can be removed from the wheel for the next round.",
         ],
         faq=[

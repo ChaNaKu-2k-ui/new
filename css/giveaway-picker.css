@@ -455,3 +455,43 @@
   .gw-add-row .btn:not(.primary) { flex: 1 1 0; justify-content: center; }
   .gw-pane { padding: 14px; }
 }
+
+/* ── "Game: Classic · Festive" chip under the wheel ───────────────── */
+.gw-gamechip {
+  display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 6px 14px 6px 7px; border-radius: 999px; cursor: pointer;
+  background: var(--bg-2); border: 1px solid var(--line); color: var(--text); font: 600 14px var(--font-body); transition: border-color .15s, transform .12s;
+}
+.gw-gamechip:hover { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.gw-gamechip:active { transform: scale(.98); }
+.gw-gamechip:focus-visible { outline: none; box-shadow: var(--ring); }
+.gw-chip-sw { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 14%, transparent); }
+.gw-chip-txt { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 7px; min-width: 0; }
+.gw-chip-k { color: var(--muted); font-weight: 600; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; }
+.gw-chip-txt b { font-weight: 700; }
+.gw-chip-txt i { color: var(--muted); font-style: normal; }
+.gw-gamechip .i { width: 16px; height: 16px; color: var(--muted); }
+.gw-app:fullscreen .gw-gamechip, .gw-app.is-fill .gw-gamechip { display: none; }
+
+/* ── Choose-your-game sheet ───────────────────────────────────────── */
+.gw-pick { position: fixed; inset: 0; z-index: 10060; display: grid; place-items: center; padding: 12px; background: rgba(4, 8, 14, .58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: gw-pick-fade .15s ease; }
+.gw-pick-box {
+  position: relative; display: grid; gap: 8px; width: min(520px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 22px 18px 0; border-radius: 22px; background: var(--surface); color: var(--text); border: 1px solid var(--glass-line);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .75); animation: gw-pick-pop .26s var(--ease);
+}
+.gw-pick-x { position: absolute; top: 10px; right: 10px; }
+.gw-pick-title { margin: 0 42px 0 0; font-family: var(--font-head); font-size: 25px; font-weight: 800; line-height: 1.1; }
+.gw-pick-sub { margin: 0 0 4px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+.gw-pick-box .gw-section-label { margin-top: 8px; }
+.gw-pick-foot {
+  position: sticky; bottom: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin: 8px -18px 0;
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--surface) 80%, color-mix(in srgb, var(--surface) 0%, transparent));
+}
+.gw-pick-skip { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13.5px; cursor: pointer; }
+.gw-pick-skip input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold); }
+.gw-pick-go { flex: 1 1 160px; min-height: 50px; padding: 10px 28px; border-radius: 14px; font-size: 17px; font-weight: 800; letter-spacing: .03em; }
+body.gw-pick-open { overflow: hidden; }
+@keyframes gw-pick-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes gw-pick-pop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gw-pick, .gw-pick-box { animation: none; } }
+

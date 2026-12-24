@@ -63,6 +63,15 @@ GAMES = [
  ('minecraft', 'Minecraft', ['#5D9B1E', '#8B6914', '#62B3D1', '#FF6B2B']),
  ('amogus',    'Among Us',  ['#C51111', '#132ED2', '#F9F904', '#10802C']),
 ]
+MODES = [
+ ('classic',      'target', 'Classic',       'One winner per spin. Spin again for more.'),
+ ('laststanding', 'crown',  'Last Standing', 'Eliminates a name each spin until one is left.'),
+ ('topn',         'trophy', 'Top N',         'Draw several winners one after another.'),
+]
+def mode_btn_html(key, icon, title, sub, on):
+    return ('<button class="gw-mode-btn" type="button" data-mode="%s" aria-pressed="%s"><span class="gw-mode-ico">%s</span>'
+            '<span class="gw-mode-txt"><b>%s</b><small>%s</small></span></button>' % (key, 'true' if on else 'false', ico(icon), title, sub))
+
 def theme_btn(key, label, cols):
     st = ';'.join('--c%d:%s' % (i + 1, c) for i, c in enumerate(cols))
     return ('<button class="gw-mood-btn gw-theme" type="button" data-mood="%s" aria-pressed="%s">'
@@ -118,6 +127,12 @@ def build(live):
     a('        </div>')
     a('      </div>')
     a('    </div>')
+    a('')
+    a('    <button class="gw-gamechip" type="button" id="gw-gamechip" aria-haspopup="dialog" title="Change the mode and theme">')
+    a('      <span class="gw-chip-sw" id="gw-chip-sw" aria-hidden="true"></span>')
+    a('      <span class="gw-chip-txt"><span class="gw-chip-k">Game</span><b id="gw-chip-mode">Classic</b><i aria-hidden="true">&middot;</i><b id="gw-chip-theme">Festive</b></span>')
+    a('      ' + ico('sliders'))
+    a('    </button>')
     a('')
     a('    <div class="gw-wheel-bottom">')
     a('      <button class="btn primary gw-spin-btn" type="button" id="gw-spin" aria-keyshortcuts="Space">%s<span class="gw-spin-label">Spin</span></button>' % ico('bolt'))
@@ -226,11 +241,8 @@ def build(live):
     a('        <div class="gw-group">')
     a('          <div class="gw-section-label">Mode</div>')
     a('          <div class="gw-modes" id="gw-modes" role="group" aria-label="Mode">')
-    def mode_btn(key, icon, title, sub, on):
-        a('            <button class="gw-mode-btn" type="button" data-mode="%s" aria-pressed="%s"><span class="gw-mode-ico">%s</span><span class="gw-mode-txt"><b>%s</b><small>%s</small></span></button>' % (key, 'true' if on else 'false', ico(icon), title, sub))
-    mode_btn('classic', 'target', 'Classic', 'One winner per spin. Spin again for more.', True)
-    mode_btn('laststanding', 'crown', 'Last Standing', 'Eliminates a name each spin until one is left.', False)
-    mode_btn('topn', 'trophy', 'Top N', 'Draw several winners one after another.', False)
+    for k, ic, t, sub in MODES:
+        a('            ' + mode_btn_html(k, ic, t, sub, k == 'classic'))
     a('          </div>')
     a('          <div class="gw-topn-row" id="gw-topn-row" hidden>')
     a('            <label for="gw-topn-count">Pick top</label>')
@@ -287,6 +299,43 @@ def build(live):
     a('      </div>')
     a('    </section>')
     a('  </div>')
+    a('')
+    a('  <!-- Choose-your-game sheet: opens before the first Spin / Full screen so the mode and theme are not forgotten.')
+    a('       Its buttons reuse data-mode / data-mood, so the picker script keeps them in step with the Game tab. -->')
+    a('  <div class="gw-pick" id="gw-pick" role="dialog" aria-modal="true" aria-labelledby="gw-pick-title" aria-describedby="gw-pick-sub" hidden>')
+    a('    <div class="gw-pick-box">')
+    a('      <button class="gw-icon-btn gw-pick-x" type="button" id="gw-pick-x" aria-label="Close">%s</button>' % ico('x'))
+    a('      <h2 class="gw-pick-title" id="gw-pick-title">Choose your game</h2>')
+    a('      <p class="gw-pick-sub" id="gw-pick-sub"></p>')
+    a('      <div class="gw-section-label">Mode</div>')
+    a('      <div class="gw-modes" id="gw-pick-modes" role="group" aria-label="Mode">')
+    for k, ic, t, sub in MODES:
+        a('        ' + mode_btn_html(k, ic, t, sub, k == 'classic'))
+    a('      </div>')
+    a('      <div class="gw-topn-row" id="gw-pick-topn-row" hidden>')
+    a('        <label for="gw-pick-topn">Pick top</label>')
+    a('        <input type="number" id="gw-pick-topn" value="3" min="1" max="50" inputmode="numeric">')
+    a('        <span>winners</span>')
+    a('      </div>')
+    a('      <div class="gw-section-label">Wheel colors</div>')
+    a('      <div class="gw-themes" id="gw-pick-moods" role="group" aria-label="Wheel colors">')
+    for k, n, c in THEMES:
+        a('        ' + theme_btn(k, n, c))
+    a('      </div>')
+    a('      <div class="gw-section-label gw-sub">Game themes</div>')
+    a('      <div class="gw-themes gw-themes-4" id="gw-pick-game-moods" role="group" aria-label="Game themes">')
+    for k, n, c in GAMES:
+        a('        ' + theme_btn(k, n, c))
+    a('      </div>')
+    a('      <label class="gw-section-label" for="gw-pick-prize">Prize <em>(optional)</em></label>')
+    a('      <input type="text" id="gw-pick-prize" class="gw-prize" maxlength="80" placeholder="e.g. 600 UC, Nitro, T-shirt" autocomplete="off">')
+    a('      <div class="gw-pick-foot">')
+    a('        <label class="gw-pick-skip"><input type="checkbox" id="gw-pick-skip"><span>Don&#8217;t ask me again</span></label>')
+    a('        <button class="btn primary gw-pick-go" type="button" id="gw-pick-go"><span id="gw-pick-go-label">Spin</span></button>')
+    a('      </div>')
+    a('    </div>')
+    a('  </div>')
+    a('')
     a('  <div class="gw-toast" id="gw-toast" role="status" aria-live="polite" hidden></div>')
     a('</div>')
     return '\n'.join(out)

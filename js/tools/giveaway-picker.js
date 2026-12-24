@@ -831,6 +831,7 @@
     if (mode === "topn" && topNPicked >= topNCount) {
       toast("All " + topNCount + " winners are picked. Press Reset to start over."); return;
     }
+    if (!gate("spin")) return;               /* first spin of the visit: confirm the mode and theme first */
     unlockAudio();
     busy = true;
     stopIdle();
@@ -1360,6 +1361,7 @@
 
   /* ── Tabs ───────────────────────────────────────────────────── */
   function showTab(name) {
+    if (name === "game") gameChosen = true;      /* they have looked at the Game tab, no need to ask */
     document.querySelectorAll(".gw-tab").forEach(function (t) {
       var on = t.dataset.tab === name;
       t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
@@ -1388,6 +1390,7 @@
   fsBtn.addEventListener("click", function () {
     unlockAudio();
     if (!isFill && !document.fullscreenElement) {
+      if (!gate("fs")) return;                  /* the Game tab is hidden in full screen, so ask before going there */
       if (appEl.requestFullscreen) appEl.requestFullscreen().catch(function () { goFill(); });
       else goFill();
     } else exitFs();
@@ -1420,38 +1423,53 @@
       var btn = e.target.closest("[data-mood]");
       if (!btn) return;
       settings.mood = btn.dataset.mood;
+      gameChosen = true;
       saveSettings();
       document.querySelectorAll("[data-mood]").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b === btn));
+        b.setAttribute("aria-pressed", String(b.dataset.mood === btn.dataset.mood));
       });
       appEl.dataset.theme = settings.mood;
       fitCache = {}; fitCount = 0;
-      renderEntryList(); draw();
+      renderEntryList(); draw(); updateChip();
     });
   }
   wireMoodContainer($("gw-moods"));
   wireMoodContainer($("gw-game-moods"));
+  wireMoodContainer($("gw-pick-moods"));
+  wireMoodContainer($("gw-pick-game-moods"));
 
   /* ── Mode wiring ────────────────────────────────────────────── */
-  $("gw-modes").addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-mode]");
-    if (!btn) return;
-    mode = btn.dataset.mode;
+  function applyMode(m, byUser) {
+    if (!MODE_NAMES[m]) return;
+    mode = m;
+    if (byUser) gameChosen = true;
     appEl.dataset.mode = mode;
-    document.querySelectorAll("#gw-modes [data-mode]").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b === btn));
+    document.querySelectorAll(".gw-modes [data-mode]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
     });
     $("gw-topn-row").hidden = (mode !== "topn");
+    $("gw-pick-topn-row").hidden = (mode !== "topn");
     topNPicked = 0; updateTopNProgress();
     if (topNDone) { setSpinLabel("Spin"); topNDone = false; }
     spinBtn.disabled = false;
-  });
+    updateChip();
+  }
+  function onModeClick(e) {
+    var btn = e.target.closest("[data-mode]");
+    if (btn) applyMode(btn.dataset.mode, true);
+  }
+  $("gw-modes").addEventListener("click", onModeClick);
+  $("gw-pick-modes").addEventListener("click", onModeClick);
 
-  $("gw-topn-count").addEventListener("input", function () {
-    topNCount = Math.max(1, Math.min(50, parseInt(this.value) || 3));
+  function setTopN(v, fromPick) {
+    topNCount = Math.max(1, Math.min(50, parseInt(v) || 3));
+    if (fromPick) $("gw-topn-count").value = topNCount; else if (document.activeElement !== $("gw-pick-topn")) $("gw-pick-topn").value = topNCount;
     topNPicked = 0; updateTopNProgress();
     if (topNDone) { setSpinLabel("Spin"); topNDone = false; spinBtn.disabled = false; }
-  });
+    gameChosen = true; updateChip();
+  }
+  $("gw-topn-count").addEventListener("input", function () { setTopN(this.value, false); });
+  $("gw-pick-topn").addEventListener("input", function () { setTopN(this.value, true); });
 
   /* ── Settings wiring ────────────────────────────────────────── */
   document.querySelectorAll("[data-speed]").forEach(function (b) {
@@ -1554,9 +1572,85 @@
     resetEliminated();
   });
 
+  /* ── Choose-your-game sheet ─────────────────────────────────────
+     People add their names and press Spin or Full screen without ever opening the Game tab, so the mode and theme
+     get missed (and in full screen the settings are hidden). The first Spin / Full screen of a visit therefore opens
+     this sheet; confirming it carries on with what they pressed. Looking at the Game tab, or changing a mode or
+     theme anywhere, also counts as having chosen. "Don't ask me again" is remembered on this device. */
+  var MODE_NAMES = { classic: "Classic", laststanding: "Last Standing", topn: "Top N" };
+  var THEME_NAMES = { festive: "Festive", cool: "Cool", pastel: "Pastel", fire: "Fire", dark: "Dark", neon: "Neon", pubg: "PUBG", coc: "Clash", minecraft: "Minecraft", amogus: "Among Us" };
+  var SKIP_KEY = "cnk-giveaway-skipgame";
+  var gameChosen = false, pickAction = "", pickReturn = null;
+  var pickEl = $("gw-pick");
+
+  function skipPrompt() { try { return localStorage.getItem(SKIP_KEY) === "1"; } catch (e) { return false; } }
+  function gate(action) {
+    if (gameChosen || skipPrompt()) return true;
+    openPick(action);
+    return false;
+  }
+  function updateChip() {
+    var m = $("gw-chip-mode"), t = $("gw-chip-theme"), sw = $("gw-chip-sw");
+    if (!m || !t || !sw) return;
+    m.textContent = mode === "topn" ? "Top " + topNCount : MODE_NAMES[mode];
+    t.textContent = THEME_NAMES[settings.mood] || "Festive";
+    var c = MOODS[settings.mood] || MOODS.festive;
+    sw.style.background = "conic-gradient(" + c[0] + " 0 25%," + c[2] + " 0 50%," + c[4] + " 0 75%," + c[6] + " 0)";
+    $("gw-gamechip").setAttribute("aria-label", "Game settings: " + m.textContent + " mode, " + t.textContent + " theme. Change.");
+  }
+  var PICK_TEXT = {
+    spin: ["Ready to spin?", "Pick how this draw plays and how the wheel looks, then spin. You can change it later in the Game tab.", "Spin"],
+    fs:   ["Before full screen", "The settings are hidden in full screen, so pick the mode and theme now.", "Full screen"],
+    chip: ["Game settings", "Pick how this draw plays and how the wheel looks.", "Done"]
+  };
+  function openPick(action) {
+    pickAction = PICK_TEXT[action] ? action : "chip";
+    var tx = PICK_TEXT[pickAction];
+    $("gw-pick-title").textContent = tx[0]; $("gw-pick-sub").textContent = tx[1]; $("gw-pick-go-label").textContent = tx[2];
+    $("gw-pick-prize").value = currentPrize();
+    $("gw-pick-topn").value = topNCount;
+    $("gw-pick-skip").checked = skipPrompt();
+    $("gw-pick-skip").closest(".gw-pick-skip").hidden = pickAction === "chip" && !skipPrompt();   /* nothing to untick unless it was ticked before */
+    pickReturn = document.activeElement;
+    pickEl.hidden = false;
+    document.body.classList.add("gw-pick-open");
+    var on = pickEl.querySelector('.gw-modes [aria-pressed="true"]') || $("gw-pick-go");
+    try { on.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closePick(confirmed) {
+    if (pickEl.hidden) return;
+    var act = pickAction;
+    pickEl.hidden = true;
+    document.body.classList.remove("gw-pick-open");
+    var skip = $("gw-pick-skip").checked;
+    try { if (confirmed) { if (skip) localStorage.setItem(SKIP_KEY, "1"); else localStorage.removeItem(SKIP_KEY); } } catch (e) {}
+    $("gw-prize").value = $("gw-pick-prize").value.slice(0, 80);
+    if (confirmed) {
+      gameChosen = true;
+      if (act === "spin") { doSpin(); return; }
+      if (act === "fs") { fsBtn.click(); return; }
+    }
+    if (pickReturn && pickReturn.focus && document.contains(pickReturn)) { try { pickReturn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  $("gw-gamechip").addEventListener("click", function () { openPick("chip"); });
+  $("gw-pick-go").addEventListener("click", function () { closePick(true); });
+  $("gw-pick-x").addEventListener("click", function () { closePick(false); });
+  pickEl.addEventListener("pointerdown", function (e) { if (e.target === pickEl) closePick(false); });
+  pickEl.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePick(false); return; }
+    if (e.key !== "Tab") return;
+    var f = Array.prototype.filter.call(pickEl.querySelectorAll("button, input, [tabindex]:not([tabindex='-1'])"), function (x) { return !x.disabled && x.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $("gw-pick-prize").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); closePick(true); } });
+  $("gw-pick-prize").addEventListener("input", function () { $("gw-prize").value = this.value.slice(0, 80); });
+
   /* ── Keyboard: Space = spin, F = full screen, Esc = leave full screen ── */
   function overlayOpen() {
-    return !$("gw-winner-overlay").hidden || !$("gw-grand-overlay").hidden ||
+    return !$("gw-pick").hidden || !$("gw-winner-overlay").hidden || !$("gw-grand-overlay").hidden ||
            !!document.querySelector("#glv-details-modal:not([hidden]), #glv-qr-modal:not([hidden])");
   }
   document.addEventListener("keydown", function (e) {
@@ -1590,10 +1684,9 @@
   /* Small API for the live page (it sets the mode and prize from the giveaway settings) */
   window.gwPicker = {
     setMode: function (m, n) {
-      var b = document.querySelector('#gw-modes [data-mode="' + m + '"]');
-      if (!b) return;
-      if (n) { var inp = $("gw-topn-count"); inp.value = n; topNCount = Math.max(1, Math.min(50, parseInt(n) || 3)); }
-      b.click();
+      if (!MODE_NAMES[m]) return;
+      if (n) { topNCount = Math.max(1, Math.min(50, parseInt(n) || 3)); $("gw-topn-count").value = topNCount; $("gw-pick-topn").value = topNCount; }
+      applyMode(m, false);           /* set from the giveaway's own settings: the host still gets asked before the first spin */
     },
     setPrize: function (t) { var el = $("gw-prize"); if (el) el.value = String(t || "").slice(0, 80); },
     names: function () { return participants.map(function (p) { return p.name; }); },
@@ -1603,6 +1696,7 @@
 
   /* ── Boot ───────────────────────────────────────────────────── */
   applySettings();
+  updateChip();
   sizeCanvas();
   updateCountUI();
   draw();
