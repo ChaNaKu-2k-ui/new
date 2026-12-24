@@ -1442,7 +1442,7 @@
   function applyMode(m, byUser) {
     if (!MODE_NAMES[m]) return;
     mode = m;
-    if (byUser) gameChosen = true;
+    if (byUser) { gameChosen = true; saveChoice(); }
     appEl.dataset.mode = mode;
     document.querySelectorAll(".gw-modes [data-mode]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
@@ -1466,7 +1466,7 @@
     if (fromPick) $("gw-topn-count").value = topNCount; else if (document.activeElement !== $("gw-pick-topn")) $("gw-pick-topn").value = topNCount;
     topNPicked = 0; updateTopNProgress();
     if (topNDone) { setSpinLabel("Spin"); topNDone = false; spinBtn.disabled = false; }
-    gameChosen = true; updateChip();
+    gameChosen = true; saveChoice(); updateChip();
   }
   $("gw-topn-count").addEventListener("input", function () { setTopN(this.value, false); });
   $("gw-pick-topn").addEventListener("input", function () { setTopN(this.value, true); });
@@ -1579,6 +1579,34 @@
      theme anywhere, also counts as having chosen. "Don't ask me again" is remembered on this device. */
   var MODE_NAMES = { classic: "Classic", laststanding: "Last Standing", topn: "Top N" };
   var THEME_NAMES = { festive: "Festive", cool: "Cool", pastel: "Pastel", fire: "Fire", dark: "Dark", neon: "Neon", pubg: "PUBG", coc: "Clash", minecraft: "Minecraft", amogus: "Among Us" };
+  /* The mode (and Top N count) the viewer picked is remembered across refreshes. Offline: one choice per device.
+     Online (live wheel): one per giveaway, so it never leaks into another giveaway's wheel. */
+  var MODE_KEY = "cnk-giveaway-mode";
+  var savedChoice = null;
+  function modeKey() {
+    if (!isLive) return MODE_KEY;
+    var id = ""; try { id = new URLSearchParams(location.search).get("id") || ""; } catch (e) {}
+    return id ? MODE_KEY + ":" + id.slice(0, 64) : "";
+  }
+  function loadChoice() {
+    var k = modeKey(); if (!k) return null;
+    try {
+      var v = JSON.parse(localStorage.getItem(k) || "null");
+      if (v && MODE_NAMES[v.mode]) return { mode: v.mode, n: Math.max(1, Math.min(50, parseInt(v.n) || 3)) };
+    } catch (e) {}
+    return null;
+  }
+  function saveChoice() {
+    var k = modeKey(); if (!k) return;
+    savedChoice = { mode: mode, n: topNCount };
+    try { localStorage.setItem(k, JSON.stringify(savedChoice)); } catch (e) {}
+  }
+  function restoreChoice() {
+    savedChoice = loadChoice();
+    if (!savedChoice) return;
+    topNCount = savedChoice.n; $("gw-topn-count").value = topNCount; $("gw-pick-topn").value = topNCount;
+    applyMode(savedChoice.mode, false);    /* restored, not newly chosen: the sheet still confirms it once per visit unless skipped */
+  }
   var SKIP_KEY = "cnk-giveaway-skipgame";
   var gameChosen = false, pickAction = "", pickReturn = null;
   var pickEl = $("gw-pick");
@@ -1685,8 +1713,10 @@
   window.gwPicker = {
     setMode: function (m, n) {
       if (!MODE_NAMES[m]) return;
+      if (isLive && savedChoice) return;   /* the host already chose a mode for this giveaway: theirs wins over the giveaway's default */
       if (n) { topNCount = Math.max(1, Math.min(50, parseInt(n) || 3)); $("gw-topn-count").value = topNCount; $("gw-pick-topn").value = topNCount; }
       applyMode(m, false);           /* set from the giveaway's own settings: the host still gets asked before the first spin */
+      if (!isLive) saveChoice();     /* offline: this is "Load now" on an online giveaway's entries, which the person asked for */
     },
     setPrize: function (t) { var el = $("gw-prize"); if (el) el.value = String(t || "").slice(0, 80); },
     names: function () { return participants.map(function (p) { return p.name; }); },
@@ -1696,6 +1726,7 @@
 
   /* ── Boot ───────────────────────────────────────────────────── */
   applySettings();
+  restoreChoice();
   updateChip();
   sizeCanvas();
   updateCountUI();
