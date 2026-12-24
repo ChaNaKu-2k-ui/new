@@ -203,10 +203,18 @@
         return;
       }
       var odd = (d.streams || []).length > 0;
+      var notes = (d.notes || []).filter(function (n) { return typeof n === 'string'; }).slice(0, 6);
+      var limited = !odd && notes.some(function (n) {
+        return /^(age_?restricted|is_?age_?restricted|need_?login|login_?required)=(true|1)$/i.test(n)
+          || /^(status_?msg|status_?message|message|prompts?|reason|block_?reason)=.*\b(log ?in|sign ?in|age|restricted|18\+|adult)\b/i.test(n);
+      });
+      var said = !odd && (limited || (d.seen && d.seen.length)) ? ' What TikTok answered: ' + (d.seen || []).join(', ') + (notes.length ? '. It said: ' + notes.join('; ') : '') + '.' : '';
       el.diagBox.open = true;
       setPhase('problem', { live: true,
-        title: odd ? "Live, but this browser can't play it" : 'Live, but no stream link',
-        text: odd ? "TikTok's stream is in a format this browser cannot play. Open it on TikTok." : '@' + USER + ' is live, but TikTok did not give this page a stream link. Open it on TikTok. This page keeps checking.', sub: meta });
+        title: odd ? "Live, but this browser can't play it" : limited ? 'Live, but TikTok limits who can watch' : 'Live, but no stream link',
+        text: odd ? "TikTok's stream is in a format this browser cannot play. Open it on TikTok."
+          : limited ? '@' + USER + ' is live, but TikTok seems to show this live only to logged-in or age-checked viewers, so it gives this page no stream link. Open it on TikTok.' + said
+          : '@' + USER + ' is live, but TikTok did not give this page a stream link. Open it on TikTok. This page keeps checking.' + said, sub: meta });
       schedule(EVERY.problem);
       return;
     }

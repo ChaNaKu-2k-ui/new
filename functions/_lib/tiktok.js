@@ -48,8 +48,12 @@ function hostOk(u) {
 }
 
 // Walks any parsed TikTok JSON and collects what we care about, without depending on the exact schema.
-export function extract(root) {
-  const out = { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [], keys: [] };
+// Short "what TikTok said" values from the API answers (status codes, restriction flags, messages). Only these key
+// names, only short plain values, and only when asked for (the big page JSON would be all noise).
+const NOTE_RE = /^(status_?code|status_?msg|status_?message|age_?restricted|is_?age_?restricted|need_?login|login_?required|prompts?|reason|block_?reason|error_?code|message)$/i;
+
+export function extract(root, wantNotes) {
+  const out = { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [], keys: [], notes: [] };
   const byUrl = new Map();
   let nodes = 0;
 
@@ -87,6 +91,10 @@ export function extract(root) {
       if ((k === 'roomId' || k === 'room_id') && /^\d{8,}$/.test(String(val)) && !/^0+$/.test(String(val))) {
         if (out.roomIds.indexOf(String(val)) < 0) out.roomIds.push(String(val));
       }
+      if (wantNotes && out.notes.length < 12 && NOTE_RE.test(k) && (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') && String(val) !== '') {
+        const note = k + '=' + String(val).replace(/\s+/g, ' ').slice(0, 80);
+        if (out.notes.indexOf(note) < 0) out.notes.push(note);
+      }
       if (isRoom && k === 'status' && typeof val === 'number') out.statuses.push(val);
       if ((isRoom || roomLike) && k === 'title' && typeof val === 'string' && !out.title) out.title = val.slice(0, 120);
       if ((isRoom || roomLike) && /^(userCount|user_count)$/.test(k) && typeof val === 'number' && out.viewers == null) out.viewers = val;
@@ -121,12 +129,13 @@ export function merge(a, b) {
   a.viewers = a.viewers == null ? b.viewers : a.viewers;
   a.avatar = a.avatar || b.avatar;
   for (const k of b.keys || []) if (a.keys.indexOf(k) < 0 && a.keys.length < 40) a.keys.push(k);
+  for (const n of b.notes || []) if (a.notes.indexOf(n) < 0 && a.notes.length < 12) a.notes.push(n);
   for (const s of b.streams) if (!a.streams.some((x) => x.url === s.url)) a.streams.push(s);
   return a;
 }
 
 export function emptyInfo() {
-  return { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [], keys: [] };
+  return { roomIds: [], statuses: [], hint: false, title: '', viewers: null, avatar: '', streams: [], keys: [], notes: [] };
 }
 
 // Decide from what was collected. Returns { state: 'live'|'offline'|'unknown', streams }.
@@ -184,10 +193,13 @@ export async function checkLive(user) {
   const trace = [];
   const info = emptyInfo();
   const finish = (d, extra) => {
-    trace.push(Object.assign({ step: 'summary', keys: info.keys.slice(0, 40), roomIds: info.roomIds.length, statuses: info.statuses.slice(0, 8) }, d.meta || {}));
+    trace.push(Object.assign({ step: 'summary', keys: info.keys.slice(0, 40), roomIds: info.roomIds.length, statuses: info.statuses.slice(0, 8), notes: info.notes.slice(0, 12) }, d.meta || {}));
     return Object.assign({
       ok: true, user, live: d.state === 'live', streams: d.streams, title: info.title,
       viewers: info.viewers, avatar: info.avatar, roomId: info.roomIds[0] || '', stage: 'ok', trace,
+      // what TikTok answered, in one line each, so the page can show it without the full trace
+      seen: trace.filter((t) => t.step !== 'summary' && (t.http || t.error)).map((t) => t.step + ' ' + (t.http || 'error')),
+      notes: info.notes.slice(0, 12),
     }, extra || {});
   };
 
@@ -208,7 +220,7 @@ export async function checkLive(user) {
   // 2) the room lookup the web app itself uses
   const room = await get('https://www.tiktok.com/api-live/user/room/?aid=1988&sourceType=54&uniqueId=' + user, trace, 'room', true);
   if (room && room.text) {
-    try { merge(info, extract(JSON.parse(room.text))); } catch (e) { trace.push({ step: 'room-parse', error: 'not JSON' }); }
+    try { merge(info, extract(JSON.parse(room.text), true)); } catch (e) { trace.push({ step: 'room-parse', error: 'not JSON' }); }
     const d = decide(info);
     trace.push({ step: 'room-parse', state: d.state, streams: d.streams.length, roomIds: info.roomIds.length, statuses: info.statuses.slice(0, 6) });
     if (d.state === 'live' && !d.needsStreams) return finish(d);
@@ -229,7 +241,7 @@ export async function checkLive(user) {
     tries.forEach((r, i) => {
       if (!r || !r.text) return;
       if (names[i] === 'page-mobile') { for (const j of jsonBlocks(r.text)) merge(info, extract(j)); return; }
-      try { merge(info, extract(JSON.parse(r.text))); } catch (e) { trace.push({ step: names[i] + '-parse', error: 'not JSON' }); }
+      try { merge(info, extract(JSON.parse(r.text), true)); } catch (e) { trace.push({ step: names[i] + '-parse', error: 'not JSON' }); }
     });
     d = decide(info);
     trace.push({ step: 'extra-parse', state: d.state, streams: d.streams.length });
